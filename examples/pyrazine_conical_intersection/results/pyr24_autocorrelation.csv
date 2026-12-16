@@ -1,6 +1,6 @@
 # |a(t)| of 24-mode pyrazine (pyr24+) to 300 fs from a(2t) = <Psi*(t)|Psi(t)>.
 # computed with AUQChem (mctdh skill: vc_wavepacket.py, vc_renormalizer.py; Renormalizer TDVP-PS); Hamiltonian: Raab, Worth, Meyer & Cederbaum, J. Chem. Phys. 110, 936 (1999), Heidelberg operator file.
-# Date: 2026-12-15. Part: P3.
+# Date: 2026-12-15. Part: P3. Feeds fig_pyr24_tree b.
 t_fs,absa_ttns
 0,1
 1,0.933644

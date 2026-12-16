@@ -3,12 +3,12 @@
 # Column prompt: the part of PROMPTS.md that produces the number.
 name,value,unit,tol_abs,tol_rel,level_of_theory,figure,prompt
 sigma_pyr4,0.21529,eV,1e-05,,exact S2-band width of the pyr4+ start state (build gate),text,P1
-sigma_pyr24,0.249534,eV,1e-05,,exact S2-band width of the pyr24+ start state (build gate),text,P1
 PS2_exact_20fs,0.606853,,0.0001,,"4 modes, exact HO-DVR 32x32x24x20",fig_pyr4_engines a,P1
 PS2_exact_120fs,0.150195,,0.0001,,"4 modes, exact HO-DVR 32x32x24x20",fig_pyr4_engines a,P1
-mctdh_vs_exact_max_dPS2,4.60372e-05,,0.0002,,"4 modes, own multi-set MCTDH SPFs (12,12,8,6), 0-120 fs",fig_pyr4_engines b,P1
+mctdh_vs_exact_max_dPS2,4.60372e-05,,0.00015,,"4 modes, own multi-set MCTDH SPFs (12,12,8,6), 0-120 fs",fig_pyr4_engines b,P1
 mps_vs_exact_max_dPS2,0.000155456,,0.0003,,"4 modes, Renormalizer TDVP-MPS M = 40, 0-120 fs",fig_pyr4_engines b,P2
-ttns_vs_exact_max_dPS2,0.000323865,,0.0005,,"4 modes, Renormalizer tree TN (binary) M = 20, 0-120 fs",fig_pyr4_engines b,P2
+ttns_vs_exact_max_dPS2,0.000323865,,0.0002,,"4 modes, Renormalizer tree TN (binary) M = 20, 0-120 fs",fig_pyr4_engines b,P2
+sigma_pyr24,0.249534,eV,1e-05,,exact S2-band width of the pyr24+ start state (build gate),text,P3
 PS2_24mode_50fs,0.243469,,0.02,,"24 modes, Renormalizer tree TN (elroot) M = 32, dt 0.25 fs",fig_pyr24_tree a,P3
 PS2_24mode_150fs,0.26022,,0.03,,"24 modes, Renormalizer tree TN (elroot) M = 32, dt 0.25 fs",fig_pyr24_tree a,P3
-spec24_mean_eV,2.41611,eV,0.01,,"24 modes, first moment of the computed S2 band over 1.3-3.0 eV (H as written)",fig_pyr24_tree c,P3
+spec24_mean_eV,2.41611,eV,0.01,,"24 modes, first moment of the S2 band over 1.3-3.0 eV (convention check: prefactor, axis, sign)",fig_pyr24_tree c,P3

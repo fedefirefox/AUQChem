@@ -89,7 +89,9 @@ details; people's names, usernames, e-mail addresses, personal paths, accounts, 
 methods, lessons, code facts, published reference data, validation numbers of a published case, non-identifying costs,
 generic site facts as placeholders (`<login-node>`, `<account>@<partition>`), the author credit, the copyright line, and
 the public repository address (the author's GitHub account, §5.1).
-**The paper's examples (`examples/`)** are the one place for the AUQChem paper's own results and systems. The author
+**The paper's examples (`examples/`)** are the one place for the AUQChem paper's own results and systems. Further
+examples of published benchmarks may join them under the same rules (the author's request of 15 Dec 2026: the
+pyrazine MCTDH example). The author
 decided on 14 Dec 2026 to publish them with 1.4.1: the final plots and CSVs of AUQChem's computed results, and the
 prompt series. Everything else in this section still applies there. In particular, no measured data from
 publications, no collaborators' values, no beamtime details and no run data (examples/TEMPLATE.md).

@@ -1,6 +1,6 @@
 # S2 absorption band of 24-mode pyrazine: cos^2 filter over 0-300 fs, E prefactor, energy axis of H as written (incl. the ZPE 2.021 eV), normalized to max 1.
 # computed with AUQChem (mctdh skill: vc_wavepacket.py, vc_renormalizer.py; Renormalizer TDVP-PS); Hamiltonian: Raab, Worth, Meyer & Cederbaum, J. Chem. Phys. 110, 936 (1999), Heidelberg operator file.
-# Date: 2026-12-15. Part: P3.
+# Date: 2026-12-15. Part: P3. Feeds fig_pyr24_tree c.
 E_eV,sigma
 1.3,0.000431966
 1.301,0.00040843

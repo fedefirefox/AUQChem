@@ -1,6 +1,6 @@
 # Diabatic S2 population of 4-mode pyrazine (pyr4+) after vertical excitation to S2, exact and approximate engines.
 # computed with AUQChem (mctdh skill: vc_wavepacket.py, vc_renormalizer.py; Renormalizer TDVP-PS); Hamiltonian: Raab, Worth, Meyer & Cederbaum, J. Chem. Phys. 110, 936 (1999), Heidelberg operator file.
-# Date: 2026-12-15. Part: P1-P2.
+# Date: 2026-12-15. Part: P1-P2. Feeds fig_pyr4_engines a-b.
 t_fs,P_S2_exact,P_S2_mctdh,P_S2_mps,P_S2_ttns
 0,1,1,1,1
 0.5,0.987916,0.987916,0.987916,0.987916

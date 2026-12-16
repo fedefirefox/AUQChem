@@ -69,9 +69,10 @@ Tags: [validated 14 Dec 2026] = 4-mode case run here with open codes and closed 
 - **Renormalizer** (TDVP-PS, dt 0.25 fs): MPS M = 10 / 20 / 40: 9 × 10⁻³ / 3 × 10⁻⁴ / 2 × 10⁻⁴ (25 / 64 / 201 s); tree TN
   (binary tree, electronic leaf) M = 10 / 20: 3 × 10⁻² / 4 × 10⁻⁴ (39 / 66 s).
 - **Choose the tree by size:** with the shipped driver's default `--tree elroot` (electronic node at the root,
-  the 24-mode choice) the 4-mode M = 20 run is 5.5 × 10⁻³ from exact, against 3.2 × 10⁻⁴ with `--tree binary`;
-  its a(t)-vs-a(2t) self-consistency (0.019 vs 8 × 10⁻⁴) flags it. Use `binary` for a few modes, `elroot` for
-  many. [validated 15 Dec 2026]
+  the tree run at 24 modes) the 4-mode M = 20 run is 5.5 × 10⁻³ from exact, against 3.2 × 10⁻⁴ with `--tree binary`
+  (both against the exact run in the same 32 × 32 × 24 × 20 basis; the values above are against the 2.3 × 10⁶-amplitude
+  reference); its a(t)-vs-a(2t) self-consistency (0.019 vs 8 × 10⁻⁴) flags it. Use `binary` for a few modes; at 24
+  modes only `elroot` was run. [validated 15 Dec 2026, 4-mode pyrazine, M = 20]
 - These runs used the project versions of the engines; `vc_wavepacket.py` and `vc_renormalizer.py` reproduce them
   (exact: 2 × 10⁻¹⁶; MCTDH: 4 × 10⁻⁶ over 10 fs).
 - **Lessons:**

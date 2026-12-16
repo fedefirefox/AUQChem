@@ -1,7 +1,7 @@
 # Pyrazine S2/S1 conical intersection: prompts
 
-The example has three parts, and each can be run on its own: "replicate part P3 of the pyrazine example". P2 uses the
-exact run of P1. Write `<project-root>` for a folder on group or scratch storage and `<plugin-root>` for the AUQChem
+The example has three parts: "replicate part P3 of the pyrazine example". Every part needs the models of P1 steps 1–2
+(minutes); P2 also uses the exact run of P1. Write `<project-root>` for a folder on group or scratch storage and `<plugin-root>` for the AUQChem
 checkout or the installed plugin folder. Everything runs on one core of an interactive node or a small batch job.
 There is no electronic-structure step: the Hamiltonian is the published model (README).
 
@@ -56,12 +56,14 @@ Use AUQChem (mctdh skill). With the venv of P1, on models/pyr4.json and the exac
 - Both self-consistency values are below 2 × 10⁻³.
 
 **You should see:**
-- MPS M = 40 within 2 × 10⁻⁴ of exact (1.6 × 10⁻⁴), the tree network M = 20 within 4 × 10⁻⁴ (3.2 × 10⁻⁴).
+- Against the exact run of P1 (same 32 × 32 × 24 × 20 basis): MPS M = 40 within 1.6 × 10⁻⁴, the tree network M = 20
+  within 3.2 × 10⁻⁴.
 - `results/fig_pyr4_engines.png` (b).
 
 ## P3. Tree tensor network, 24 modes (~1 h, 1 core)
 ```text
-Use AUQChem (mctdh skill, references/benchmark_pyrazine.md §4). With the venv of P1, on models/pyr24.json:
+Use AUQChem (mctdh skill, references/benchmark_pyrazine.md §4). With the venv of P1, on models/pyr24.json (if P1 was
+not run, do its steps 1-2 first: models and build gate):
 1. vc_renormalizer.py run models/pyr24.json --engine ttns --tree elroot --M 32 --dt 0.25 --tf 150 --dtout 0.5
    --order 10a,6a,1,9a,8a,2,6b,8b,4,5,3,16a,12,13,19b,18b,18a,14,19a,17a,20b,16b,11,7b
    --nbas <one value per mode, in the order of the model's "modes" list>
@@ -87,6 +89,6 @@ Use AUQChem (mctdh skill, references/benchmark_pyrazine.md §4). With the venv o
 - A self-consistency of 0.016 in the run's json: quote it with any comparison of |a(t)|.
 - `results/fig_pyr24_tree.png`.
 - If you digitize the ML-MCTDH reference (Vendrell & Meyer 2011, Fig. 10, ML-8): |a(t)| within 0.004 over 20–70 fs
-  and 0.009 over 70–150 fs, about the quality of their MCTDH-3 run. The spectrum lands on their Fig. 12 energy axis
-  within 3 meV without a shift. Going from M = 32 to 48 still changes |a| by up to 0.024: the M ladder is not
-  converged at M = 48.
+  and 0.009 over 70–150 fs. Our own uncertainty is larger (0.01–0.02: the run's self-consistency is 0.016, and
+  M = 32 → 48 changes |a| by up to 0.024), so this is about MCTDH-3 quality, not resolvable more finely, and the M
+  ladder is not converged at M = 48. The spectrum lands on their Fig. 12 energy axis within 3 meV without a shift.

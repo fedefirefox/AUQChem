@@ -1,7 +1,8 @@
 # Paper examples: template and rules
 
 Each `examples/<case>/` folder is one challenge of the AUQChem paper ("Agentic ultrafast quantum chemistry on
-high-performance computing clusters"), packaged as a **worked example of the assistant at work**. A user says
+high-performance computing clusters"), packaged as a **worked example of the assistant at work**. Further examples
+of published benchmarks (the pyrazine example, at the author's request of 15 Dec 2026) follow the same rules. A user says
 "replicate the N2O example" or "replicate part P2 of the ferricyanide example". The assistant reads the folder and
 does it. The aim is a simple, reliable demonstration, not a bit-exact replica: a new run lands close to the shipped
 numbers and plots.

@@ -10,9 +10,9 @@ Mapping: BasisMultiElectron(states) + BasisSHO(mode, w, n) per mode; BasisSHO's 
 Bond dimension: expand the Hartree product once (expand_bond_dimension / expand_bond_dimension_general), since TDVP-PS
     cannot grow it. Tree: electronic node at the root and a binary tree of contracted single-mode SPFs ("elroot"), or
     Renormalizer's binary/ternary MCTDH trees. Site / leaf order: --order (strongly coupled modes next to each other).
-    Choose the tree by size: elroot for many modes (24-mode pyrazine), binary for a few. On 4-mode pyrazine at M = 20
-    elroot is 5e-3 from exact against 3e-4 for binary; its a(t)-vs-a(2t) self-consistency (0.019 vs 8e-4) flags it.
-    [validated 15 Dec 2026]
+    Choose the tree by size: binary for a few modes; elroot is the tree run at 24 modes (binary was not run there).
+    On 4-mode pyrazine at M = 20 elroot is 5e-3 from exact against 3e-4 for binary; its a(t)-vs-a(2t)
+    self-consistency (0.019 vs 8e-4) flags it. [validated 15 Dec 2026, 4-mode pyrazine, M = 20]
 Overlaps: Mps.dot does not conjugate (<a|b> = a.conj().dot(b)); TTNS.overlap(bra) = <bra|self>.
 Output npz: t, P (diabatic), C = <Psi(0)|Psi(t)>, C2 = <Psi*(t)|Psi(t)> = a(2t), E; json: cost, final bond dims,
     edge population of the top two HO functions per mode and <n> per mode (basis adequacy), and the self-consistency
@@ -165,7 +165,7 @@ def main():
     p.add_argument("--nbas", type=int, nargs="+", required=True)
     p.add_argument("--M", type=int, required=True)
     p.add_argument("--tree", default="elroot", choices=["elroot", "binary", "ternary"],
-                   help="elroot for many modes; binary for a few (4-mode pyrazine: binary 3e-4, elroot 5e-3)")
+                   help="binary for a few modes (4-mode pyrazine: binary 3e-4, elroot 5e-3 from exact); elroot was run at 24")
     p.add_argument("--order", default=None, help="comma-separated mode names")
     p.add_argument("--tf", type=float, default=120.0)
     p.add_argument("--dt", type=float, default=0.25)

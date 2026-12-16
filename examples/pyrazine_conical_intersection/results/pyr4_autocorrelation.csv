@@ -1,6 +1,6 @@
 # |a(t)| of 4-mode pyrazine to 240 fs from a(2t) = <Psi*(t)|Psi(t)>.
 # computed with AUQChem (mctdh skill: vc_wavepacket.py, vc_renormalizer.py; Renormalizer TDVP-PS); Hamiltonian: Raab, Worth, Meyer & Cederbaum, J. Chem. Phys. 110, 936 (1999), Heidelberg operator file.
-# Date: 2026-12-15. Part: P1.
+# Date: 2026-12-15. Part: P1. Feeds fig_pyr4_engines c.
 t_fs,absa_exact,absa_mctdh
 0,1,1
 1,0.950255,0.950255

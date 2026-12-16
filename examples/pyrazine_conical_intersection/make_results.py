@@ -14,14 +14,17 @@ Inputs, as written by the prompts (npz keys t, P, C, C2 of vc_wavepacket.py / vc
   runs/P3/ttns_M32.npz                                 24 modes, 0-150 fs
 Outputs in <project-root>/results/: pyr4_populations.csv, pyr4_autocorrelation.csv (P1-P2), pyr24_autocorrelation.csv,
   pyr24_spectrum.csv (P3), the rows of key_numbers.csv (name,value,unit; rows of other parts are kept) and
-  fig_pyr4_engines.png / fig_pyr24_tree.png. |a(t)| to 2 t_final comes from a(2t) = <Psi*(t)|Psi(t)> (C2). The 24-mode
+  fig_pyr4_engines.png / fig_pyr24_tree.png. Runs of other 4-mode parts that exist are plotted too (--parts P2 after
+  P1 keeps the MCTDH curve); key numbers are written only for the parts asked for. The run checks (norm, energy
+  drift, basis edge, self-consistency) print PASS/FAIL; any FAIL makes the exit code 1. |a(t)| to 2 t_final comes from a(2t) = <Psi*(t)|Psi(t)> (C2). The 24-mode
   spectrum: cos^2 filter over 0-300 fs and the E prefactor on the axis of H as written (Heidelberg convention).
 --reference writes key_numbers.csv with the tolerance columns of the shipped case (maintainers only).
 
 Tested 15 Dec 2026: selftest PASS (synthetic runs: every file written with a source line, the key numbers equal the
-  analytic values, a rerun of one part keeps the other parts' rows, compare_results.py passes the run against its own
-  --reference output and fails a shifted copy).
-Provenance: written for the AUQChem 1.5.1 pyrazine example.
+  analytic values, a rerun of one part keeps the other parts' rows, --parts P2 keeps the MCTDH column, a failing
+  self-consistency in a run's json makes the run checks fail, a run on another time grid stops with a message,
+  compare_results.py passes the run against its own --reference output and fails a shifted copy).
+Provenance: written for the AUQChem pyrazine example (added after 1.5.1).
 """
 from __future__ import annotations
 
@@ -44,18 +47,19 @@ from vc_wavepacket import VCModel, spectrum                      # noqa: E402
 # Renormalizer commit, other node), tight enough that a wrong Hamiltonian (e.g. bilinears entered once) fails.
 KEYS = [
     ("sigma_pyr4", "eV", 1e-5, "", "exact S2-band width of the pyr4+ start state (build gate)", "text", "P1"),
-    ("sigma_pyr24", "eV", 1e-5, "", "exact S2-band width of the pyr24+ start state (build gate)", "text", "P1"),
     ("PS2_exact_20fs", "", 1e-4, "", "4 modes, exact HO-DVR 32x32x24x20", "fig_pyr4_engines a", "P1"),
     ("PS2_exact_120fs", "", 1e-4, "", "4 modes, exact HO-DVR 32x32x24x20", "fig_pyr4_engines a", "P1"),
-    ("mctdh_vs_exact_max_dPS2", "", 2e-4, "", "4 modes, own multi-set MCTDH SPFs (12,12,8,6), 0-120 fs", "fig_pyr4_engines b", "P1"),
+    ("mctdh_vs_exact_max_dPS2", "", 1.5e-4, "", "4 modes, own multi-set MCTDH SPFs (12,12,8,6), 0-120 fs", "fig_pyr4_engines b", "P1"),
     ("mps_vs_exact_max_dPS2", "", 3e-4, "", "4 modes, Renormalizer TDVP-MPS M = 40, 0-120 fs", "fig_pyr4_engines b", "P2"),
-    ("ttns_vs_exact_max_dPS2", "", 5e-4, "", "4 modes, Renormalizer tree TN (binary) M = 20, 0-120 fs", "fig_pyr4_engines b", "P2"),
+    ("ttns_vs_exact_max_dPS2", "", 2e-4, "", "4 modes, Renormalizer tree TN (binary) M = 20, 0-120 fs", "fig_pyr4_engines b", "P2"),
+    ("sigma_pyr24", "eV", 1e-5, "", "exact S2-band width of the pyr24+ start state (build gate)", "text", "P3"),
     ("PS2_24mode_50fs", "", 0.02, "", "24 modes, Renormalizer tree TN (elroot) M = 32, dt 0.25 fs", "fig_pyr24_tree a", "P3"),
     ("PS2_24mode_150fs", "", 0.03, "", "24 modes, Renormalizer tree TN (elroot) M = 32, dt 0.25 fs", "fig_pyr24_tree a", "P3"),
-    ("spec24_mean_eV", "eV", 0.01, "", "24 modes, first moment of the computed S2 band over 1.3-3.0 eV (H as written)", "fig_pyr24_tree c", "P3"),
+    ("spec24_mean_eV", "eV", 0.01, "", "24 modes, first moment of the S2 band over 1.3-3.0 eV (convention check: prefactor, axis, sign)", "fig_pyr24_tree c", "P3"),
 ]
 UNITS = {k[0]: k[1] for k in KEYS}
 E24 = np.linspace(1.3, 3.0, 1701)
+FAILED: list[str] = []                                            # runs whose checks failed
 SRC = "computed with AUQChem (mctdh skill: vc_wavepacket.py, vc_renormalizer.py; Renormalizer TDVP-PS)"
 
 
@@ -81,8 +85,10 @@ def run_checks(name: str, d, edge_max=1e-3, sc_max=None):
     if sc_max is not None:
         res["self-consistency |a| direct vs a(2t)"] = (sc, sc < sc_max)
     for k, (v, ok) in res.items():
-        print(f"{'n/a ' if v != v else 'PASS' if ok else 'CHECK'}  {name}: {k} = {v:.3g}")
-    return all(ok or v != v for v, ok in res.values())
+        print(f"{'n/a ' if v != v else 'PASS' if ok else 'FAIL'}  {name}: {k} = {v:.3g}")
+    good = all(ok or v != v for v, ok in res.values())
+    FAILED.extend([] if good else [name])
+    return good
 
 
 def at(t, y, t0):
@@ -102,38 +108,41 @@ def write_csv(path: Path, comment: list[str], cols: dict):
             fh.write(",".join(f"{v:.6g}" for v in row) + "\n")
 
 
-def header(what: str, part: str):
+def header(what: str, part: str, feeds: str):
     return [what, f"{SRC}; Hamiltonian: Raab, Worth, Meyer & Cederbaum, J. Chem. Phys. 110, 936 (1999), Heidelberg "
-                  f"operator file.", f"Date: {date.today().isoformat()}. Part: {part}."]
+                  f"operator file.", f"Date: {date.today().isoformat()}. Part: {part}. Feeds {feeds}."]
 
 
 def part_p1p2(proj: Path, parts: set, res: Path, keys: dict):
     ex = load(proj, "P1", "exact")
     t = ex["t"]
     cols = {"t_fs": t, "P_S2_exact": ex["P"][:, 1]}
-    runs = {}
+    runs, mine = {}, set()
+    for k, part, name in (("mctdh", "P1", "mctdh"), ("mps", "P2", "mps_M40"), ("ttns", "P2", "ttns_M20")):
+        if part in parts or (proj / "runs" / part / f"{name}.npz").is_file():
+            runs[k] = load(proj, part, name)
+            if part in parts:
+                mine.add(k)
     if "P1" in parts:
-        runs["mctdh"] = load(proj, "P1", "mctdh")
         keys["sigma_pyr4"] = VCModel.from_json(str(proj / "models" / "pyr4.json")).moments()["sigma"]
-        keys["sigma_pyr24"] = VCModel.from_json(str(proj / "models" / "pyr24.json")).moments()["sigma"]
         keys["PS2_exact_20fs"] = at(t, ex["P"][:, 1], 20.0)
         keys["PS2_exact_120fs"] = at(t, ex["P"][:, 1], 120.0)
-    if "P2" in parts:
-        runs["mps"] = load(proj, "P2", "mps_M40")
-        runs["ttns"] = load(proj, "P2", "ttns_M20")
-        for k in ("mps", "ttns"):
+    for k in ("mps", "ttns"):
+        if k in mine:
             run_checks(f"P2 {k}", runs[k], sc_max=2e-3)
     for k, d in runs.items():
-        if not np.allclose(d["t"], t):
-            raise SystemExit(f"make_results: {k} run is not on the time grid of the exact run (0-120 fs, dt 0.5 fs)")
+        if d["t"].shape != t.shape or not np.allclose(d["t"], t):
+            raise SystemExit(f"make_results: the {k} run is not on the time grid of the exact run (0-120 fs, dt 0.5 fs)")
         cols[f"P_S2_{k}"] = d["P"][:, 1]
-        keys[f"{k}_vs_exact_max_dPS2"] = float(np.abs(d["P"][:, 1] - ex["P"][:, 1]).max())
+        if k in mine:
+            keys[f"{k}_vs_exact_max_dPS2"] = float(np.abs(d["P"][:, 1] - ex["P"][:, 1]).max())
     write_csv(res / "pyr4_populations.csv", header("Diabatic S2 population of 4-mode pyrazine (pyr4+) after vertical "
-                                                   "excitation to S2, exact and approximate engines.", "P1-P2"), cols)
+                                                   "excitation to S2, exact and approximate engines.", "P1-P2",
+                                                   "fig_pyr4_engines a-b"), cols)
     if "P1" in parts:
         t2, a2 = absa_2t(ex)
         write_csv(res / "pyr4_autocorrelation.csv", header("|a(t)| of 4-mode pyrazine to 240 fs from a(2t) = "
-                                                           "<Psi*(t)|Psi(t)>.", "P1"),
+                                                           "<Psi*(t)|Psi(t)>.", "P1", "fig_pyr4_engines c"),
                   {"t_fs": t2, "absa_exact": a2, "absa_mctdh": absa_2t(runs["mctdh"])[1]})
     return ex, runs
 
@@ -141,17 +150,20 @@ def part_p1p2(proj: Path, parts: set, res: Path, keys: dict):
 def part_p3(proj: Path, res: Path, keys: dict):
     d = load(proj, "P3", "ttns_M32")
     run_checks("P3 ttns_M32", d)
+    keys["sigma_pyr24"] = VCModel.from_json(str(proj / "models" / "pyr24.json")).moments()["sigma"]
     t, P2 = d["t"], d["P"][:, 1]
     keys["PS2_24mode_50fs"] = at(t, P2, 50.0)
     keys["PS2_24mode_150fs"] = at(t, P2, 150.0)
     t2, a2 = absa_2t(d)
     write_csv(res / "pyr24_autocorrelation.csv", header("|a(t)| of 24-mode pyrazine (pyr24+) to 300 fs from a(2t) "
-                                                        "= <Psi*(t)|Psi(t)>.", "P3"), {"t_fs": t2, "absa_ttns": a2})
+                                                        "= <Psi*(t)|Psi(t)>.", "P3", "fig_pyr24_tree b"),
+              {"t_fs": t2, "absa_ttns": a2})
     s = spectrum(t2, d["C2"], None, E24, t2[-1], "model")
     keys["spec24_mean_eV"] = float(np.trapezoid(E24 * s, E24) / np.trapezoid(s, E24))
     write_csv(res / "pyr24_spectrum.csv", header("S2 absorption band of 24-mode pyrazine: cos^2 filter over 0-300 fs, "
                                                  "E prefactor, energy axis of H as written (incl. the ZPE 2.021 eV), "
-                                                 "normalized to max 1.", "P3"), {"E_eV": E24, "sigma": s})
+                                                 "normalized to max 1.", "P3", "fig_pyr24_tree c"),
+              {"E_eV": E24, "sigma": s})
     return d
 
 
@@ -238,6 +250,7 @@ def make(proj: Path, parts: set, do_plots=True, reference=False):
     res = proj / "results"
     res.mkdir(parents=True, exist_ok=True)
     keys, ex, runs, d24 = {}, None, {}, None
+    FAILED.clear()
     if parts & {"P1", "P2"}:
         ex, runs = part_p1p2(proj, parts, res, keys)
     if "P3" in parts:
@@ -247,6 +260,8 @@ def make(proj: Path, parts: set, do_plots=True, reference=False):
         plots(res, ex, runs, d24)
     for k, v in keys.items():
         print(f"{k} = {v:.6g} {UNITS[k]}")
+    print(f"run checks: {'PASS' if not FAILED else 'FAIL (' + ', '.join(FAILED) + ')'}")
+    return not FAILED
 
 
 def selftest() -> int:
@@ -326,6 +341,27 @@ def selftest() -> int:
         good = r.returncode == 1
         ok &= good
         print(f"{'PASS' if good else 'FAIL'}  compare_results.py: a shifted exact population fails")
+        run("P1", "exact")
+        make(proj, {"P1"}, do_plots=False)
+        good_p2 = make(proj, {"P2"}, do_plots=False)
+        head = [ln for ln in open(res / "pyr4_populations.csv") if not ln.startswith("#")][0].strip().split(",")
+        good = "P_S2_mctdh" in head and good_p2
+        ok &= good
+        print(f"{'PASS' if good else 'FAIL'}  --parts P2 after P1 keeps the MCTDH column; run checks pass")
+        (proj / "runs" / "P2" / "ttns_M20.json").write_text(json.dumps(
+            {"self_consistency_absa_direct_vs_a2t": 0.02, "edge_top2_final": {"a": 1e-8}}))
+        good = make(proj, {"P2"}, do_plots=False) is False
+        ok &= good
+        print(f"{'PASS' if good else 'FAIL'}  a self-consistency of 0.02 in a run's json fails the run checks")
+        (proj / "runs" / "P2" / "ttns_M20.json").unlink()
+        run("P2", "mps_M40", tf=150.0)
+        try:
+            make(proj, {"P2"}, do_plots=False)
+            good = False
+        except SystemExit as e:
+            good = "time grid" in str(e)
+        ok &= good
+        print(f"{'PASS' if good else 'FAIL'}  a run on another time grid stops with a message")
     print(f"selftest {'PASS' if ok else 'FAIL'}")
     return 0 if ok else 1
 
@@ -340,7 +376,7 @@ def main():
     ap.add_argument("--reference", action="store_true")
     a = ap.parse_args()
     parts = {p.strip().upper() if p.strip().upper().startswith("P") else f"P{p.strip()}" for p in a.parts.split(",")}
-    make(Path(a.project), parts, not a.no_plots, a.reference)
+    sys.exit(0 if make(Path(a.project), parts, not a.no_plots, a.reference) else 1)
 
 
 if __name__ == "__main__":

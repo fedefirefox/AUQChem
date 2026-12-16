@@ -16,7 +16,8 @@ Markdown that people can read directly:
 
 The content comes from production projects (Nov–Dec 2026). The skills describe them through worked examples that hold
 methods and lessons; `examples/` adds the replication of the AUQChem paper's four challenges, with prompt series, final
-plots and final CSVs ([examples/README.md](examples/README.md)). The worked examples:
+plots and final CSVs, and one further benchmark example, pyrazine MCTDH ([examples/README.md](examples/README.md)).
+The worked examples:
 - **Example A:** core–valence transition dipoles at a fixed geometry;
 - **Example B:** a published core-hole-coherence + TR-XPS case reproduced with open codes;
 - **Example C:** a retrospectively blinded prediction built on a published community challenge;
@@ -68,7 +69,7 @@ patches/                  SHARC 4.1 (GPL-3.0) and OpenMolcas (LGPL-2.1) fixes as
 tests/                    run_all.sh + registry.d/ (every tool's self-test), integration tests
 docs/                     release notes (RELEASE_x.y.md: what changed, tests, regressions, known limits)
 reported-bugs/            bugs found in the open-source codes AUQChem uses: one folder per program, one file per bug, upstream status
-examples/                 replication of the AUQChem paper's challenges: prompt series, final plots and CSVs, checker
+examples/                 replication of the AUQChem paper's challenges (+ the pyrazine benchmark): prompts, plots, CSVs, checker
 ```
 Each skill has a short `SKILL.md` (when to use, golden rules, procedure with gates, pitfalls, scripts, references);
 details live in `references/`; tools live in `scripts/` with a header docstring and a `selftest`.

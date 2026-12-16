@@ -7,6 +7,7 @@ work. Install AUQChem, open an empty project folder and ask, for example:
 - "Replicate the N2O core-hole coherence example."
 - "Replicate part P1 of the ferricyanide example."
 - "Replicate the cyclobutanone UED example, but only the static benchmarks."
+- "Replicate part P1 of the pyrazine example."
 
 The assistant reads the case's `PROMPTS.md`, runs the requested part(s) with the AUQChem skills, and compares its
 numbers and plots with the case's `results/`. An independent run is not a bit-exact copy, because seeds, threads and
@@ -19,6 +20,12 @@ nodes differ, but it should land within the tolerances of `results/key_numbers.c
 | [photoionization_dipoles_ukrmol](photoionization_dipoles_ukrmol/README.md) | UKRmol+ photoionization dipoles: an N2 benchmark and cyclohexane C 1s (Fig. 6) |
 | [paraaminophenol_dipoles](paraaminophenol_dipoles/README.md) | valence and N/O 1s states of para-aminophenol with the complete core–valence dipole tensor and X-ray Raman maps (Fig. 7) |
 | [ferricyanide_aqueous](ferricyanide_aqueous/README.md) | aqueous ferricyanide: UV-vis, and Fe L3 PFY/RIXS of the bare and the solvated ion (Figs. 8–9) |
+
+**Further example (not one of the paper's challenges):**
+
+| Case | What it shows |
+|---|---|
+| [pyrazine_conical_intersection](pyrazine_conical_intersection/README.md) | the standard MCTDH benchmark, pyrazine S2/S1 (4 and 24 modes, Raab 1999 model): exact grid, AUQChem's own MCTDH, Renormalizer MPS and tree tensor networks; quantum dynamics on the published model Hamiltonian, no electronic-structure step |
 
 **Check a run:** `python3 <plugin-root>/examples/compare_results.py <plugin-root>/examples/<case> <your-project>`. Add
 `--parts P2` (or `--parts P1,P3`) to check only the parts you ran. `<plugin-root>` is the AUQChem checkout or the

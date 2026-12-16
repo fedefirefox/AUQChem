@@ -1,5 +1,25 @@
 # Changelog
 
+## Unreleased
+- **New worked example `examples/pyrazine_conical_intersection`:** the standard MCTDH benchmark, pyrazine S2/S1
+  (4- and 24-mode models of Raab et al. 1999), solved with open engines on the published model Hamiltonian; no
+  electronic-structure step (stated in the README). Three parts:
+  - P1, 4 modes: the build gate, the exact propagation and AUQChem's own MCTDH (~15 min);
+  - P2, 4 modes: Renormalizer MPS and tree tensor network (~5 min);
+  - P3, 24 modes: a Renormalizer tree tensor network at M = 32 (~1 h).
+  `make_results.py` writes the CSVs, key numbers, run checks and plots; it is self-tested and registered. The
+  shipped results come from a dry-run replication with the shipped tools (the exact run and the 24-mode tree are
+  bit-identical to the benchmark runs). The checks pass tree M = 48 and MPS M = 40 runs, and fail an M = 20 run and
+  the model with its bilinear terms entered once.
+- **mctdh:**
+  - `vc_renormalizer.py --tree elroot` (the default, right for 24 modes) is poor for a few modes: 4-mode pyrazine at
+    M = 20 is 5.5 × 10⁻³ from exact with it and 3.2 × 10⁻⁴ with `--tree binary`, which the a(t)-vs-a(2t)
+    self-consistency flags. This pitfall is now in SKILL.md, `benchmark_pyrazine.md` and the tool's help.
+  - Own MCTDH (12,12,8,6) with ε = 10⁻¹⁰: 4.6 × 10⁻⁵ from exact (9 × 10⁻⁵ with the default 10⁻⁸).
+  - `setup_dynamics_env.sh` now also runs the `vc_wavepacket.py` and `vc_renormalizer.py` self-tests.
+- **Router and examples index:** the pyrazine example is listed as a further example, apart from the paper's
+  challenges.
+
 ## 1.5.2 (16 Dec 2026)
 The tools are presented on the front page, the case studies are labelled A–E. Record in
 [docs/RELEASE_1.5.md](docs/RELEASE_1.5.md) (1.5.2).

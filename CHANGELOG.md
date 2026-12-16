@@ -7,11 +7,11 @@
   - P1, 4 modes: the build gate, the exact propagation and AUQChem's own MCTDH (~15 min);
   - P2, 4 modes: Renormalizer MPS and tree tensor network (~5 min);
   - P3, 24 modes: a Renormalizer tree tensor network at M = 32 (~1 h).
-  `make_results.py` writes the CSVs, key numbers, run checks and plots; it is self-tested and registered. The
-  shipped results come from a dry-run replication with the shipped tools (exact run identical to the benchmark run
-  to 6 × 10⁻¹⁶, the 24-mode tree bit-identical). P3 tests that a rerun reproduces one fixed-M run, not convergence:
-  tree M ≥ 32 and MPS M = 40 runs pass it, M ≤ 20 runs fail it (tree M = 20 by small margins); the model with its bilinear terms entered
-  once fails P1.
+  `make_results.py` writes the CSVs, key numbers, run checks and plots; it is self-tested and registered. The shipped
+  results come from a dry-run replication with the shipped tools (exact run identical to the benchmark run to
+  6 × 10⁻¹⁶, the 24-mode tree bit-identical). P3 tests that a rerun reproduces one fixed-M run, not convergence:
+  tree M ≥ 32 and MPS M = 40 runs pass it, M ≤ 20 runs fail it (tree M = 20 by small margins); the model with its
+  bilinear terms entered once fails P1.
 - **mctdh:**
   - `vc_renormalizer.py --tree elroot` (the default, the tree run at 24 modes) is poor for a few modes: 4-mode
     pyrazine at M = 20 is 5.5 × 10⁻³ from exact with it and 3.2 × 10⁻⁴ with `--tree binary`, which the

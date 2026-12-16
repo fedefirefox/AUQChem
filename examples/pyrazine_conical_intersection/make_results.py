@@ -16,7 +16,8 @@ Outputs in <project-root>/results/: pyr4_populations.csv, pyr4_autocorrelation.c
   pyr24_spectrum.csv (P3), the rows of key_numbers.csv (name,value,unit; rows of other parts are kept) and
   fig_pyr4_engines.png / fig_pyr24_tree.png. Runs of other 4-mode parts that exist are plotted too (--parts P2 after
   P1 keeps the MCTDH curve); key numbers are written only for the parts asked for. The run checks (norm, energy
-  drift, basis edge, self-consistency) print PASS/FAIL; any FAIL makes the exit code 1. |a(t)| to 2 t_final comes from a(2t) = <Psi*(t)|Psi(t)> (C2). The 24-mode
+  drift, basis edge, self-consistency) print PASS/FAIL; a FAIL, or a check whose input is missing (no run json),
+  makes the exit code 1. |a(t)| to 2 t_final comes from a(2t) = <Psi*(t)|Psi(t)> (C2). The 24-mode
   spectrum: cos^2 filter over 0-300 fs and the E prefactor on the axis of H as written (Heidelberg convention).
 --reference writes key_numbers.csv with the tolerance columns of the shipped case (maintainers only).
 
@@ -44,14 +45,16 @@ sys.path.insert(0, str(ROOT / "skills" / "mctdh" / "scripts"))
 from vc_wavepacket import VCModel, spectrum                      # noqa: E402
 
 # name, unit, tol_abs, tol_rel, level of theory, figure, part. Tolerances: generous for an independent run (other
-# Renormalizer commit, other node), tight enough that a wrong Hamiltonian (e.g. bilinears entered once) fails.
+# Renormalizer commit, other node), tight enough that a wrong Hamiltonian (e.g. bilinears entered once) fails. The
+# *_vs_exact keys are two-sided reproduction checks of the prompts' fixed settings; their upper bounds equal the
+# Done-when gates of PROMPTS.md.
 KEYS = [
     ("sigma_pyr4", "eV", 1e-5, "", "exact S2-band width of the pyr4+ start state (build gate)", "text", "P1"),
     ("PS2_exact_20fs", "", 1e-4, "", "4 modes, exact HO-DVR 32x32x24x20", "fig_pyr4_engines a", "P1"),
     ("PS2_exact_120fs", "", 1e-4, "", "4 modes, exact HO-DVR 32x32x24x20", "fig_pyr4_engines a", "P1"),
     ("mctdh_vs_exact_max_dPS2", "", 1.5e-4, "", "4 modes, own multi-set MCTDH SPFs (12,12,8,6), 0-120 fs", "fig_pyr4_engines b", "P1"),
     ("mps_vs_exact_max_dPS2", "", 3e-4, "", "4 modes, Renormalizer TDVP-MPS M = 40, 0-120 fs", "fig_pyr4_engines b", "P2"),
-    ("ttns_vs_exact_max_dPS2", "", 2e-4, "", "4 modes, Renormalizer tree TN (binary) M = 20, 0-120 fs", "fig_pyr4_engines b", "P2"),
+    ("ttns_vs_exact_max_dPS2", "", 1.76e-4, "", "4 modes, Renormalizer tree TN (binary) M = 20, 0-120 fs", "fig_pyr4_engines b", "P2"),
     ("sigma_pyr24", "eV", 1e-5, "", "exact S2-band width of the pyr24+ start state (build gate)", "text", "P3"),
     ("PS2_24mode_50fs", "", 0.02, "", "24 modes, Renormalizer tree TN (elroot) M = 32, dt 0.25 fs", "fig_pyr24_tree a", "P3"),
     ("PS2_24mode_150fs", "", 0.03, "", "24 modes, Renormalizer tree TN (elroot) M = 32, dt 0.25 fs", "fig_pyr24_tree a", "P3"),
@@ -84,9 +87,10 @@ def run_checks(name: str, d, edge_max=1e-3, sc_max=None):
            "max edge population (top 2 functions)": (edge, edge < edge_max)}
     if sc_max is not None:
         res["self-consistency |a| direct vs a(2t)"] = (sc, sc < sc_max)
-    for k, (v, ok) in res.items():
-        print(f"{'n/a ' if v != v else 'PASS' if ok else 'FAIL'}  {name}: {k} = {v:.3g}")
-    good = all(ok or v != v for v, ok in res.values())
+    for k, (v, ok) in res.items():                                   # a missing value (nan) fails too
+        print(f"{'PASS' if ok else 'FAIL'}  {name}: {k} = {v:.3g}" + ("  (missing: is the run's json there?)"
+                                                                     if v != v else ""))
+    good = all(ok for _, ok in res.values())
     FAILED.extend([] if good else [name])
     return good
 
@@ -285,6 +289,8 @@ def selftest() -> int:
             C2 = np.exp(-2 * tt / 40.0) * np.exp(-2j * 2.2 * tt / 0.6582119569)
             (proj / "runs" / part).mkdir(parents=True, exist_ok=True)
             np.savez(proj / "runs" / part / f"{name}.npz", t=tt, P=P, C=C, C2=C2, E=0 * tt)
+            (proj / "runs" / part / f"{name}.json").write_text(json.dumps(
+                {"edge_top2_final": {"a": 1e-8}, "self_consistency_absa_direct_vs_a2t": 1e-4}))
         run("P1", "exact")
         run("P1", "mctdh", 1e-4)
         run("P2", "mps_M40", 2e-4)
@@ -354,6 +360,9 @@ def selftest() -> int:
         ok &= good
         print(f"{'PASS' if good else 'FAIL'}  a self-consistency of 0.02 in a run's json fails the run checks")
         (proj / "runs" / "P2" / "ttns_M20.json").unlink()
+        good = make(proj, {"P2"}, do_plots=False) is False
+        ok &= good
+        print(f"{'PASS' if good else 'FAIL'}  a run without its json fails the run checks (missing input)")
         run("P2", "mps_M40", tf=150.0)
         try:
             make(proj, {"P2"}, do_plots=False)

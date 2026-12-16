@@ -1,9 +1,9 @@
 # Pyrazine S2/S1 conical intersection: prompts
 
 The example has three parts: "replicate part P3 of the pyrazine example". Every part needs the models of P1 steps 1–2
-(minutes); P2 also uses the exact run of P1. Write `<project-root>` for a folder on group or scratch storage and `<plugin-root>` for the AUQChem
-checkout or the installed plugin folder. Everything runs on one core of an interactive node or a small batch job.
-There is no electronic-structure step: the Hamiltonian is the published model (README).
+(minutes); P2 also uses the exact run of P1. Write `<project-root>` for a folder on group or scratch storage and
+`<plugin-root>` for the AUQChem checkout or the installed plugin folder. Everything runs on one core of an interactive
+node or a small batch job. There is no electronic-structure step: the Hamiltonian is the published model (README).
 
 **Results for the check.** Each part writes its runs to `<project-root>/runs/Pn/` under the names given in the prompt.
 Then `python <plugin-root>/examples/pyrazine_conical_intersection/make_results.py <project-root> --parts Pn` writes
@@ -45,8 +45,8 @@ Use AUQChem (mctdh skill). With the venv of P1, on models/pyr4.json and the exac
 1. vc_renormalizer.py run models/pyr4.json --engine mps --nbas 32 32 24 20 --M 40 --tf 120 --dt 0.25
    --out runs/P2/mps_M40 (TDVP-PS at fixed bond dimension; ~3 min).
 2. vc_renormalizer.py run models/pyr4.json --engine ttns --tree binary --nbas 32 32 24 20 --M 20 --tf 120
-   --dt 0.25 --out runs/P2/ttns_M20 (~1 min). Use --tree binary for this 4-mode model: the default elroot tree is
-   meant for many modes and here is 17 times further from exact (5e-3).
+   --dt 0.25 --out runs/P2/ttns_M20 (~1 min). Use --tree binary for this 4-mode model: the default elroot tree (the
+   tree run at 24 modes) is 17 times further from exact here (5e-3).
 3. make_results.py <project-root> --parts P2. It prints the run checks: norm, energy drift and, from each run's
    json, the self-consistency |a(t)| directly vs from a(2t), which must be below 2e-3 (it is 0 for the exact
    wavefunction; the elroot tree gives 0.02 here). Plot the deviations from exact next to the MCTDH one.
@@ -88,7 +88,8 @@ not run, do its steps 1-2 first: models and build gate):
 - The S2 band with its first moment at 2.416 eV over 1.3–3.0 eV, on the axis of H as written.
 - A self-consistency of 0.016 in the run's json: quote it with any comparison of |a(t)|.
 - `results/fig_pyr24_tree.png`.
-- If you digitize the ML-MCTDH reference (Vendrell & Meyer 2011, Fig. 10, ML-8): |a(t)| within 0.004 over 20–70 fs
-  and 0.009 over 70–150 fs. Our own uncertainty is larger (0.01–0.02: the run's self-consistency is 0.016, and
-  M = 32 → 48 changes |a| by up to 0.024), so this is about MCTDH-3 quality, not resolvable more finely, and the M
-  ladder is not converged at M = 48. The spectrum lands on their Fig. 12 energy axis within 3 meV without a shift.
+- If you digitize the ML-MCTDH reference (Vendrell & Meyer 2011, Fig. 10, ML-8): |a(t)| within 0.004 over 20–70 fs and
+  0.009 over 70–150 fs. Our own uncertainty is larger (0.01–0.02: the run's self-consistency is 0.016, and M = 32 → 48
+  changes |a| by 0.008 over 20–70 fs, 0.017 over 70–150 fs and 0.024 over 150–300 fs), so this is about MCTDH-3
+  quality, not resolvable more finely, and the M ladder is not converged at M = 48. The spectrum lands on their
+  Fig. 12 energy axis within 3 meV without a shift.

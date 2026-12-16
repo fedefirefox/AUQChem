@@ -44,7 +44,8 @@ python3 <plugin-root>/examples/compare_results.py <plugin-root>/examples/pyrazin
   1.5–3 × 10⁻⁴. The model with its bilinear terms entered once fails P1.
 - **24 modes:** P3 checks that a rerun reproduces the shipped M = 32 run within the run-to-run spread of the tree
   network (0.02–0.03 in populations and |a(t)|). It does not test convergence, and the M ladder is not converged
-  even at M = 48. Tree runs at M ≥ 32 and an MPS run at M = 40 pass; runs at M ≤ 20 fail (tree M = 20 by small
-  margins: |a(t)| 0.031 against 0.03, P_S2 off by 0.030 and 0.043 against 0.02 and 0.03). The band-centre number is a convention check (prefactor, energy axis, sign of the time
-  evolution), not a dynamics check.
+  even at M = 48. Tree runs at M ≥ 32 and an MPS run at M = 40 pass; runs at M ≤ 20 fail. Some fail by small
+  margins: the tree M = 20 run with the enlarged basis and dt 0.25 fs has |a(t)| 0.031 against 0.03 and P_S2 off by
+  0.030 and 0.043 against 0.02 and 0.03. The band-centre number is a convention check (prefactor, energy axis, sign
+  of the time evolution), not a dynamics check.
 - Numbers and curves: `results/key_numbers.csv`, `expected.json`.

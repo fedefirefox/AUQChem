@@ -3,3 +3,5 @@
 examples_compare_selftest|examples|$PY compare_results.py selftest|none
 # every case folder: README/PROMPTS/expected.json/key_numbers present, CSV source lines, tolerances, plot sizes
 examples_structure|examples|$PY compare_results.py --check-all|none
+# pyrazine example: results builder on synthetic runs (files, source lines, key numbers, compare_results round trip)
+examples_pyrazine_make_results|examples/pyrazine_conical_intersection|$PY make_results.py selftest|numpy,scipy

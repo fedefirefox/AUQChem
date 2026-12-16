@@ -64,9 +64,14 @@ Tags: [validated 14 Dec 2026] = 4-mode case run here with open codes and closed 
   \|a(t)\| 8 × 10⁻³ to 240 fs (0.016 at 263 fs, where our two bases agree to 2 × 10⁻⁵); spectrum shape rms 0.008 after
   moving their curve by +0.459 eV (fitted: E_ours = E_theirs + 0.459 eV; not explained by the stated energy zero).
 - **Own MCTDH** (multi-set, single-mode particles, VMF), max |ΔP_S2| vs exact over 0–120 fs: SPF (4,4,3,3) 8 × 10⁻²,
-  (6,6,4,4) 3 × 10⁻², (8,8,6,5) 4 × 10⁻³, **(12,12,8,6) 9 × 10⁻⁵ in 143 s** (16 k coefficients).
+  (6,6,4,4) 3 × 10⁻², (8,8,6,5) 4 × 10⁻³, **(12,12,8,6) 9 × 10⁻⁵ in 143 s** (16 k coefficients; ε = 10⁻⁸;
+  4.6 × 10⁻⁵ with ε = 10⁻¹⁰ and the shipped tool, 112 s [validated 15 Dec 2026]).
 - **Renormalizer** (TDVP-PS, dt 0.25 fs): MPS M = 10 / 20 / 40: 9 × 10⁻³ / 3 × 10⁻⁴ / 2 × 10⁻⁴ (25 / 64 / 201 s); tree TN
   (binary tree, electronic leaf) M = 10 / 20: 3 × 10⁻² / 4 × 10⁻⁴ (39 / 66 s).
+- **Choose the tree by size:** with the shipped driver's default `--tree elroot` (electronic node at the root,
+  the 24-mode choice) the 4-mode M = 20 run is 5.5 × 10⁻³ from exact, against 3.2 × 10⁻⁴ with `--tree binary`;
+  its a(t)-vs-a(2t) self-consistency (0.019 vs 8 × 10⁻⁴) flags it. Use `binary` for a few modes, `elroot` for
+  many. [validated 15 Dec 2026]
 - These runs used the project versions of the engines; `vc_wavepacket.py` and `vc_renormalizer.py` reproduce them
   (exact: 2 × 10⁻¹⁶; MCTDH: 4 × 10⁻⁶ over 10 fs).
 - **Lessons:**

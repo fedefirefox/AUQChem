@@ -1,0 +1,9 @@
+{
+  "case": "pyrazine_conical_intersection",
+  "curves": [
+    {"file": "results/pyr4_populations.csv", "x": "t_fs", "y": "P_S2_exact", "metric": "max_abs", "tol": 2e-4, "prompt": "P1"},
+    {"file": "results/pyr4_autocorrelation.csv", "x": "t_fs", "y": "absa_exact", "metric": "max_abs", "tol": 5e-4, "prompt": "P1"},
+    {"file": "results/pyr24_autocorrelation.csv", "x": "t_fs", "y": "absa_ttns", "metric": "max_abs", "tol": 0.03, "prompt": "P3"},
+    {"file": "results/pyr24_spectrum.csv", "x": "E_eV", "y": "sigma", "metric": "pearson", "tol": 0.995, "prompt": "P3"}
+  ]
+}

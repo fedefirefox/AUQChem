@@ -1,0 +1,5 @@
+# W1 job layer (skills/hpc-s3df/scripts/auqjob): offline, no cluster; mock Slurm only.
+# name|workdir relative to the plugin root|command|needs
+hpc_auqjob_selftest|skills/hpc-s3df/scripts/auqjob|$PY bin/auqjob selftest|none
+hpc_auqjob_bash_syntax|skills/hpc-s3df/scripts/auqjob|bash -n auqjob_job.sh && bash -n templates/stage_array.slurm && bash -n templates/sharc_trajectory.slurm|none
+hpc_auqjob_doctor_mock|skills/hpc-s3df/scripts/auqjob|AUQ_HOME=$(mktemp -d) AUQ_SLURM_MODE=mock $PY bin/auqjob doctor|none

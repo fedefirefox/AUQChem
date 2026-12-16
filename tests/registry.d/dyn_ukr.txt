@@ -1,0 +1,34 @@
+# W3 (SHARC / MCTDH / UKRmol+ / qc-workflow tools): name|workdir|command|needs
+# --- sharc
+sharc_io_selftest|skills/sharc/scripts|$PY sharc_io.py selftest|numpy
+sharc_traj_guard_selftest|skills/sharc/scripts|$PY traj_guard.py selftest|numpy
+sharc_ctrl_check_selftest|skills/sharc/scripts|$PY sharc_ctrl_check.py selftest|none
+sharc_check_step0_selftest|skills/sharc/scripts|$PY check_step0.py selftest|numpy
+sharc_check_step1_selftest|skills/sharc/scripts|$PY check_step1.py selftest|numpy
+sharc_dm_check_selftest|skills/sharc/scripts|$PY dm_check.py selftest|numpy
+sharc_hop_consistency_selftest|skills/sharc/scripts|$PY hop_consistency.py selftest|numpy
+sharc_runner_mock|skills/sharc/scripts|PY=$PY bash tests/test_runner_mock.sh|numpy
+sharc_remedies_selftest|patches/sharc|$PY SHARC_MOLCAS_remedies.py selftest|numpy
+sharc_patches_dryrun|patches/sharc|bash build_sharc_patched.sh "$SHARC_SRC" "${TMPDIR:-/tmp}/auq_sharc_dry" --dry-run|sharc
+# --- qc-workflow
+qcw_ai_session_cost_selftest|skills/qc-workflow/scripts|$PY ai_session_cost.py selftest|none
+qcw_digitize_curve_selftest|skills/qc-workflow/scripts|$PY digitize_curve.py selftest|numpy,pillow
+qcw_ued_iam_test|skills/qc-workflow/scripts|$PY ued_iam.py test|numpy
+# --- ukrmolplus (no UKRmol+ binaries needed; lindep_check needs PySCF)
+ukr_ukrphase_selftest|skills/ukrmolplus/scripts|$PY -m ukrphase selftest|numpy,scipy,h5py
+ukr_run_core_se_selftest|skills/ukrmolplus/scripts|$PY run_core_se.py selftest|numpy
+ukr_validate_dipelm_selftest|skills/ukrmolplus/scripts|$PY validate_against_dipelm.py selftest|numpy,scipy
+ukr_postprocess_selftest|skills/ukrmolplus/scripts|$PY postprocess.py selftest|numpy,scipy,h5py
+ukr_lindep_selftest|skills/ukrmolplus/scripts|$PY lindep_check.py selftest|pyscf
+# dyson_coulomb_dipoles.py test takes ~7 min on a login node (gates G1/G2 with PySCF): skipped by default (needs pyscf)
+ukr_dyson_coulomb_test|skills/ukrmolplus/scripts|$PY dyson_coulomb_dipoles.py test|pyscf
+# --- mctdh (moved here from existing.txt; the Renormalizer test is skipped automatically when $PY lacks renormalizer)
+mctdh_renormalizer_t9|skills/mctdh/scripts|$PY renormalizer_coherence.py test|numpy,renormalizer
+mctdh_trxps_selftest|skills/mctdh/scripts|$PY trxps_signal.py selftest|numpy,scipy
+mctdh_trxps_detection_selftest|skills/mctdh/scripts|$PY trxps_detection.py selftest|numpy,scipy
+mctdh_lvc_stencil_selftest|skills/mctdh/scripts|$PY lvc_stencil.py selftest|numpy
+mctdh_fit_sop_test|skills/mctdh/scripts|$PY fit_sop_model.py test|numpy,scipy
+mctdh_core_grid_quicktest|skills/mctdh/scripts|$PY core_coherence_grid.py test --quick|numpy
+mctdh_setup_env_syntax|skills/mctdh/scripts|bash -n setup_dynamics_env.sh|none
+mctdh_vc_wavepacket_selftest|skills/mctdh/scripts|$PY vc_wavepacket.py selftest|numpy,scipy
+mctdh_vc_renormalizer_selftest|skills/mctdh/scripts|$PY vc_renormalizer.py selftest|numpy,renormalizer

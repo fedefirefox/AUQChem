@@ -1,0 +1,42 @@
+# SPDX-License-Identifier: Apache-2.0
+# auqjob site configuration: copy to $AUQ_HOME/site.conf (default ~/.auqchem/site.conf; set AUQ_HOME to a group
+# directory visible from every login node). KEY=VALUE, '#' comments; readable by bash and Python.
+# The ONLY place for site facts: hosts, accounts, partitions, paths, limits. Values below are placeholders.
+
+SLURM_BIN=/opt/slurm/<version>/bin          # where squeue/sbatch live on login nodes (added to PATH)
+LOGIN_NODES=<login-node-1> <login-node-2>   # ssh mode: the first that answers `ssh <node> true` in 10 s
+SSH_OPTS=-o BatchMode=yes -o ConnectTimeout=10
+AUQ_SW=<software-root>                      # the ONE per-user root for shared builds (hpc-s3df software_root.md); never $HOME or a project
+PY=<software-root>/python/bin/python3.12    # standalone CPython >= 3.8 under the software root (never /usr/bin)
+# SLURM_MODE=relay                          # force local|ssh|relay|mock (default: detect)
+RELAY_HINT=ssh <login-node-1>; cd <project>; ./commandNOW.sh
+
+# Limits (ask the admins or read `scontrol show config`, `scontrol show partition`):
+MAX_ARRAY_INDEX=99                          # MaxArraySize - 1 (a site with MaxArraySize=100 rejects index 100+)
+MAX_TIME_DEFAULT=2-00:00:00
+MAX_TIME_<partition-a>=4-00:00:00
+MAX_TIME_<partition-b>=4-00:00:00
+TIME_FACTOR=1.5                             # --time = est_h x TIME_FACTOR, clamped to MAX_TIME_<partition>
+
+# Memory node tags stamped by sbatch per partition (a moved job keeps the old one -> BadConstraints):
+FEATURE_MEM_<partition-a>=MEM_SIZE:720GB
+FEATURE_MEM_<partition-b>=MEM_SZE:480GB
+
+# Associations '<account>@<partition>[^<qos>]' (what `squeue -o %a` shows on sites with per-partition accounts):
+DEFAULT_ASSOC=<account>@<partition-a>
+SCONTROL_ACCOUNT=assoc                      # assoc: scontrol Account=<account>@<partition>; plain: Account=<account>
+SQUEUE_ACCOUNT=assoc
+# QOS_<account>@<partition>=preemptable     # QoS used when moving there (else '^qos' part, else sacctmgr)
+
+# Preemption: what happens to a running job there. Settle it with
+#   sacctmgr show qos <qos> format=name,preemptmode
+# cancel = the job ends PREEMPTED and is NOT requeued (--requeue does not help): only restartable work goes there.
+PREEMPT_MODE_<facility-account>@<partition-a>=cancel
+PREEMPT_MODE_<facility-account>@<partition-b>=cancel
+
+# Environment never inherited by jobs (env -u at submission; the job script sets its own values):
+EXPORT_SCRUB=MOLCAS_MEM MOLCAS_THREADS OMP_NUM_THREADS MKL_NUM_THREADS OPENBLAS_NUM_THREADS PYTHONPATH PYTHONHOME PYTHONSTARTUP VIRTUAL_ENV CONDA_PREFIX LD_PRELOAD
+
+POLL_MAX_S=270                              # longest blocking `auqjob wait` (the agent's prompt cache lives ~5 min)
+CMDNOW_EXPIRE_H=24                          # a commandNOW refuses to run after this
+STALE_SNAPSHOT_H=6                          # resume refuses snapshots older than this (relay mode)

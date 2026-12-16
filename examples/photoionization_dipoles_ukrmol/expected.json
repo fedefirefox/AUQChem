@@ -1,0 +1,9 @@
+{
+  "case": "photoionization_dipoles_ukrmol",
+  "curves": [
+    {"file": "results/n2_3sg_ukrmol.csv", "x": "E_kin_eV", "y": "sigma_Mb", "metric": "max_rel", "tol": 0.02, "prompt": "P1"},
+    {"file": "results/n2_delay_contrast.csv", "x": "E_kin_eV", "y": "dtau_0m45_as", "metric": "max_abs", "tol": 5.0, "prompt": "P2"},
+    {"file": "results/cyclohexane_c1s.csv", "x": "E_kin_eV", "y": "sigma_total_Mb", "metric": "max_rel", "tol": 0.10, "prompt": "P3"},
+    {"file": "results/cyclohexane_c1s.csv", "x": "E_kin_eV", "y": "I_pz_over_I_mz_C1", "metric": "max_abs", "tol": 0.10, "prompt": "P4"}
+  ]
+}

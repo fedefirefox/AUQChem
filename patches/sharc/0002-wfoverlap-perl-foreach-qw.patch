@@ -1,0 +1,41 @@
+SPDX-License-Identifier: GPL-3.0-or-later
+Patch to SHARC 4.1 (https://github.com/sharc-md/sharc4, upstream commit ec7ae73723ff710f4fa3f2fbfb2b798a53b6976d,
+"Merge pull request #31 from sharc-md/release_4.1"). SHARC is Copyright (c) University of Vienna and distributed
+under the GNU General Public License v3 or later; this patch is a derivative work under the same licence
+(https://www.gnu.org/licenses/gpl-3.0.html). No SHARC source or binary is distributed with AUQChem.
+Apply from the top of a SHARC checkout: patch -p1 < 0002-wfoverlap-perl-foreach-qw.patch   (or: git apply 0002-wfoverlap-perl-foreach-qw.patch). See README.md.
+
+0002  wfoverlap/source/write_allocmod.pl: `foreach $type qw(...)` -> `foreach $type (qw(...))`.
+Perl >= 5.18 rejects a qw() list without parentheses in foreach ("syntax error"), so wfoverlap's generated module
+my_alloc.f90 is not produced and the wfoverlap build fails with a current conda Perl. Build-only fix, no change in
+behaviour. Provenance: same production build as 0001. Tested 2026-11-23: dry run on ec7ae737.
+
+--- a/wfoverlap/source/write_allocmod.pl
++++ b/wfoverlap/source/write_allocmod.pl
+@@ -43,7 +43,7 @@
+   if((${ndim}%20 eq 0) and (${ndim} lt ${maxdim})){print STDOUT " &\n    & ";}
+ }
+ print STDOUT " &\n    & ";
+-foreach $type qw(is r d c z l)
++foreach $type (qw(is r d c z l))
+ {
+   for($ndim=1;$ndim<=$maxdim;$ndim++)
+   {
+@@ -63,7 +63,7 @@
+   if((${ndim}%20 eq 0) and (${ndim} lt ${maxdim})){print STDOUT " &\n    & ";}
+ }
+ print STDOUT " &\n    & ";
+-foreach $type qw(is r d c z l)
++foreach $type (qw(is r d c z l))
+ {
+   for($ndim=1;$ndim<=$maxdim;$ndim++)
+   {
+@@ -74,7 +74,7 @@
+ }
+ print STDOUT "\n  end interface\n";
+ print STDOUT "contains\n\n!===============================================\n\n";
+-foreach $type qw(il is r d c z l)
++foreach $type (qw(il is r d c z l))
+ {
+   for($ndim=1;$ndim<=$maxdim;$ndim++)
+   {

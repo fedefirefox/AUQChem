@@ -1,0 +1,37 @@
+{
+ "case": "cyclobutanone_ued",
+ "curves": [
+  {
+   "file": "results/ensemble_states_channels.csv",
+   "x": "t_ps",
+   "y": "active_S2",
+   "metric": "max_abs",
+   "tol": 0.35,
+   "prompt": "P2"
+  },
+  {
+   "file": "results/rdpdf_lineouts.csv",
+   "x": "t_ps",
+   "y": "rdpdf_2.10-2.60_norm",
+   "metric": "pearson",
+   "tol": 0.95,
+   "prompt": "P3"
+  },
+  {
+   "file": "results/rdpdf_lineouts.csv",
+   "x": "t_ps",
+   "y": "rdpdf_3.45-3.95_norm",
+   "metric": "pearson",
+   "tol": 0.85,
+   "prompt": "P3"
+  },
+  {
+   "file": "results/slac_window_traces.csv",
+   "x": "delay_ps",
+   "y": "gamma_norm",
+   "metric": "pearson",
+   "tol": 0.97,
+   "prompt": "P3"
+  }
+ ]
+}

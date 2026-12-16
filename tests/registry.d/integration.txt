@@ -1,0 +1,13 @@
+# W5 integration (cross-skill joint tests): name|workdir relative to the plugin root|command|needs
+# run_molcas.sh + molcas_array.slurm (openmolcas) under the real auqjob_job.sh (hpc-s3df), fake pymolcas, ~1 min
+integration_run_molcas_under_auqjob|tests/integration|bash test_run_molcas_under_auqjob.sh|none
+# relative links in skills/**/*.md and docs resolve; every script named in a SKILL.md exists; SKILL.md size
+integration_doc_links|tests/integration|$PY check_docs.py|none
+# privacy grep of the release plan over the whole tree (site.conf.example placeholders allowed)
+integration_privacy_grep|tests/integration|bash privacy_grep.sh|none
+# licence + attribution (Apache-2.0 section 4): verbatim LICENSE and COPYING texts, NOTICE, SPDX tag on every code file,
+# allowed licence per folder, sources of data tables; selftest first (--public is a manual gate, maintainer guide §5.1)
+integration_licence_check|tests/integration|$PY licence_check.py selftest && $PY licence_check.py|none
+# privacy_grep.sh selftest: a throw-away repository with one planted hit per kind (tree line, merge resolution, commit
+# message, identity, tag, ref, string literals split across '+'), each must be reported; a clean repository passes
+integration_privacy_grep_selftest|tests/integration|bash privacy_grep.sh selftest|none

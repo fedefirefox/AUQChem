@@ -1,0 +1,5 @@
+# AUQChem paper replication examples (examples/): name|workdir relative to the plugin root|command|needs
+# the shared checker: a replication inside the tolerances passes, shifted/distorted/missing results fail
+examples_compare_selftest|examples|$PY compare_results.py selftest|none
+# every case folder: README/PROMPTS/expected.json/key_numbers present, CSV source lines, tolerances, plot sizes
+examples_structure|examples|$PY compare_results.py --check-all|none

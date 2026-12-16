@@ -1,0 +1,19 @@
+AUQChem - Agentic Ultrafast Quantum Chemistry
+Copyright (c) 2026, The Board of Trustees of the Leland Stanford Junior University, through SLAC National Accelerator
+Laboratory (subject to receipt of any required approvals from the U.S. Dept. of Energy). All rights reserved.
+Developed by Federico Vismarra, SLAC National Accelerator Laboratory, 2026.
+
+Licensed under the Apache License, Version 2.0 (see LICENSE), unless a file states otherwise.
+
+Parts written with AI assistance (Claude Code) and reviewed by the author.
+
+Third-party material in this repository:
+- patches/sharc/   patch files, a build script and an interface subclass for SHARC 4.1, which is GPL-3.0-or-later;
+  distributed under GPL-3.0-or-later (full text in patches/sharc/COPYING).
+- patches/openmolcas/   a patch file against OpenMolcas, which is LGPL-2.1-only; distributed under LGPL-2.1-only
+  (full text in patches/openmolcas/COPYING).
+No third-party source code or binaries are included. Codes that AUQChem drives (OpenMolcas, SHARC, UKRmol+, PySCF,
+Renormalizer, ...) are installed separately under their own licences; see README.md "Requirements".
+
+SLAC National Accelerator Laboratory is operated by Stanford University for the U.S. Department of Energy under
+Contract DE-AC02-76SF00515.

@@ -1,0 +1,35 @@
+# AUQChem checks on every pull request and on main (CONTRIBUTING.md). Private-name checks run locally, not here.
+name: checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  gates:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Documentation links, scripts named in SKILL.md, file modes
+        run: python3 tests/integration/check_docs.py
+      - name: Licence texts, NOTICE, SPDX tags, data sources
+        run: python3 tests/integration/licence_check.py --public
+      - name: Privacy (generic site forms)
+        run: bash tests/integration/privacy_grep.sh
+      - name: Paper examples structure
+        run: python3 examples/compare_results.py --check-all examples
+  selftests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Python packages for the self-tests
+        run: python3 -m pip install --quiet numpy scipy h5py matplotlib pillow
+      - name: All registered self-tests (codes such as OpenMolcas, SHARC and UKRmol+ are skipped)
+        run: AUQ_PY=python3 bash tests/run_all.sh

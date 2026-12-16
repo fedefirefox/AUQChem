@@ -1,0 +1,371 @@
+# Changelog
+
+## 1.5.1 (15 Dec 2026)
+Contributions opened, the paper cited. Record in
+[docs/RELEASE_1.5.md](docs/RELEASE_1.5.md) (1.5.1).
+- **case-studies:** the worked examples are B, D, E and F (C lives in ukrmolplus). Lessons that lived only in a case file
+  are consolidated into the skills (case-studies golden rules, qc-workflow agent conduct §9 and the gas-phase playbook,
+  xray-spectroscopy K-edge and figure references).
+- **Contributions:**
+  - `CONTRIBUTING.md`: how to propose a change by pull request, what a lesson, skill or tool needs, the privacy and
+    licence rules, and the checks to run;
+  - `.github/`: `CODEOWNERS` (the maintainer reviews every PR), a PR checklist, and `workflows/checks.yml` (docs,
+    licence, generic privacy, examples structure and all self-tests, on every PR and on `main`).
+- **Citing:** the AUQChem paper (F. Vismarra et al., arXiv, placeholder identifier) appears in CITATION.cff
+  (`preferred-citation`), the README and examples/README.md.
+- **Maintainer guide §5.2:** after 1.5.1, GitHub `main` is the master copy:
+  - work goes through pull requests;
+  - the private-name check runs locally before each merge;
+  - `main` gets branch protection once the repository is public;
+  - releases are tags on `main`.
+
+## 1.5.0 (15 Dec 2026)
+The mctdh skill's second validated case: the classic pyrazine S2/S1 conical-intersection benchmark (4- and 24-mode
+models of Raab et al. 1999), run with open engines only, including an MCTDH written from the guide's equations.
+The 4-mode case is closed against an exact reference; the 24-mode runs are reported with their convergence status
+(the bond-dimension ladder is not converged at M = 48). Record in [docs/RELEASE_1.5.md](docs/RELEASE_1.5.md).
+- **New tools (mctdh):**
+  - `vc_wavepacket.py`: vibronic-coupling model JSON, Heidelberg operator-file parser, exact ⟨H⟩/σ build gate, exact
+    HO-DVR Chebyshev propagator, compact multi-set MCTDH (combined modes, VMF and CMF, regularization ε, term
+    compression), spectra with an explicit prefactor choice (`--prefactor none|model|abs`); self-test ~12 s.
+  - `vc_renormalizer.py`: the same models in Renormalizer as TDVP-MPS or a tree tensor network (ML-MCTDH format), with
+    basis-edge diagnostics and the a(t)-vs-a(2t) self-consistency of the approximate wavefunction; self-test (P,
+    a(t), a(2t) and the self-consistency vs the exact engine) ~5 s.
+  - Both registered in `tests/registry.d/dyn_ukr.txt`.
+- **New reference `mctdh/references/benchmark_pyrazine.md`:** where the operator comes from (public copies of the
+  Heidelberg files), the conventions that decide the answer (every bilinear enters as 2·kb: with 1·kb the populations
+  miss the reference curve by 0.10), the build gate, the published reference data (and the advice to check any target
+  against a second result), the measured S2 band and its absolute shift, results and single-core costs for exact /
+  own MCTDH / MPS / tree TN in 4 and 24 modes, lessons.
+- **Lessons promoted to [validated] (4-mode case):** the full-SPF-limit test of an MCTDH implementation; the
+  regularization ε for initially empty states; reference curves carry their own errors. **[run] (24-mode case):** the
+  fixed-M TDVP-PS behaviour below convergence (report run-to-run changes along M, dt and basis); the a(t)-vs-a(2t)
+  self-consistency check; one spectrum window for ours and the published ladder; tree vs MPS cost; production costs.
+- **Updated:** mctdh SKILL.md (status, procedure step 2, pitfalls, scripts 6–7, references);
+  `validation_and_staged_plan.md` (status line, T3/T4 results, new T11 moment gate and T12 double build);
+  `packages_and_setup.md` (Renormalizer tree tensor networks: calls, overlaps, production costs; pyTTN and MPSQD in the
+  open-code table; the tolerance of Renormalizer's own pyrazine test); `scripts_mctdh.md`; qc-workflow
+  `literature.md` Q16–Q20 (Crossref-verified).
+- **Review:** full hostility review (fresh read-only auditor) of the release diff and of the project claims behind it;
+  outcome in the release notes.
+
+## 1.4.1 (15 Dec 2026)
+The AUQChem paper's examples, and one privacy fix. Record in [docs/RELEASE_1.4.md](docs/RELEASE_1.4.md) (1.4.1).
+- **New `examples/`:** the four challenges of the AUQChem paper as worked examples of the assistant at work. A user
+  says "replicate the N2O example" or "replicate part P2 of …"; each case runs in a few self-contained parts.
+  - The cases:
+    - cyclobutanone UED (Figs. 3–4);
+    - N2O core-hole coherence and TR-XPS (Fig. 5);
+    - UKRmol+ photoionization dipoles of N2 and cyclohexane (Fig. 6);
+    - para-aminophenol core–valence dipoles and X-ray Raman (Fig. 7);
+    - aqueous ferricyanide UV-vis and Fe L3 PFY/RIXS of the bare and the solvated ion (Figs. 8–9).
+  - Each case holds a one-page README, the prompts (one per part, with gates and the numbers to expect), the final
+    plots and CSVs of AUQChem's own results, and at most 12 headline numbers with tolerances. It ships no run data and
+    no measured data from publications. Only established final results are included (the author's decisions of
+    14 Dec 2026).
+  - `examples/compare_results.py`, new and registered with a selftest, checks a run against the shipped numbers and
+    curves. `--upto Pn` checks only the parts that were run, and `--check-all` checks the structure and the TEMPLATE
+    limits of every case. Non-finite values, curves covering less than 90 % of the reference range, and unparsable
+    files fail instead of passing or crashing.
+  - The router (`auqchem`) sends "replicate …" requests to `examples/`; `check_docs.py` link-checks `examples/` too.
+- **mctdh:** a project-specific example value in `trxps_detection.py` and `scripts_mctdh.md` was replaced by generic
+  example and default cones (60°).
+- **xray-spectroscopy:** `ledge_rixs_pfy.md` §5b gives the snapshot count of its solvated-RIXS lesson correctly: three,
+  not 20.
+- **Maintainer guide §5.1:** never append to an unpushed `public` commit that holds something that must not be
+  published; build `public` again from the new tag, and check it on a fresh clone in a new, empty directory. For
+  1.4.1, the unpushed 1.4.0 snapshot is discarded and `public` is built from v1.4.1 as a first release.
+
+## 1.4.0 (14 Dec 2026)
+The first public release, prepared for the author's GitHub account (`fedefirefox/AUQChem`). Record in
+[docs/RELEASE_1.4.md](docs/RELEASE_1.4.md). The lab's guidance (Dec 2026): code is normally released on GitHub, work
+in a sensitive area goes through a review first, and the licence is Apache-2.0 (reuse with attribution). The author
+decided that AUQChem is not in a sensitive area, so no review is needed.
+- **Attribution and citation:**
+  - NOTICE carries the copyright line in the form of SLAC's repositories: "The Board of Trustees of the Leland Stanford
+    Junior University, through SLAC National Accelerator Laboratory" (the author's decision). The developer credit is
+    unchanged, and the placeholder is gone.
+  - New `CITATION.cff`.
+  - The README names the copyright holder and has the GitHub install line.
+- **Maintainer guide §5.1:** the checklist for the first and every later public release, in order:
+  - the author's go and the repository;
+  - the sensitive-area review (not needed, recorded);
+  - Apache-2.0, with NOTICE as the attribution, and the copyright holder;
+  - third-party licences;
+  - the git history (a fresh root);
+  - the release and tag;
+  - building `public` from the tag and checking it on a `--no-local --single-branch --no-tags` clone;
+  - the push from that clone, on the author's go (the GitHub remote never goes on the full-history repository);
+  - DOE CODE after the first push (it needs the public URL).
+
+  §4 allows the copyright line and the public repository address.
+- **New `tests/integration/licence_check.py`** (registered, with a selftest), covering every release:
+  - LICENSE and COPYING are the verbatim texts;
+  - NOTICE and the plugin licence field are present;
+  - every code file has an SPDX tag, with a licence its folder allows;
+  - every data table cites its source.
+
+  `--public` adds the public-release gates: no NOTICE placeholder, `CITATION.cff`, the README install line. The 1.3.0
+  tree fails the release check twice (an untagged patch, no GPL text in `patches/sharc`); both are fixed here.
+- **`privacy_grep.sh`:**
+  - `--history` scans everything a push publishes: every line added in any commit (merge diffs included, `-m`),
+    every file name, commit message, author and committer identity, branch and tag name, and tag message. The local
+    history fails it:
+    - an early commit holds site facts and job ids removed later;
+    - one commit message names a private project;
+    - private tokens and a group account sit in the old versions of the privacy checks themselves.
+
+    Hence the fresh-root `public` branch.
+  - New `[joined]` pass: the private patterns are also matched with quotes, `+` and blanks removed.
+  - Every file is read byte-wise (binary and non-UTF-8 files included, in the history too with `git log --text`), and
+    file names are scanned.
+  - Hardening:
+    - a job-id form joins the generic pattern;
+    - the group account moves to the private patterns;
+    - the exemptions apply to the generic pattern only;
+    - a missing, empty or blank-only pattern file, or an invalid or ineffective pattern line, exits 2 (reviews
+      H-801, H-901, H-902); CRLF pattern files work.
+  - New `selftest` (registered), with one planted hit per kind.
+- **`licence_check.py --public`** also requires the CITATION.cff version to equal the plugin version, and the README
+  to repeat NOTICE's copyright statement word for word.
+- **Privacy fixes in the tree (review H-701, H-702, H-707):**
+  - two Slurm job ids in a ukrmolplus reference became `<jobid>`;
+  - a group account's core counts became an order of magnitude;
+  - a frozen-core example became generic.
+- **auqjob `test_privacy_grep_clean` (review H-601, P0):** private tokens had been written into this test as split
+  string literals since 1.0.0, invisible to the grep, and would have been published. The test now reads them from
+  `$AUQ_PRIVATE_PATTERNS` at run time; the generic site forms stay in the test.
+- **patches/:** `COPYING` texts, the FSF-distributed GPL-3.0 in `sharc/` and LGPL-2.1 in `openmolcas/`;
+  `licence_check.py` also accepts the current gnu.org revisions. The OpenMolcas patch gets its
+  `SPDX-License-Identifier: LGPL-2.1-only` line. NOTICE and the READMEs point to the texts.
+- **hostility-review:**
+  - new failure-ledger section 9, "Releases and publication", with rows 47–50: tree-only privacy checks, gaps of a
+    history scan, split private literals, blind spots of the privacy check;
+  - the protocol's release moment line gains the public-release checks.
+
+## 1.3.0 (11 Dec 2026)
+New skill `auger`, the `reported-bugs/` folder, and the SHARC LVC/MM patches. Record in
+[docs/RELEASE_1.3.md](docs/RELEASE_1.3.md).
+- **SHARC LVC/MM** (patches/sharc, sharc skill, qc-workflow solvated-dynamics QM/MM playbook):
+  - `0004`: the integrators honour `nowrite_restart_files` (restart.traj rewritten every step: ~20 s of a ~23 s step
+    at 76 states x 229 atoms);
+  - `0005`: a hop with a zero-norm hopping direction uses the velocity criterion instead of 0/0 = NaN;
+  - interface patches (not in `series`): `SHARC_LVC` multipole rotation, `SHARC_OPENMM` energy on gradient-only calls,
+    `SHARC_QMMM` optional static point charges;
+  - reported-bugs SH-007 to SH-012.
+- **xray-spectroscopy:** "the reference must keep its character" (wavefunction_elf_charges.md): near a crossing the
+  lowest adiabatic state can take the excited character, so Δρ and hole measures relative to it vanish (a 50 fs
+  localization came out 27 % instead of 47 %); use a reference of fixed character.
+- **New skill `auger`:** normal Auger spectra of molecules after 1s ionization with OpenMolcas + AugerOca.
+  - Localized core-hole partition, RAS2 virtuals by character, singlet/triplet dication manifolds with (X)MS-RASPT2,
+    RASSI TDYS + DYSON.
+  - Assignment by character; broadened spectrum with reflection-approximation widths, compared with a measured curve.
+  - Seven self-tested tools: `auger_mol.py`, `augeroca_step.sh`, `augeroca_rerun.sh`, `auger_assign.py`,
+    `auger_spectrum.py`, `auger_gates.py`, `oca_table_check.py`.
+  - Validated on one published case: case-studies **Example F**, N2 KLL vs Cryan et al. 2012, with 9 lines within
+    −0.23…+0.30 eV unshifted and spectrum r = 0.87 / 0.93.
+- **New folder `reported-bugs/`:** bugs found in the open-source codes AUQChem uses, one folder per program (OpenMolcas
+  incl. AugerOca and RHODYN; SHARC 4.1). Each entry has evidence, a workaround or patch, and its upstream status.
+  - New: OM-001, the AugerOca nitrogen integral table, 10× too large (confirmed).
+  - New, suspected: OM-003 (RHODYN decay rate) and OM-004 (AugerOca third-row table).
+- **qc-workflow:** `pdf_vector_curve.py` reads published curves exactly from vector PDF figures; literature X9–X14;
+  extensions entry for Auger spectra.
+- **hostility-review:** ledger rows 42–46 (degeneracy labels, a third-party data table, line tables vs measured curves,
+  an asynchronous writer, a check that cannot fail).
+- **The measured-reference rule is enforced in code** for the Auger comparison tools: they refuse to plot without the
+  reference, or stamp `NO MEASURED REFERENCE`.
+- **check_docs.py** also link-checks `reported-bugs/`.
+- **Release hygiene:**
+  - `auqjob` (`bin/auqjob` and the seven mock Slurm commands) writes no `__pycache__` into the plugin tree, so
+    `git status --ignored` stays empty after the selftests;
+  - version strings 1.3.0 (`plugin.json`, `auqlib`, `auqjob`; `marketplace.json` carries no version, only the updated description);
+  - maintainer guide §5 lists every version string and the clean-up check.
+
+## 1.2.1 (4 Dec 2026)
+Lessons from the first project use of hostility-review: a full review of a surface-hopping handoff package (bounded
+stop after three rounds, two P1 disclosure failures caught). Record in [docs/RELEASE_1.2.md](docs/RELEASE_1.2.md).
+- **failure_ledger.md §8, "Handoffs and data packages"** (rows 32–41), each with the check that catches it:
+  - an undisclosed mid-campaign binary change;
+  - a false "no X is included" statement;
+  - energy conservation reported under one window, with the stated limit differing from the config;
+  - a guard limit relaxed after it had already stopped a run;
+  - a survivorship bias judged from start states only;
+  - an over-shipped fix that leaked unrelated code;
+  - a documented phase relation without its sign convention;
+  - counts without a counting rule;
+  - examples taken from failed runs;
+  - test runs mixed into ensemble counts.
+- **protocol.md:**
+  - the status "closed by owner decision", recorded verbatim;
+  - a `Found by` field, so defects the worker finds while fixing get IDs and ledger rows;
+  - the last round goes to a fresh auditor;
+  - an optional fix-verification pass after the round cap, run by an auditor (not the worker) and limited to the
+    last round's IDs. `CLEAN` is allowed only if it verified every last-round P0–P2 fix and found no new P0–P2; a new
+    P0–P2 blocks `CLEAN` like any open finding.
+- SKILL.md procedure steps 2 and 4 follow the protocol. The skill's status is now [validated] on two reviews (README,
+  maintainer guide §6). Version strings 1.2.1.
+
+## 1.2.0 (4 Dec 2026)
+One new skill (backward compatible). Verification and the skill's first review in [docs/RELEASE_1.2.md](docs/RELEASE_1.2.md).
+- **hostility-review (new): the critical check of AUQChem work,** adapted from the author's hostility-review draft.
+  An independent read-only auditor (a fresh sub-agent; otherwise a labelled self-audit) checks a claim against the
+  AUQChem gates, the user's goal sentence and the project's METHOD/DECISIONS files, not against the worker's story.
+  - *When it is invoked:* a table of the critical moments, each with its contract and light vs full review: before a
+    production request, before "done" / "converged" / "validated", before a costly gate waiver, before a delivery,
+    before a handoff or data package goes to collaborators (the report then ships in the package as
+    `CRITICAL_AUDIT.md`: setup gates, convergence, energy conservation, completeness, consistency, measured data
+    used; author's rule), at a blind freeze and unblinding, after a striking result or a model change, when the user disputes a result, at
+    milestones, before an AUQChem release.
+  - Evidence-backed findings (P0–P3 in AUQChem terms), fix waves with behavioural predicates, at most three rounds,
+    outcome CLEAN / FINDINGS REMAIN / INCONCLUSIVE, report in `<project>/audit/REVIEW_<date>_<moment>.md`.
+  - The QC/dynamics/X-ray checks an auditor runs, with the tree's tools (core-hole gate, signed CI-overlap mapping,
+    `auqlib.molcas_h5`, step-0/1 checks, energy guard, hop consistency, stale-dipole check, `auqjob status`/`audit`).
+  - `references/protocol.md` (brief templates per moment, records, severity, re-audit, ratchet) and
+    `references/failure_ledger.md` (the confirmed AUQChem failure patterns, where each is documented, the check that
+    catches it).
+- Wired in: the router (gates step, task row, two chains), qc-workflow skill table, agent conduct §3 (pre-launch
+  check) and §9 (the methods audit procedure), project layout (`audit/REVIEW_*.md`), maintainer guide release step,
+  README tree, examples and status, manifest descriptions.
+
+## 1.1.1 (4 Dec 2026)
+Release hygiene and one author rule (fixes, backward compatible). Verification in `docs/RELEASE_1.1.md`.
+- **Executable scripts:** 41 tools with a `#!` line (`auqjob/bin/auqjob`, `run_molcas.sh`, the Slurm templates, the
+  patch scripts, most tool CLIs, the integration tests) were committed as 100644 since 1.0, so the documented direct
+  calls (`bin/auqjob selftest`, `patches/sharc/build_sharc_patched.sh`) gave "Permission denied". Now 100755, and
+  `tests/integration/check_docs.py` check 5 fails on any non-executable `#!` file (selftest case added).
+- **hpc-s3df software root** updated from the real migration (committed after the 1.1.0 install, first shipped here):
+  patch-provenance and local-patch folders, an "origin" registry column, envs used by two projects are promoted to the
+  root, project envs use the root interpreter, test only after renaming the original (a copy at a new path silently
+  loads the original's RPATH libraries), baseline/after checker diff, coordination, and a storage-placement table
+  (shared builds on fast group storage, big data on the data area). `check_docs.py` skips git-ignored
+  `.ipynb_checkpoints/` and `__pycache__/` copies.
+- **Where private material lives (author's rule):** the project's dedicated `AUQCHEM_MEMORY.md` (new in the
+  qc-workflow project layout) or a private `chmod 700` documents folder; never the shared tree, never a private copy of
+  the skills (maintainer guide §4, project_layout rules). README: skill links and the plugin are one route or the
+  other, not both.
+- **Maintainer guide §5:** a directory install copies everything except `.git` (ignored files and in-tree worktrees
+  included; 0.3.24-0.3.28 shipped whole worktrees, 1.1.0 shipped pre-1.0 editor checkpoints), so
+  `git status --short --ignored` must be empty before `plugin update` and worktrees live outside the plugin folder;
+  delete the orphaned cache versions after an update.
+- Consistency: README title says 1.1, auqjob test count 87 (README, maintainer guide), version strings 1.1.1.
+
+## 1.1.0 (4 Dec 2026)
+New content and one new tool (backward compatible). Merges the 1.0.1 lessons line, a lessons commit made on the
+0.3.x line after the 1.0 branch, and the software-root rule.
+- **hpc-s3df: one per-user root for shared builds** (new `references/software_root.md`, golden rule 15, setup step 1,
+  router gate, `AUQ_SW=` in `site.conf.example`). One copy of each compiled code and patched variant (OpenMolcas,
+  SHARC, UKRmol+, ...) under `AUQ_SW`, decided with the user before the first install: `REGISTRY.md` checked before
+  any install (reuse first), versioned folders, every package cache in `cache/`, never `$HOME`, never inside a project.
+  Per-project Python envs stay allowed. Moving scattered installs: copy while jobs run, verify (counts, bytes, sample
+  byte-compare, no new broken links), switch with a symlink when idle, delete only with the user's permission. Every
+  install recipe now points there (openmolcas, sharc, pyscf, mctdh, ukrmolplus, project layout, environment notes).
+  (The update from the real migration is listed under 1.1.1.)
+- **sharc:** `hop_consistency.py` gate (selftest + registry line); MCH vs diagonal representation guidance;
+  SHARC_LVC production notes (launch semantics, NaN, outputs, disk).
+- **openmolcas:** Davidson sector trap and HDF5 CIRestart (convergence remedies #19–20); RASSI AMFI, XMS reordering
+  and `EJOB` notes (`EJOB` also for CI-only JobIphs on common orbitals; point charges still enter through GATEWAY);
+  core-hole notes point to the core-root convergence lesson.
+- **mctdh:** λ by frozen-orbital CI diabatization (vibronic models §2b).
+- **xray-spectroscopy:** difference maps for small solvent effects (§5b); RASSCF cost of 30 → 60 core roots.
+- **hpc-s3df / qc-workflow:** storage lessons (quota of the filesystem actually written, `STOP` keeps cores, moving a
+  project between filesystems, one slow node); method-selection and lessons updates.
+- Version strings aligned (plugin, README, `auqlib`, `auqjob`, maintainer guide).
+
+## 1.0.1 (25 Nov 2026)
+Lessons from an L-edge RIXS project (a hydrated transition-metal anion), i.e. the errors made there:
+- **hpc-s3df / auqjob guard (code fix, F22):** an empty `scontrol show assoc_mgr` answer was read as limit 0, so the
+  cap was 0 and running jobs were requeued (incident in the predecessor guard; 1.0 had the same path and cached it for
+  the loop's lifetime). Now: never cached, last good limit kept in `limits_last_good.json`, unknown → the pool is
+  left alone. Regression test `test_guard F22`; the old code fails it, and the full auqjob suite passes (87 tests).
+- **openmolcas:**
+  - valence JobIphs must share the core RAS1 hole count; `nActEl n 0 0` segfaults in `SG_Reord`; a D2h parity trick
+    does not survive C1 (convergence_remedies #16, rassi "Consequence 3");
+  - many-root CI-only Davidson stalls at its hard-coded 1e-9 Eₕ: `HROOt` + `SDAV` + `CIMX` + `MOLCAS_TRAP=OFF` +
+    a residual gate (#17);
+  - IPEA 0.25 multistate-coupling slowdown (#18, pending);
+  - XMS end projection from `.status`; `EJOB` cost and serial RASSI at C1 scale.
+- **xray-spectroscopy:** core-root convergence. A verdict was written without the registered metric; the metric failed
+  (~30 % map change); state-density check; 4–5× below the reference calculation.
+- **hpc-s3df:** size jobs from measured CPU efficiency (C1 CASPT2 8–13 % on 16 threads, RASSI ~4/16).
+- **Never again (user-mandated, 27 Nov):**
+  - `run_molcas.sh` runs every `&CASPT2` input with `MKL_NUM_THREADS=1` by default (`AUQ_MKL_THREADS_PT2` overrides; selftest);
+  - new `openmolcas/scripts/xms_progress.py` projects running XMS-CASPT2 ends against the wall limit (WILL-TIMEOUT; selftest, registry);
+    it projects RASSI runs as well (two status samples, pair rate of the current JobIph block);
+  - `run_molcas.sh` runs `&RASSI` inputs with MKL 1 as well (992-state SO-RASSI 15× faster per pair, same node; selftest);
+  - agent conduct: documented remedies are script defaults; scale costs only with the scaling measured at the new size (time one block, estimate ranges, checkpoints);
+    watchers project, not only wait; every delivered result states its level of theory and what was not done.
+  - a project-local copy of the printed-vs-recomputed SO f check re-sorted degenerate Kramers pairs (unstable argsort)
+    after passing once; use `auqlib.molcas_h5.validate` (file order) rather than local copies (rassi_data_and_checks).
+- **Task libraries (new):** `qc-workflow/references/playbooks/` (gas-phase SHARC photodynamics, solvated static
+  spectroscopy, dynamics in solution / QM/MM): decision sequence with gates, validated defaults, measured costs, failures;
+  router row.
+- **qc-workflow:** numeric convergence verdicts; size against the literature; perturbations at matched truncation with a
+  matched control; reduced-size tests don't measure full-size cost; relaunch round trips; number of electronic states
+  in "Convergence of the result".
+
+## 1.0.0 (Nov 2026)
+First stable release, built from four audits of the pre-release tree (lessons gap, scripts inventory, job layer,
+constraints and freeness); summary, test results and regressions in `docs/RELEASE_1.0.md`.
+
+**Principles and licence**
+- Apache-2.0 licence + NOTICE (third-party patches under their upstream GPL-3.0 / LGPL-2.1).
+- Principles in the router and README: free by default; guidance, not a cage (go beyond the request when it serves the
+  goal, say so); gates are evidence requirements with a written override; lessons carry evidence; deviations reported;
+  a short list of hard limits.
+- ~30 rules reworded as validated defaults (ECP/AMFI scope, XMS-CASPT2 settings, SHARC production set, PySCF role,
+  "fix only what was flagged", "compare that case only", skill-count caps in the router, …).
+- Free route first everywhere: MCTDH-type dynamics default to exact grids + Renormalizer (Heidelberg MCTDH/Quantics
+  optional); ILP64 BLAS = MKL or OpenBLAS; conda-forge; restricted codes labelled optional.
+- Privacy and identifiability: example systems generalised, unpublished numbers removed, site hostnames/accounts/paths
+  replaced by placeholders; a stray untracked-style skill file removed.
+
+**Job layer (hpc-s3df, new: `auqjob`)**
+- One component instead of per-project scripts: site config, stage manifest (wall-time estimate, restartability, gate,
+  version), JSONL ledger, scheduler shim (local / ssh / relay / mock; read-back moves; id+name-guarded cancels; blocked
+  actions go to commandNOW, never around), `submit` (always held, duplicate/array-limit/wall-time checks, env scrub),
+  restartability-aware `guard` service (pending-reason classes, over-cap protection, drop-in overrides, validated
+  config, legacy config readable), job wrapper (heartbeat, progress-based stall, finish-but-hung check, never SIGSTOP,
+  exit codes 0/3/4/75), `status`/`audit` ("done" only with gate PASS), versioned run-once `commandNOW` generator,
+  finalize/retire/resume/snapshot/wait/watch/doctor.
+- 85 regression tests against a mock Slurm, one or more per production failure mode (F1–F21). Fix-it map, canaries and
+  the guard cut-over plan in `skills/hpc-s3df/references/auqjob.md`.
+- hpc-s3df skill rewritten around it; 17 outdated or contradictory statements corrected (preemption cancels on
+  preemptable pools; MaxArraySize; always hold; three access modes; wall-time budget gate; cancel jobs of dropped
+  models; bounded waits; no external SIGSTOP; `--export=ALL` leaks).
+
+**Tools (≈ 90 shipped, each with a self-test; `tests/run_all.sh`)**
+- `lib/auqlib/`: one RASSI/RASSCF `.h5` reader (detects build quirks: zero SOS_EDIPMOM, SOS_COEFFICIENTS stored as U^H),
+  orbital files, SHARC I/O, GTOs with Molcas-consistent contraction normalisation, XAS math.
+- openmolcas: run wrapper (fixes `rc=$?` under `set -e`, catches silent missing-COPY landings, scrubs MOLCAS_MEM),
+  array template, core-hole gate (orbital identity + energy gap, not occupation alone), alter_min, inporb,
+  rasorb_index, optical/XAS spectrum from rassi.h5, core_xps_inputs (+ ground-state XPS background steps).
+- xray-spectroscopy: snapshot XAS bridge (CI-overlap mapping, intruder roots, spin-free sign undo; config, from-traj and
+  coherent-absorption layers), CSF map, assemble_xas (static fit, ensemble reference, ΔA maps), onsets, wavefunction
+  grids/charges, figure style.
+- sharc: production-grade energy guard (+ hand-off, recheck, time cap), step-0/1 and dipole checks, runner template with
+  job-layer hooks (mock-tested), restart.ctrl check; one SHARC I/O library (`lib/auqlib/sharc_io.py`).
+- patches: SHARC 4.1 series (LP-ZPE restart write, wfoverlap Perl fix, uninitialised controls + Zhou cap + dipoles after
+  restart) with build script and a SHARC_MOLCAS remedy interface; OpenMolcas CRPR projector fix.
+- mctdh: TR-XPS detection layer (acceptance cones, lab-frame orientation sums, ground-state background), LVC stencil.
+- ukrmolplus: ukrphase library, stage driver, lin-dep and DIPELM gates, post-processing.
+- qc-workflow: AI session cost tool (dated price file, cache re-write detection), UED IAM forward model (code only),
+  digitizer self-test.
+
+**Lessons (≈ 100 added or corrected)**
+- New references: agent-conduct checklist (status claims only with gate evidence, gate tables, no launch request
+  before the launch gate, measured reference in every benchmark figure, one labelled graphical shift at most, cancel
+  jobs of dropped models, bounded waits, batch user actions); environment/embedding and electron binding of multiply
+  charged anions; L-edge / RIXS / PFY.
+- Stale lessons fixed (time-step errors in surface hopping, probe mapping by rotation, bright-state selection,
+  CASPT2 shift, relaxed vs CI-only core orbitals, SUPSYM after orbital changes, …) and contradictions between files resolved.
+
+**Integration tests** (`tests/integration/`): OpenMolcas run wrapper under the real job wrapper (found and fixed four
+interface bugs; `auq_run --return` added so callers keep their own retry policy), documentation consistency (links,
+scripts named in SKILL.md exist, sizes), privacy grep (generic pattern in-tree, names via an external pattern file).
+
+**Known limits** (details in `skills/auqchem/references/maintainer_guide.md` §6): auqjob is mock-tested only (live
+canaries and cut-over pending); SHARC patch build and runner not yet run on a cluster from the tree; PySCF-dependent
+self-tests need a non-AVX-512 build on AMD nodes.
+
+## 0.3.x (Nov 2026)
+Pre-release series (0.1.0 → 0.3.28): the ten skills, case studies B–E, the first eleven tools. See `git log`.

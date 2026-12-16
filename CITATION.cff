@@ -1,0 +1,35 @@
+cff-version: 1.2.0
+message: "If you use AUQChem, please cite it as below. The licence (Apache-2.0) also requires keeping the NOTICE file."
+title: "AUQChem: Agentic Ultrafast Quantum Chemistry"
+abstract: >-
+  Skills, tested tools and a Slurm job layer with which an AI coding assistant plans, runs, checks and reports
+  simulations of ultrafast UV/X-ray experiments: workflow and gates, OpenMolcas, SHARC, MCTDH-type dynamics, X-ray
+  spectroscopy, normal Auger spectra, UKRmol+, PySCF, cluster practice, worked case studies and an adversarial review.
+type: software
+version: 1.5.1
+date-released: 2026-12-15
+license: Apache-2.0
+repository-code: "https://github.com/fedefirefox/AUQChem"
+authors:
+  - family-names: Vismarra
+    given-names: Federico
+    affiliation: "SLAC National Accelerator Laboratory"
+keywords:
+  - quantum chemistry
+  - ultrafast dynamics
+  - X-ray spectroscopy
+  - AI agents
+  - OpenMolcas
+  - SHARC
+preferred-citation:
+  type: article
+  title: "Agentic ultrafast quantum chemistry on high-performance computing clusters"
+  authors:
+    - family-names: Vismarra
+      given-names: Federico
+      affiliation: "SLAC National Accelerator Laboratory"
+    - name: "et al."
+  year: 2026
+  journal: "arXiv"
+  url: "https://arxiv.org/abs/XXXX.XXXXX"
+  notes: "arXiv preprint. The identifier XXXX.XXXXX is a placeholder until the preprint is posted."

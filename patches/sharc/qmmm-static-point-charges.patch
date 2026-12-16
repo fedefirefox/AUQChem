@@ -1,0 +1,67 @@
+SPDX-License-Identifier: GPL-3.0-or-later
+Patch to SHARC 4.1 (https://github.com/sharc-md/sharc4, upstream commit ec7ae73723ff710f4fa3f2fbfb2b798a53b6976d,
+"Merge pull request #31 from sharc-md/release_4.1"). SHARC is Copyright (c) University of Vienna and distributed
+under the GNU General Public License v3 or later; this patch is a derivative work under the same licence
+(https://www.gnu.org/licenses/gpl-3.0.html). No SHARC source or binary is distributed with AUQChem.
+Apply from the top of a SHARC checkout: patch -p1 < qmmm-static-point-charges.patch   (or: git apply qmmm-static-point-charges.patch). See README.md.
+
+qmmm-static-point-charges  (interface patch, not in `series`: applies to bin/SHARC_QMMM.py)
+ SHARC_QMMM.py  optional frozen point charges: if SHARC_QMMM_STATIC_PC=<file> (rows x y z q, bohr, the frame of the
+             geometry) is set, the charges are appended to the point-charge field passed to the QM child; they are
+             not atoms of the dynamics (no MM energy, no gradient: their grad_pc / nacdr_pc rows are dropped).
+             Use: a small dynamic MM shell plus a frozen outer shell, when sharc.x cost (nstates^2 x natom) forbids
+             a large moving droplet but the QM property needs the long-range field (an odd-parity solvent coupling
+             did not converge below ~12-20 A in a radius scan).
+
+--- a/bin/SHARC_QMMM.py
++++ b/bin/SHARC_QMMM.py
+@@ -372,7 +372,13 @@
+                 "savedir": qm_savedir,
+             }
+         )
+-        self.qm_interface.QMin.molecule["npc"] = self._num_mm
++        # Optional static point charges (x y z q, bohr) appended to the QM
++        # child's charge field; they are not atoms of the dynamics and get no gradient (frozen outer solvent shell)
++        self._static_pc = None
++        if os.environ.get("SHARC_QMMM_STATIC_PC"):
++            self._static_pc = np.atleast_2d(np.loadtxt(os.environ["SHARC_QMMM_STATIC_PC"]))
++            self.log.info(f"static point charges: {len(self._static_pc)} from {os.environ['SHARC_QMMM_STATIC_PC']}")
++        self.qm_interface.QMin.molecule["npc"] = self._num_mm + (0 if self._static_pc is None else len(self._static_pc))
+         self.qm_interface.QMin.molecule["point_charges"] = True
+ 
+         # read template and resources
+@@ -515,10 +521,14 @@
+         # self.non_link_mm = [i for i in self.mm_ids if i not in self.mm_links]  # shallow copy
+         self.non_link_mm = [i for i in self.mm_ids]  # shallow copy
+         # calc qm
+-        self.qm_interface.set_coords(self.QMin.coords["coords"][self.non_link_mm, :], True)
++        pc_xyz = self.QMin.coords["coords"][self.non_link_mm, :]
+         if "SCALE_POINT_CHARGES" in os.environ:
+             raw_pc = raw_pc * float(os.environ["SCALE_POINT_CHARGES"])
+-        self.qm_interface.set_pccharges(raw_pc[self.non_link_mm])
++        pc_q = raw_pc[self.non_link_mm]
++        if self._static_pc is not None:                                   # append the static charges
++            pc_xyz = np.vstack([pc_xyz, self._static_pc[:, :3]]); pc_q = np.concatenate([pc_q, self._static_pc[:, 3]])
++        self.qm_interface.set_coords(pc_xyz, True)
++        self.qm_interface.set_pccharges(pc_q)
+ 
+         with InDir(self.QMin.template["qm-dir"]) as _:
+             self.qm_interface.run()
+@@ -581,7 +591,7 @@
+             if "grad_pc" in qmQMout:  # apply pc grad
+                 if set_qm_to_zero:
+                     qmQMout.grad_pc = np.zeros_like(qmQMout.grad_pc)
+-                grad[:, self.non_link_mm, :] += qmQMout.grad_pc
++                grad[:, self.non_link_mm, :] += qmQMout.grad_pc[:, : len(self.non_link_mm), :]   # static pc: no gradient
+             else:
+                 self.log.warning("No 'grad_pc' in QMout of QM interface!")
+ 
+@@ -599,7 +609,7 @@
+                 nacdr[:, :, qm_id, :] += self._qm_s * self.qm_interface.QMout.nacdr[:, :, n + self._num_qm, :]
+ 
+             if "nacdr_pc" in qmQMout:
+-                nacdr[:, :, self.non_link_mm, :] += qmQMout.nacdr_pc
++                nacdr[:, :, self.non_link_mm, :] += qmQMout.nacdr_pc[:, :, : len(self.non_link_mm), :]   # static pc: none
+             else:
+                 self.log.warning("No 'nacdr_pc' in QMout of QM interface!")
+ 

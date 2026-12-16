@@ -1,0 +1,13 @@
+# Headline numbers of the aqueous ferricyanide example, computed with AUQChem (OpenMolcas v26.06, PySCF 2.15, OpenMM 8.6.1).
+# Final results of 27 Nov - 2 Dec 2026; paper Figs. 8-9. Check: |replication - value| <= tol_abs. Definitions: PROMPTS.md, part named in 'prompt'.
+name,value,unit,tol_abs,tol_rel,level_of_theory,figure,prompt
+uvvis_band1,2.91,eV,0.1,,"SO-XMS-RASPT2, LMCT-relaxed orbitals, bare ion, ANO-RCC-VTZP",8e,P1
+uvvis_band2,4.205,eV,0.1,,"SO-XMS-RASPT2, LMCT-relaxed orbitals, bare ion, ANO-RCC-VTZP",8e,P1
+feL3_calibration_shift,-3.24,eV,0.15,,"SO-RASSI over XMS-RASPT2, relaxed core, 4x core roots, bare ion; coherent KH RIXS; first PFY maximum -> 705.6 eV","9b,d",P2
+feL3_pfy_main_peak,710.55,eV,0.15,,"SO-RASSI over XMS-RASPT2, relaxed core, 4x core roots, bare ion; coherent KH RIXS; strongest PFY maximum",9d,P2
+feL3_loss_710_dominant,4.2,eV,0.15,,"SO-RASSI over XMS-RASPT2, relaxed core, 4x core roots, bare ion; coherent KH RIXS; strongest loss > 1 eV at incident 710.0 eV",9e,P2
+feL3_pfy_712p5_rel,0.053,,0.04,,"SO-RASSI over XMS-RASPT2, relaxed core, 4x core roots, bare ion; coherent KH RIXS; PFY at 712.5 eV / PFY maximum",9d,P2
+vde_liquid_camb3lyp,7.51,eV,1.0,,UKS CAM-B3LYP/def2-TZVP dSCF in TIP3P/K+ point charges; mean over snapshots,8d,P3
+aq_solvent_shift,-0.024,eV,0.015,,"C1 RASCI refs + windowed XMS-RASPT2, 3 MD snapshots vs dry control; shift of the lowest core SO state (= first PFY maximum), snapshot mean",9c,P3
+aq_map_change,0.052,,0.025,,"C1 RASCI refs + windowed XMS-RASPT2, 3 MD snapshots vs dry control, TIP3P/K+ point charges; ||aq-dry||/||dry||, 704-716 eV",9c,P3
+aq_difference_max_abs,0.065,,0.03,,"C1 RASCI refs + windowed XMS-RASPT2, 3 MD snapshots vs dry control, TIP3P/K+ point charges; fraction of the map maximum",9c,P3

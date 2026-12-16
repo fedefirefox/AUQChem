@@ -1,0 +1,15 @@
+# Headline numbers of the UKRmol+ photoionization example (paper Fig. 6).
+# computed with AUQChem (ukrmolplus: UKRmol-in 3.3.0 / UKRmol-out 3.3.0.1 / GBTOlib 4.0.0, PySCF 2.15; ukrphase); level of theory per row. *_eps rows are AUQChem comparisons with, or AUQChem processing of, the public ePolyScat N2 reference (Hockett, ePSproc), which is cited, not shipped.
+# Date: runs of 10-11 Nov 2026, analysis 22 Nov 2026. prompt = the part of PROMPTS.md that produces the row.
+name,value,unit,tol_abs,tol_rel,level_of_theory,figure,prompt
+n2_sigma_peak_energy,14.80,eV,0.10,,UKRmol+ static exchange RHF/cc-pVDZ a=10 bohr l<=6 length gauge; maximum on the computed 0.1 eV grid (no interpolation),Fig. 6a,P1
+n2_sigma_peak_value,8.587,Mb,,0.02,same as n2_sigma_peak_energy,Fig. 6a,P1
+n2_sigma_rms_vs_eps,0.584,Mb,0.03,,UKRmol+ vs ePolyScat on the 51 reference energies,Fig. 6a,P1
+n2_beta_rms_vs_eps,0.077,,0.005,,UKRmol+ vs ePolyScat on the 51 reference energies (length gauge),Fig. 6b,P1
+n2_dtau_13p1eV_ukrmol,16.5,as,1.5,,tau(0 deg) - tau(45 deg); eps || N-N; h = 1 eV,Fig. 6c,P2
+chx_model_ip,305.35,eV,0.3,,Koopmans C 1s ionization energy RHF/cc-pVDZ (frozen orbitals),Ext. Table 3,P3
+chx_sigma_total_max,6.49,Mb,,0.10,UKRmol+ static exchange six coupled C 1s channels RHF/cc-pVDZ a=13 bohr l<=6 length gauge; maximum on the computed 10 meV grid (no interpolation),Ext. Table 3,P3
+chx_sigma_total_max_energy,4.36,eV,0.5,,same as chx_sigma_total_max (the grid point 4.357 eV is in cyclohexane_c1s.csv),Ext. Table 3,P3
+chx_beta_total_5eV,0.75,,0.10,,same as chx_sigma_total_max,Ext. Table 3,P3
+chx_c1_population_own_atom,0.9991,,0.001,,Loewdin-localized C 1s hole on carbon 1,Fig. 6e-g,P4
+chx_I_pz_over_I_mz_5eV,0.228,,0.08,,|A_z(+z)|^2/|A_z(-z)|^2 for the hole on carbon 1; eps = z,Fig. 6f and text,P4

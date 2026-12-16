@@ -1,0 +1,82 @@
+SPDX-License-Identifier: GPL-3.0-or-later
+Patch to SHARC 4.1 (https://github.com/sharc-md/sharc4, upstream commit ec7ae73723ff710f4fa3f2fbfb2b798a53b6976d,
+"Merge pull request #31 from sharc-md/release_4.1"). SHARC is Copyright (c) University of Vienna and distributed
+under the GNU General Public License v3 or later; this patch is a derivative work under the same licence
+(https://www.gnu.org/licenses/gpl-3.0.html). No SHARC source or binary is distributed with AUQChem.
+Apply from the top of a SHARC checkout: patch -p1 < 0005-zero-hopping-direction-velocity-fallback.patch   (or: git apply 0005-zero-hopping-direction-velocity-fallback.patch). See README.md.
+
+0005  A hop with a zero-norm hopping direction uses the velocity criterion instead of 0/0 = NaN.
+ electronic.f90, nuclear.F90  with ekincorrect >= 2 (projected velocity, NAC, gradient difference, effective NAC) the
+             frustration test is delta = 4 a (E_avail) + b^2 and the rescaling factor (b -+ sqrt(delta)) / 2a, with
+             a = |direction|^2/2m, b = direction . v. For a hop between MCH states that share no coupling vector -
+             states of different multiplicity or different M_S (their overlaps and effective NACs vanish), reached
+             through spin-orbit coupling in surf mch - a = b = 0: delta = 0 passes the test for any energy gap and the
+             factor is 0/0. Seen in a surface-hopping run with parallel_enac: a doublet -> quartet hop 0.6 eV uphill
+             with 0.56 eV of kinetic energy, and a hop between doublet M_S components 4.5 eV uphill, both accepted,
+             both ended with Ekin = NaN and a crashed QM call. Now, if a < 1e-14, the masked-velocity criterion
+             (ekincorrect 1: frustrated if the gap exceeds the masked kinetic energy, else rescale the masked
+             velocities) is used for that hop and the log says so. Any run that never took the branch is unchanged
+             (the old code turned every such hop into NaN, so a run without NaN never entered it; output.lis of a
+             13-step run identical).
+
+--- a/source/electronic.f90
++++ b/source/electronic.f90
+@@ -727,6 +727,7 @@
+   real*8 :: Ekin_masked
+   real*8 :: sum_kk, sum_vk ! temp variables for kinetic adjustment
+   real*8 :: deltaE
++  integer :: iek ! ekincorrect mode actually used for this hop (zero-direction fallback, see below)
+ 
+   if (printlevel>2) then
+     write(u_log,*) '============================================================='
+@@ -821,7 +822,16 @@
+       endif
+ 
+       ! check for frustration
+-      select case (ctrl%ekincorrect)
++      ! zero hopping direction (no coupling vector between the two states, e.g. MCH states of different multiplicity
++      ! with parallel_enac): the vector-based criteria give 0/0; use the (masked) velocity criterion instead
++      iek=ctrl%ekincorrect
++      if (iek>=2) then
++        call available_ekin(ctrl%natom,&
++        &traj%veloc_ad,traj%hopping_direction_ssad(traj%state_diag, istate,:,:),&
++        &traj%mass_a, sum_kk, sum_vk)
++        if (sum_kk<1.d-14) iek=1
++      endif
++      select case (iek)
+         case (0)    ! no frustrated jumps: just go on
+           continue
+ 
+--- a/source/nuclear.F90
++++ b/source/nuclear.F90
+@@ -454,7 +454,7 @@
+   type(trajectory_type) :: traj
+   type(ctrl_type) :: ctrl
+   real*8 :: factor, sum_kk, sum_vk, deltaE, Ekin_masked, Ekin_new
+-  integer :: i
++  integer :: i, iek
+ 
+   if (printlevel>2) then
+     write(u_log,*) '============================================================='
+@@ -465,7 +465,20 @@
+     case (0)
+       if (printlevel>2) write(u_log,'(A)') 'No jump occured.'
+     case (1,4)
+-      select case (ctrl%ekincorrect)
++      ! zero hopping direction (e.g. MCH states of different multiplicity with parallel_enac): the factor would be 0/0;
++      ! rescale along the (masked) velocity instead, consistent with the frustration check in surface_hopping
++      iek=ctrl%ekincorrect
++      if (iek>=2) then
++        call available_ekin(ctrl%natom,&
++        &traj%veloc_ad,traj%hopping_direction_ssad(traj%state_diag_old,traj%state_diag,:,:),&
++        &traj%mass_a, sum_kk, sum_vk)
++        if (sum_kk<1.d-14) then
++          iek=1
++          write(u_log,'(A,I4,A,I4,A)') 'Zero hopping direction for the hop ',traj%state_diag_old,' -> ',traj%state_diag,&
++          &': velocity rescaled along the (masked) velocity vector instead.'
++        endif
++      endif
++      select case (iek)
+         case (0)
+           if (printlevel>2) write(u_log,*) 'Velocity is not rescaled after surface hop.'
+         case (1)

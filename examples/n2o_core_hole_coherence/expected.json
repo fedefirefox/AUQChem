@@ -1,0 +1,9 @@
+{
+  "case": "n2o_core_hole_coherence",
+  "curves": [
+    {"file": "results/pes_cuts.csv", "x": "r_A", "y": "NO_cut_Nc", "metric": "max_abs", "tol": 0.06, "prompt": "P1"},
+    {"file": "results/purity_stretch.csv", "x": "t_fs", "y": "purity_grid", "metric": "max_abs", "tol": 0.015, "prompt": "P2"},
+    {"file": "results/wavepacket_mean_paths.csv", "x": "t_fs", "y": "Nc_R_NO_A", "metric": "max_abs", "tol": 0.015, "prompt": "P2"},
+    {"file": "results/trxps_mf_slices.csv", "x": "tau_fs", "y": "fixed", "metric": "pearson", "tol": 0.97, "prompt": "P3"}
+  ]
+}

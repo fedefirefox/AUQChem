@@ -1,0 +1,16 @@
+# Headline numbers of the 4-aminophenol (para-aminophenol) case: valence + N 1s + O 1s states, the 40-state transition-dipole tensor and the X-ray Raman/CARS model built on it.
+# computed with AUQChem (OpenMolcas v26.06 + patches/openmolcas CRPR fix: SA-RASSCF common RAS, RASSI, XMS-RASPT2; parents aniline/phenol cc-pVDZ; Raman/CARS model on the RASSI tensor). Tolerances: README.md.
+# frozen result of 22-23 Nov 2026 (parents 21-22 Nov); paper Fig. 7 and Extended Fig. 4. No measured value is listed here.
+name,value,unit,tol_abs,tol_rel,level_of_theory,figure,prompt
+aniline_Lb_e_xms_raspt2,4.47598,eV,0.1,,"XMS-RASPT2 (IPEA 0, imag. shift 0.3)/cc-pVDZ",text,P1
+aniline_N_shift_xms_raspt2,-4.2279,eV,0.1,,XMS-RASPT2/cc-pVDZ,Fig. 7a,P1
+phenol_O_shift_xms_raspt2,-4.4552,eV,0.1,,XMS-RASPT2/cc-pVDZ,Fig. 7b,P1
+tensor_n_pairs,780,,0.5,,RASSI of SA-RASSCF states/ANO-RCC-VTZP; 40 states,Fig. 7d,P2
+tensor_hermiticity_max_au,3.10862e-15,a.u.,1e-12,,RASSI of SA-RASSCF states/ANO-RCC-VTZP,Fig. 7d,P2
+pap_Lb_e_rasscf,4.5705,eV,0.05,,SA-RASSCF common RAS/ANO-RCC-VTZP,Fig. 7d,P2
+pap_N_shift_rasscf,-2.0809,eV,0.1,,SA-RASSCF common RAS/ANO-RCC-VTZP,Fig. 7a,P2
+pap_Lb_e_xms_raspt2,4.185,eV,0.1,,"XMS-RASPT2 (IPEA 0, imag. shift 0.3)/ANO-RCC-VTZP",Ext. Fig. 4a,P3
+pap_N_first_bright_xms_raspt2,402.041,eV,0.1,,"XMS-RASPT2 (IPEA 0, imag. shift 0.3)/ANO-RCC-VTZP vs SS-RASPT2 S0",Fig. 7a,P3
+pap_O_first_bright_xms_raspt2,535.878,eV,0.1,,"XMS-RASPT2 (IPEA 0, imag. shift 0.3)/ANO-RCC-VTZP vs SS-RASPT2 S0",Fig. 7b,P3
+sxrs_NN_peak_raman_shift,4.735,eV,0.1,,Raman/CARS model on the 40-state RASSI tensor,Fig. 7e,P4
+sxrs_OO_peak_raman_shift,5.245,eV,0.1,,Raman/CARS model on the 40-state RASSI tensor,Fig. 7e,P4

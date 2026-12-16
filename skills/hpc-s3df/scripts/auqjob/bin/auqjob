@@ -1,0 +1,22 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
+# auqjob CLI entry point. Run it with the standalone Python of site.conf (PY=...):  $PY bin/auqjob <command> ...
+# Usage: auqjob <command> -h; outputs: see skills/hpc-s3df/references/auqjob.md. Self-test: auqjob selftest.
+# Tested 2026-11-23: 85 offline regression tests against mock_slurm (Python 3.11, 3.12; 3.8 syntax-checked).
+# Provenance: generalized from the per-project launchers, core guard, status and commandNOW tools of several
+# production campaigns (job-layer audit, Nov 2026).
+# This file only checks the interpreter (syntax valid back to Python 2.7/3.6, so an old system Python gets a clear
+# message instead of a SyntaxError) and hands over to the auqjob package next to it.
+import os
+import sys
+
+if sys.version_info < (3, 8):
+    sys.stderr.write("auqjob needs Python >= 3.8; this is %d.%d (%s).\n"
+                     "Use the standalone Python from site.conf (PY=...) or AUQ_PY, never an old system python3.\n"
+                     % (sys.version_info[0], sys.version_info[1], sys.executable))
+    sys.exit(2)
+sys.dont_write_bytecode = True   # no __pycache__ in the plugin tree (release check, 1.3.0 review H-305)
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.realpath(__file__))))
+from auqjob.cli import main  # noqa: E402
+
+sys.exit(main())

@@ -1,0 +1,20 @@
+# N2 (3sigma_g)^-1, polarization along the N-N axis: one-photon delays for emission at 0 and 45 deg to the axis and their difference, 5.1-20.1 eV.
+# computed with AUQChem (ukrmolplus: UKRmol+ 3.3 run of n2_3sg_ukrmol.csv; ukrphase amplitudes), tau = hbar arg[A(E+h)A*(E-h)]/(2h), h = 1 eV on the 1 eV grid, positive = delayed.
+# Date: 22 Nov 2026. Feeds paper Fig. 6c (part P2).
+E_kin_eV,tau_0deg_as,tau_45deg_as,dtau_0m45_as
+5.1,-1.13895,86.731,-87.8699
+6.1,31.8799,65.0582,-33.1784
+7.1,42.7947,53.3062,-10.5115
+8.1,47.9507,47.4187,0.532001
+9.1,51.8909,45.4694,6.42154
+10.1,56.0685,46.2951,9.77337
+11.1,60.979,48.9756,12.0033
+12.1,66.6738,52.6233,14.0505
+13.1,72.8717,56.3247,16.547
+14.1,79.0345,59.1762,19.8583
+15.1,84.506,60.3587,24.1473
+16.1,88.6586,59.1561,29.5025
+17.1,90.948,54.8429,36.1051
+18.1,90.8885,46.4914,44.3971
+19.1,88.1001,32.8698,55.2302
+20.1,82.5181,12.5352,69.9829

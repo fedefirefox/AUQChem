@@ -1,0 +1,17 @@
+# N2 KLL normal Auger (N 1s^-1 -> N2^2+): published line positions, the reference table of case-studies Example F.
+# ke_exp, ke_exp_err, yield_exp: Cryan et al., J. Phys. B 45, 055601 (2012), Table 1, "Our Results" (absolute KE).
+# ke_exp2: Sorensen et al., Chem. Phys. Lett. 456, 1 (2008), absolute KE as compiled in the same Table 1.
+# robust = 1: the two experiments agree within 0.2 eV (X 0.11, 1Sg+(1pu-2) 0.10, 1Pg 0.09, 1Su+ 0.07 eV).
+# Cryan reverse the (1pu)^-2 Sigma/Delta assignments of earlier work from the measured angular distributions.
+# holes: target hole vector in the labels of auger_mol.py (linear molecule, C2v, z axis):
+#   sg_s = 2sigma_g, su_s = 2sigma_u, sg_p = 3sigma_g, su_p = 3sigma_u, pu = 1pi_u (both components), pg = 1pi_g.
+state,mult,irreps,holes,ke_exp,ke_exp_err,ke_exp2,robust,yield_exp
+X1Sg+,singlet,a1,"{""sg_p"": 2}",366.79,0.03,366.90,1,5.4
+3Su+,triplet,a1,"{""sg_p"": 1, ""su_s"": 1}",365.4,0.2,365.09,0,1
+1Pu,singlet,b1+b2,"{""sg_p"": 1, ""pu"": 1}",364.40,0.07,365.32,0,7
+3Pg,triplet,b1+b2,"{""su_s"": 1, ""pu"": 1}",363.0,0.1,364.09,0,2
+1Sg+(1pu-2),singlet,a1,"{""pu"": 2}",363.0,0.1,362.90,1,38
+1Dg,singlet,a2+a1,"{""pu"": 2}",362.5,0.1,364.12,0,19
+1Pg,singlet,b1+b2,"{""su_s"": 1, ""pu"": 1}",360.31,0.04,360.40,1,11
+1Su+,singlet,a1,"{""sg_p"": 1, ""su_s"": 1}",359.00,0.04,359.07,1,9.4
+1Sg+(2su-2),singlet,a1,"{""su_s"": 2}",357.4,0.2,357.07,0,7.0

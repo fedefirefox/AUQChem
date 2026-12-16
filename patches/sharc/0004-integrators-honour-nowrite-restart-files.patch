@@ -1,0 +1,44 @@
+SPDX-License-Identifier: GPL-3.0-or-later
+Patch to SHARC 4.1 (https://github.com/sharc-md/sharc4, upstream commit ec7ae73723ff710f4fa3f2fbfb2b798a53b6976d,
+"Merge pull request #31 from sharc-md/release_4.1"). SHARC is Copyright (c) University of Vienna and distributed
+under the GNU General Public License v3 or later; this patch is a derivative work under the same licence
+(https://www.gnu.org/licenses/gpl-3.0.html). No SHARC source or binary is distributed with AUQChem.
+Apply from the top of a SHARC checkout: patch -p1 < 0004-integrators-honour-nowrite-restart-files.patch   (or: git apply 0004-integrators-honour-nowrite-restart-files.patch). See README.md.
+
+0004  The velocity-Verlet integrators honour nowrite_restart_files.
+ integrators.f90  the three fixed-step integrators rewrite restart.traj after every step unconditionally; the keyword
+             nowrite_restart_files (parsed in input.F90, honoured by the step-0 write and by pysharc) was ignored
+             there. restart.traj scales as nstates^2 x natom (gradient and NAC arrays, formatted): 76 states x 229
+             atoms = 837 MB per step, ~20 s of a ~23 s step on one core (the QM call was ~1 s). With the keyword the
+             step took 2.5 s; output.lis identical to the unpatched binary (timing column aside). Without the keyword
+             nothing changes. A run without restart files cannot be restarted: use it for short runs only.
+
+--- a/source/integrators.f90
++++ b/source/integrators.f90
+@@ -178,7 +178,7 @@
+     call write_dat(u_dat, traj, ctrl)
+     call write_geom(u_geo, traj, ctrl)
+     ! write_restart_traj must be the last command
+-    call write_restart_traj(u_rest,ctrl,traj)
++    if (ctrl%write_restart_files) call write_restart_traj(u_rest,ctrl,traj)   ! honour nowrite_restart_files
+     call allflush()
+     ! kill trajectory 
+     call kill_after_relaxation(traj,ctrl)
+@@ -349,7 +349,7 @@
+   call write_dat(u_dat, traj, ctrl)
+   call write_geom(u_geo, traj, ctrl)
+   ! write_restart_traj must be the last command
+-  call write_restart_traj(u_rest,ctrl,traj)
++  if (ctrl%write_restart_files) call write_restart_traj(u_rest,ctrl,traj)   ! honour nowrite_restart_files
+   call allflush()
+   ! kill trajectory 
+   call kill_after_relaxation(traj,ctrl)
+@@ -486,7 +486,7 @@
+   call write_dat(u_dat, traj, ctrl)
+   call write_geom(u_geo, traj, ctrl)
+   ! write_restart_traj must be the last command
+-  call write_restart_traj(u_rest,ctrl,traj)
++  if (ctrl%write_restart_files) call write_restart_traj(u_rest,ctrl,traj)   ! honour nowrite_restart_files
+   call allflush()
+   ! kill trajectory 
+   call kill_after_relaxation(traj,ctrl)

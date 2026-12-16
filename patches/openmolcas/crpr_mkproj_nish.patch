@@ -1,0 +1,50 @@
+SPDX-License-Identifier: LGPL-2.1-only
+CRPR core projector fix for OpenMolcas RASSCF (src/rasscf/mkproj.F90)
+
+Problem: MKPROJ computes the overlaps of the active orbitals with the CRPR core vector, but takes CMO columns
+1..NASH(1), i.e. the first (frozen/inactive) orbitals. With NFRO(1)+NISH(1) > 0 every overlap is zero and the core
+projector (CRPR) silently does nothing (no error, no warning); a second core site in RAS1 then collapses.
+Fix: offset the column index by NFRO(1)+NISH(1).
+Upstream: written against OpenMolcas v26.06 (git b65003763f488a3519f88638accba262aa4ef42c); check whether upstream has
+fixed it before applying. Apply: see README.md (patch -p1 from the OpenMolcas source root).
+Validated 15 Nov 2026: a two-edge (N 1s + O 1s) common RAS1 partition with inactive orbitals; with the fix CRPR removes
+the second site's no-hole configurations as intended (openmolcas skill, core_hole_states.md).
+
+License: this patch modifies OpenMolcas, which is distributed under the GNU Lesser General Public License v2.1;
+the patch is a derivative work of that file and is provided under the same license (LGPL-2.1-only). It carries
+no warranty. OpenMolcas copyright notices in the patched file are unchanged.
+
+--- a/src/rasscf/mkproj.F90
++++ b/src/rasscf/mkproj.F90
+@@ -14,24 +14,28 @@
+ subroutine MKPROJ(CRVEC,CMO,TUVX)
+ 
+ use rasscf_global, only: CORESHIFT
+-use general_data, only: NASH, NBAS, NCRVEC, NTOT2
++use general_data, only: NASH, NBAS, NCRVEC, NFRO, NISH, NTOT2
+ use stdalloc, only: mma_allocate, mma_deallocate
+ use Definitions, only: wp, iwp
+ 
+ implicit none
+ real(kind=wp), intent(in) :: CRVEC(NCRVEC), CMO(NTOT2)
+ real(kind=wp), intent(inout) :: TUVX(*)
+-integer(kind=iwp) :: IPOS, IT, ITU, IU, IV, IVX, IX, IXMX, NA, NB
++integer(kind=iwp) :: IPOS, IT, ITU, IU, IV, IVX, IX, IXMX, NA, NB, NFI
+ real(kind=wp) :: COREPROJ, CS_TU, CS_TUV
+ real(kind=wp), allocatable :: CS_TMP(:)
+ real(kind=wp), external :: DDot_
+ 
+ NA = NASH(1)
+ NB = NBAS(1)
++! PATCH (CRPR fix, 2026-11-15): the active orbitals follow the NFRO+NISH frozen/inactive ones.
++! The original loop took CMO columns 1..NA, i.e. the first (inactive) orbitals, so with NISH(1) > 0 every
++! overlap with the core vector was zero and CRPR silently did nothing.
++NFI = NFRO(1)+NISH(1)
+ 
+ call mma_allocate(CS_TMP,NB,Label='CS_TMP')
+ do IT=1,NA
+-  CS_TMP(IT) = DDOT_(NB,CMO((IT-1)*NB+1),1,CRVEC,1)
++  CS_TMP(IT) = DDOT_(NB,CMO((NFI+IT-1)*NB+1),1,CRVEC,1)
+ end do
+ 
+ IPOS = 0

@@ -1,0 +1,41 @@
+# AUQChem paper examples
+
+The four challenges of the AUQChem paper ("Agentic ultrafast quantum chemistry on high-performance computing
+clusters"), in five cases (the third challenge has two systems), packaged as worked examples of the assistant at
+work. Install AUQChem, open an empty project folder and ask, for example:
+
+- "Replicate the N2O core-hole coherence example."
+- "Replicate part P1 of the ferricyanide example."
+- "Replicate the cyclobutanone UED example, but only the static benchmarks."
+
+The assistant reads the case's `PROMPTS.md`, runs the requested part(s) with the AUQChem skills, and compares its
+numbers and plots with the case's `results/`. An independent run is not a bit-exact copy, because seeds, threads and
+nodes differ, but it should land within the tolerances of `results/key_numbers.csv`.
+
+| Case | What it shows (paper figure) |
+|---|---|
+| [cyclobutanone_ued](cyclobutanone_ued/README.md) | a prediction of a published MeV ultrafast-electron-diffraction experiment: XMS-CASPT2 surface hopping, ΔI/I and r·ΔPDF (Figs. 3–4) |
+| [n2o_core_hole_coherence](n2o_core_hole_coherence/README.md) | a published core-hole-coherence and TR-XPS experiment reproduced with open codes: XMS-CASPT2 surfaces, grid and MPS wavepackets, Dyson + Coulomb-wave dipoles (Fig. 5) |
+| [photoionization_dipoles_ukrmol](photoionization_dipoles_ukrmol/README.md) | UKRmol+ photoionization dipoles: an N2 benchmark and cyclohexane C 1s (Fig. 6) |
+| [paraaminophenol_dipoles](paraaminophenol_dipoles/README.md) | valence and N/O 1s states of para-aminophenol with the complete core–valence dipole tensor and X-ray Raman maps (Fig. 7) |
+| [ferricyanide_aqueous](ferricyanide_aqueous/README.md) | aqueous ferricyanide: UV-vis, and Fe L3 PFY/RIXS of the bare and the solvated ion (Figs. 8–9) |
+
+**Check a run:** `python3 <plugin-root>/examples/compare_results.py <plugin-root>/examples/<case> <your-project>`. Add
+`--parts P2` (or `--parts P1,P3`) to check only the parts you ran. `<plugin-root>` is the AUQChem checkout or the
+installed plugin folder.
+
+**What is shipped:**
+- the prompts, the final plots and the final CSVs of AUQChem's own results;
+- no run data;
+- no measured data from publications. Cite and obtain those yourself; the assistant asks you for paywalled papers.
+
+**Cost:** each case README gives the cost of each part. The cheap parts take minutes to hours; ensembles and grids take
+thousands of core-hours on a cluster. To measure what your own run cost, ask: "what did this project cost?"
+(`qc-workflow/scripts/ai_session_cost.py`, and core-hours from the job layer). The paper's resource tables were
+measured that way.
+
+**Cite the paper** when you use these examples: F. Vismarra et al., "Agentic ultrafast quantum chemistry on
+high-performance computing clusters", [arXiv:XXXX.XXXXX](https://arxiv.org/abs/XXXX.XXXXX) (2026)
+(placeholder until the preprint is posted).
+
+How the folders are built: [TEMPLATE.md](TEMPLATE.md).

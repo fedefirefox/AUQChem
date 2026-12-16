@@ -1,0 +1,27 @@
+SPDX-License-Identifier: GPL-3.0-or-later
+Patch to SHARC 4.1 (https://github.com/sharc-md/sharc4, upstream commit ec7ae73723ff710f4fa3f2fbfb2b798a53b6976d,
+"Merge pull request #31 from sharc-md/release_4.1"). SHARC is Copyright (c) University of Vienna and distributed
+under the GNU General Public License v3 or later; this patch is a derivative work under the same licence
+(https://www.gnu.org/licenses/gpl-3.0.html). No SHARC source or binary is distributed with AUQChem.
+Apply from the top of a SHARC checkout: patch -p1 < openmm-energy-on-gradient-only-calls.patch   (or: git apply openmm-energy-on-gradient-only-calls.patch). See README.md.
+
+openmm-energy-on-gradient-only-calls  (interface patch, not in `series`: applies to bin/SHARC_OPENMM.py)
+ SHARC_OPENMM.py  run() requests the energy from OpenMM only if `h` is requested, but always reads it. sharc.x makes
+             a gradient-only call ("GRAD n", no H) on the same step after a surface hop when only the active
+             state's gradient was computed, so every SHARC_QMMM + SHARC_OPENMM trajectory crashed at its first hop
+             ("Invoked getPotentialEnergy() on a State which does not contain energies"; 3 of 3 smoke trajectories).
+             The energy is now always requested (negligible cost).
+
+--- a/bin/SHARC_OPENMM.py
++++ b/bin/SHARC_OPENMM.py
+@@ -137,7 +137,9 @@
+ 
+     def run(self):
+         self.simulation.context.setPositions(self.QMin.coords["coords"] * (au2a / 10))
+-        state: State = self.simulation.context.getState(getEnergy=self.QMin.requests["h"], getForces=self.QMin.requests["grad"])
++        # Always get the energy: a gradient-only call (sharc.x after a hop:
++        # "GRAD n", h False) otherwise crashes on getPotentialEnergy() below
++        state: State = self.simulation.context.getState(getEnergy=True, getForces=bool(self.QMin.requests["grad"]))
+ 
+         energy: float = state.getPotentialEnergy()._value / kJpermol_per_Eh  # kJ/mol -> Hartree
+         self.QMout["h"] = np.full((1, 1), energy, dtype=float)

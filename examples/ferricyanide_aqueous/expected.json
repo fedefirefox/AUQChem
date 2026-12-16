@@ -1,0 +1,8 @@
+{
+  "case": "ferricyanide_aqueous",
+  "curves": [
+    {"file": "results/uvvis_bare.csv", "x": "E_eV", "y": "absorption", "metric": "pearson", "tol": 0.72, "prompt": "P1"},
+    {"file": "results/feL3_pfy_bare.csv", "x": "E_in_eV", "y": "pfy", "metric": "pearson", "tol": 0.97, "prompt": "P2"},
+    {"file": "results/feL3_aqueous_minus_dry_705p6.csv", "x": "loss_eV", "y": "diff", "metric": "max_abs", "tol": 0.03, "prompt": "P3"}
+  ]
+}

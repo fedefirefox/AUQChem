@@ -1,0 +1,98 @@
+{
+ "name": "n2",
+ "comment": "N2 normal Auger after N 1s ionization (KLL); case-studies Example F (benchmark: Cryan et al., J. Phys. B 45, 055601 (2012)).",
+ "geometry_angstrom": [
+  [
+   "N1",
+   0.0,
+   0.0,
+   0.54885
+  ],
+  [
+   "N2",
+   0.0,
+   0.0,
+   -0.54885
+  ]
+ ],
+ "geometry_source": "r_e = 1.0977 A (experimental equilibrium bond length of N2 X1Sigma_g+)",
+ "symmetry": "xy y",
+ "irreps": [
+  "a1",
+  "b1",
+  "a2",
+  "b2"
+ ],
+ "irreps_note": "OpenMolcas order for generators 'xy y' (IRREP_LABELS in rasscf.h5); z = molecular axis",
+ "basis": "ANO-RCC-VQZP",
+ "charge_neutral": 0,
+ "n_electrons": 14,
+ "core_atom": "N1",
+ "core_label": "N1 1s",
+ "core_irrep": 1,
+ "n_core_per_irrep": [
+  2,
+  0,
+  0,
+  0
+ ],
+ "ras2_per_irrep": [
+  4,
+  2,
+  0,
+  2
+ ],
+ "ras2_note": "full valence: a1 = 2sg 2su 3sg 3su, b1/b2 = 1pu 1pg",
+ "ras2_virtual_select": {
+  "1": [
+   {
+    "parity": -1,
+    "l": 1
+   }
+  ],
+  "2": [
+   {
+    "parity": 1,
+    "l": 1
+   }
+  ],
+  "4": [
+   {
+    "parity": 1,
+    "l": 1
+   }
+  ]
+ },
+ "ras2_virtual_note": "3su = lowest ungerade p-type a1 virtual; 1pg = lowest gerade p-type b1/b2 virtual. With ANO-RCC-VQZP the lowest a1 virtual (eps 0.222 Eh) is a diffuse s-type sigma_g, not 3su.",
+ "dication_spins": [
+  1,
+  3
+ ],
+ "roots_per_irrep": 30,
+ "pt2": {
+  "mode": "MS",
+  "ipea": 0.0,
+  "imag": 0.25,
+  "maxiter": 160
+ },
+ "localisation": "Pipek",
+ "molcas_mem_mb": 3000,
+ "linear": true,
+ "active_expect": {
+  "1": [
+   "sg_s",
+   "su_s",
+   "sg_p",
+   "su_p"
+  ],
+  "2": [
+   "pu",
+   "pg"
+  ],
+  "4": [
+   "pu",
+   "pg"
+  ]
+ },
+ "tau_min_fs": 1.0
+}

@@ -1,0 +1,9 @@
+# Headline numbers of the cyclobutanone UED example, computed with AUQChem (OpenMolcas v26.06, SHARC 4.1 patched,
+#   PySCF 2.15; level of theory per row). Final version of the ensemble, 2026-11-22 (P1 values 2026-11-18). Fig. 3, Ext. Table 1.
+name,value,unit,tol_abs,tol_rel,level_of_theory,figure,prompt
+fc_S1_npi,4.284,eV,0.05,,"SA3-XMS-CASPT2(8,8)/aug-cc-pVDZ vertical at the MP2 minimum",Ext. Table 1,P1
+fc_S2_3s,6.275,eV,0.08,,"SA3-XMS-CASPT2(8,8)/aug-cc-pVDZ vertical at the MP2 minimum",Ext. Table 1,P1
+b3lyp_C2_asymptote_error,-0.41,eV,0.06,,"BS-UKS B3LYP/def2-TZVP minus fc-CCSD(T)/aug-cc-pVDZ reaction energy to C2H4 + CH2CO, MP2 geometries",Ext. Table 1,P1
+s2_fraction_at_0p30ps,0.50,,0.30,,"SA3-XMS-CASPT2(8,8)/aug-cc-pVDZ SHARC 4.1 surface hopping (30 trajectories) + broken-symmetry B3LYP/def2-TZVP S0 continuation",Ext. Table 1,P2
+rdpdf_2p35_half_depth,0.417,ps,0.15,,"SA3-XMS-CASPT2(8,8)/aug-cc-pVDZ SHARC 4.1 surface hopping (30 trajectories) + broken-symmetry B3LYP/def2-TZVP S0 continuation; IAM, challenge format, 130 fs; 2.10-2.60 A window",Fig. 3d,P3
+rdpdf_3p70_sign_change,0.551,ps,0.17,,"SA3-XMS-CASPT2(8,8)/aug-cc-pVDZ SHARC 4.1 surface hopping (30 trajectories) + broken-symmetry B3LYP/def2-TZVP S0 continuation; IAM, challenge format, 130 fs; 3.45-3.95 A window",Fig. 3e,P3

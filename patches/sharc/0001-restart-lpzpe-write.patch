@@ -1,0 +1,62 @@
+SPDX-License-Identifier: GPL-3.0-or-later
+Patch to SHARC 4.1 (https://github.com/sharc-md/sharc4, upstream commit ec7ae73723ff710f4fa3f2fbfb2b798a53b6976d,
+"Merge pull request #31 from sharc-md/release_4.1"). SHARC is Copyright (c) University of Vienna and distributed
+under the GNU General Public License v3 or later; this patch is a derivative work under the same licence
+(https://www.gnu.org/licenses/gpl-3.0.html). No SHARC source or binary is distributed with AUQChem.
+Apply from the top of a SHARC checkout: patch -p1 < 0001-restart-lpzpe-write.patch   (or: git apply 0001-restart-lpzpe-write.patch). See README.md.
+
+0001  restart.f90 (write_restart_ctrl): write the LP-ZPE block only when LP-ZPE is active.
+Upstream writes lpzpe_scheme/nah/nbc and loops over the lpzpe_* arrays unconditionally. With LP-ZPE off
+(zpe_correction /= 2) the counts are never assigned and the arrays never allocated, so a gfortran build can crash
+at the first restart write or write a restart.ctrl that the reader cannot parse. The patch writes zero counts (and
+empty array lines) unless zpe_correction == 2; the reader (read_restart_ctrl) is unchanged and reads them back.
+Provenance: build fix of a SHARC 4.1 gfortran/conda build used for the production trajectories (applied in place
+to the source tree that the production binary was built from). Tested 2026-11-23: applies to a clean ec7ae737 with
+patch -p1 --dry-run; together with 0002-0003 it reproduces the production source tree (comment lines aside).
+
+--- a/source/restart.f90
++++ b/source/restart.f90
+@@ -70,6 +70,7 @@
+      type(ctrl_type) :: ctrl
+  
+      integer :: imult, istate, ilaser, iatom, iconstr, ipair, idir
++     integer :: lpzpe_scheme_out, lpzpe_nah_out, lpzpe_nbc_out
+  
+      ! the ctrl restart file is only written once at the beginning to avoid writing the laser field
+      ! each timestep
+@@ -145,15 +146,26 @@
+ 
+      write(u,*) ctrl%nac_projection, '! nac_projection'
+      write(u,*) ctrl%zpe_correction
+-     write(u,*) ctrl%lpzpe_scheme
+-     write(u,*) ctrl%lpzpe_nah
+-     write(u,*) ctrl%lpzpe_nbc
+-     write(u,*) (ctrl%lpzpe_ah(ipair,1),ipair=1,ctrl%lpzpe_nah)
+-     write(u,*) (ctrl%lpzpe_ah(ipair,2),ipair=1,ctrl%lpzpe_nah)
+-     write(u,*) (ctrl%lpzpe_bc(ipair,1),ipair=1,ctrl%lpzpe_nbc)
+-     write(u,*) (ctrl%lpzpe_bc(ipair,2),ipair=1,ctrl%lpzpe_nbc)
+-     write(u,*) (ctrl%lpzpe_ke_zpe_ah(ipair),ipair=1,ctrl%lpzpe_nah)
+-     write(u,*) (ctrl%lpzpe_ke_zpe_bc(ipair),ipair=1,ctrl%lpzpe_nbc)
++
++     ! LP-ZPE arrays exist only when LP-ZPE correction is active.
++     lpzpe_scheme_out=0
++     lpzpe_nah_out=0
++     lpzpe_nbc_out=0
++     if (ctrl%zpe_correction==2) then
++       lpzpe_scheme_out=ctrl%lpzpe_scheme
++       lpzpe_nah_out=max(0,ctrl%lpzpe_nah)
++       lpzpe_nbc_out=max(0,ctrl%lpzpe_nbc)
++     endif
++
++     write(u,*) lpzpe_scheme_out
++     write(u,*) lpzpe_nah_out
++     write(u,*) lpzpe_nbc_out
++     write(u,*) (ctrl%lpzpe_ah(ipair,1),ipair=1,lpzpe_nah_out)
++     write(u,*) (ctrl%lpzpe_ah(ipair,2),ipair=1,lpzpe_nah_out)
++     write(u,*) (ctrl%lpzpe_bc(ipair,1),ipair=1,lpzpe_nbc_out)
++     write(u,*) (ctrl%lpzpe_bc(ipair,2),ipair=1,lpzpe_nbc_out)
++     write(u,*) (ctrl%lpzpe_ke_zpe_ah(ipair),ipair=1,lpzpe_nah_out)
++     write(u,*) (ctrl%lpzpe_ke_zpe_bc(ipair),ipair=1,lpzpe_nbc_out)
+      write(u,*) ctrl%ke_threshold
+      write(u,*) ctrl%t_cycle
+      write(u,*) ctrl%t_check

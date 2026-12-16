@@ -1,0 +1,25 @@
+# W2 (OpenMolcas + X-ray) self-tests: name|workdir (relative to the plugin root)|command|needs
+# needs: none | numpy | h5py | molcas (+ informative scipy, matplotlib); all run without a cluster in < 2 min each
+molcas_xray_auqlib_molcas_h5|lib/auqlib|$PY molcas_h5.py selftest|numpy,h5py
+molcas_xray_auqlib_molcas_orb|lib/auqlib|$PY molcas_orb.py selftest|numpy
+molcas_xray_auqlib_sharc_io|lib/auqlib|$PY sharc_io.py selftest|numpy
+molcas_xray_auqlib_gto|lib/auqlib|$PY gto.py selftest|numpy
+molcas_xray_auqlib_xas_math|lib/auqlib|$PY xas_math.py selftest|numpy,scipy
+molcas_xray_run_molcas|skills/openmolcas/scripts|bash run_molcas.sh selftest|none
+molcas_xray_xms_progress|skills/openmolcas/scripts|$PY xms_progress.py selftest|none
+molcas_xray_core_hole_gate|skills/openmolcas/scripts|$PY core_hole_gate.py selftest|numpy,h5py
+molcas_xray_alter_min|skills/openmolcas/scripts|$PY alter_min.py selftest|none
+molcas_xray_inporb|skills/openmolcas/scripts|$PY inporb.py selftest|numpy,h5py
+molcas_xray_rasorb_index|skills/openmolcas/scripts|$PY rasorb_index.py selftest|numpy
+molcas_xray_optical_spectrum|skills/openmolcas/scripts|$PY optical_spectrum.py selftest|numpy,h5py,scipy
+molcas_xray_rassi_h5_table|skills/openmolcas/scripts|$PY rassi_h5_table.py selftest|numpy,h5py
+molcas_xray_core_xps_inputs|skills/openmolcas/scripts|$PY core_xps_inputs.py selftest|none
+molcas_xray_crpr_patch|patches/openmolcas|bash check_patch.sh selftest|none
+molcas_xray_crpr_patch_on_source|patches/openmolcas|bash check_patch.sh "$OPENMOLCAS_SRC"|molcas
+molcas_xray_xas_bridge|skills/xray-spectroscopy/scripts|$PY xas_bridge.py selftest|numpy,h5py,scipy
+molcas_xray_csf_map|skills/xray-spectroscopy/scripts|$PY csf_map.py selftest|numpy
+molcas_xray_run_bridge_xas|skills/xray-spectroscopy/scripts|bash run_bridge_xas.sh selftest|none
+molcas_xray_assemble_xas|skills/xray-spectroscopy/scripts|$PY assemble_xas.py selftest|numpy,scipy,matplotlib
+molcas_xray_onsets|skills/xray-spectroscopy/scripts|$PY onsets.py selftest|numpy,scipy,matplotlib
+molcas_xray_wavefunction_grid|skills/xray-spectroscopy/scripts|$PY wavefunction_grid.py selftest|numpy,h5py,scipy
+molcas_xray_figstyle|skills/xray-spectroscopy/scripts|$PY figstyle.py selftest|matplotlib

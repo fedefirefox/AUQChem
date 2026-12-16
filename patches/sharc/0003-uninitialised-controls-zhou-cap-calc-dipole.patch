@@ -1,0 +1,97 @@
+SPDX-License-Identifier: GPL-3.0-or-later
+Patch to SHARC 4.1 (https://github.com/sharc-md/sharc4, upstream commit ec7ae73723ff710f4fa3f2fbfb2b798a53b6976d,
+"Merge pull request #31 from sharc-md/release_4.1"). SHARC is Copyright (c) University of Vienna and distributed
+under the GNU General Public License v3 or later; this patch is a derivative work under the same licence
+(https://www.gnu.org/licenses/gpl-3.0.html). No SHARC source or binary is distributed with AUQChem.
+Apply from the top of a SHARC checkout: patch -p1 < 0003-uninitialised-controls-zhou-cap-calc-dipole.patch   (or: git apply 0003-uninitialised-controls-zhou-cap-calc-dipole.patch). See README.md.
+
+0003  Uninitialised control fields, Zhou phase-correction cap, dipoles after restart.
+ input.F90   phase_correction_algo was set under a test on calc_overlap before calc_overlap is assigned, and
+             army_ants is never assigned at all. A gfortran build reads stack garbage: army_ants /= 0/1 silently
+             skips surface hopping (13 of the first 20 production trajectories had 0 hops); phase_correction_algo
+             = 1 selects Zhou's algorithm whose loop can cycle forever (the hang), other values switch phase
+             correction off. Both are now always defined (army_ants = 0; phase_correction_algo = 0 = Akimov 2018,
+             the documented default; the keyword still selects zhou2020).
+ qm.f90      phase_correction_zhou: at most 100 sweeps (pairwise flips can cycle forever for a non-orthogonal
+             overlap matrix); after that the current phases are kept and a warning is written to stderr.
+ restart.f90 read_restart_ctrl: ctrl%calc_dipole is not stored in restart.ctrl, so after every restart (watchdog,
+             extension, requeue, preemption) SHARC stopped requesting dipoles and output.dat repeated the last
+             dipole matrix (dynamics unaffected, dipole-based observables wrong). It is set to 1 again, as
+             input.F90 does unconditionally. Detection for old runs: skills/sharc/scripts/dm_check.py.
+Compile with -finit-local-zero -finit-derived as well (build_sharc_patched.sh) so that any other field SHARC reads
+without assigning is 0, as in upstream's Intel (static-memory) builds. Check every run with
+skills/sharc/scripts/sharc_ctrl_check.py after step 0.
+Provenance: the patch of the production SHARC 4.1 binary of a SO-XMS-CASPT2 surface-hopping project (built
+13 Nov 2026, calc_dipole part 16 Nov 2026), comments reworded. Tested 2026-11-23: dry run on ec7ae737 + 0001;
+the patched source equals the production source except for comment wording.
+
+--- a/source/input.F90
++++ b/source/input.F90
+@@ -1247,21 +1247,25 @@
+     endif
+ 
+     ! phase correction algorithm
+-    if ((ctrl%calc_phases==0).and.(ctrl%calc_overlap==1)) then
+-      line=get_value_from_key('phase_correction_algo',io)
+-      if (io==0) then
+-        select case (trim(line))
+-          case ('akimov2018')
+-            ctrl%phase_correction_algo=0
+-          case ('zhou2020')
+-            ctrl%phase_correction_algo=1
+-          case default
+-            write(0,*) 'Unknown keyword ',trim(line),' to "phase_correction_algo"!'
+-            stop 1
+-        endselect
+-      else
+-        ctrl%phase_correction_algo=0
+-      endif
++    ! PATCH (AUQChem, 2026-11-13): the original block was guarded by (calc_phases==0 .and. calc_overlap==1),
++    ! but calc_overlap is only assigned further below, so the test read uninitialized memory: phase_correction_algo
++    ! was then left undefined (seen in production restart.ctrl files: 0, 1 or ~5000 at random), i.e. Akimov, Zhou (whose
++    ! loop can cycle forever) or no phase correction at all. Now: always defined, default Akimov (as documented).
++    ctrl%phase_correction_algo=0
++    ! PATCH: army_ants is never assigned anywhere; a value other than 0/1 silently skips surface hopping
++    ! (integrators.f90: if (army_ants==0) surface_hopping / else if (==1) army_ants_surface_hopping)
++    ctrl%army_ants=0
++    line=get_value_from_key('phase_correction_algo',io)
++    if (io==0) then
++      select case (trim(line))
++        case ('akimov2018')
++          ctrl%phase_correction_algo=0
++        case ('zhou2020')
++          ctrl%phase_correction_algo=1
++        case default
++          write(0,*) 'Unknown keyword ',trim(line),' to "phase_correction_algo"!'
++          stop 1
++      endselect
+     endif
+ 
+     ! request phase corrections from interface at time step zero (only works if something is in savedir)
+--- a/source/qm.f90
++++ b/source/qm.f90
+@@ -1587,6 +1587,11 @@
+ done = .false.
+ 
+ do while (.not.done)
++  ! PATCH (AUQChem): pairwise flips can cycle forever for a non-orthogonal overlap matrix -> cap the sweeps
++  if (sweeps >= 100) then
++    write(0,*) 'phase_correction_zhou: no convergence after 100 sweeps - keeping the current phases'
++    exit
++  endif
+   done = .true.
+   do j=1,n
+     do k=j+1,n
+--- a/source/restart.f90
++++ b/source/restart.f90
+@@ -855,6 +855,10 @@
+      read(u_ctrl,*) ctrl%calc_nacdr
+      read(u_ctrl,*) ctrl%calc_effectivenac
+      read(u_ctrl,*) ctrl%calc_dipolegrad
++     ! PATCH (AUQChem, 2026-11-16): calc_dipole is not stored in restart.ctrl, so after every restart it
++     ! was left at 0 and SHARC stopped requesting DM: output.dat then repeats the last dipole matrix for the rest
++     ! of the run. input.F90 sets it to 1 unconditionally (laser or not), so restore that value here.
++     ctrl%calc_dipole=1
+      read(u_ctrl,*) ctrl%calc_second
+      read(u_ctrl,*) ctrl%calc_phases
+      read(u_ctrl,*) ctrl%killafter

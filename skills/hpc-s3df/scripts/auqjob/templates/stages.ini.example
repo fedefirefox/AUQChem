@@ -1,0 +1,54 @@
+# SPDX-License-Identifier: Apache-2.0
+# Project manifest: copy to <project>/config/stages.ini. One section per stage. Comments: ';' or '#'.
+# Job names <prefix>-<stage>[-<unit>]; units = first token of each task-list line (array) or `units`.
+
+[project]
+name = demo
+prefix = exa
+managed = yes              ; yes: submitted --hold, the core guard releases within the cap
+assoc = <account>@<partition-a> <account>@<partition-b>     ; first = submit target (the guard may move it)
+claims = PROGRESS.md STATUS.md                              ; files the audit checks for "N of M done" claims
+
+[orb]
+description = ground-state orbitals (cheap, restarts from scratch)
+script = slurm/orb.slurm
+cpus = 8
+mem = 32G
+est_h = 0.5
+restart = rerun            ; none | resume (checkpointed) | rerun (cheap, < 1 h)
+prio = 1                   ; guard release class: lower first
+units = main
+marker = work/orb/orb.log:Happy landing
+gate = none                ; the marker is enough for this stage
+
+[val]
+description = valence XMS-RASPT2 per geometry (long, not checkpointed)
+script = slurm/val.slurm
+cpus = 16
+mem = 64G
+phases = rasscf:1 pt2:7 xms:1   ; est_h = sum = 9 h, including the LAST phase (multistate coupling)
+time_factor = 1.5          ; --time 13:30:00 (clamped to MAX_TIME_<partition>)
+restart = none             ; never requeued by the guard, never routed to a preempt=cancel association
+prio = 3
+array = config/tasks_val.txt
+marker = work/val/{unit}/pt2.log:Happy landing
+progress = work/val/{unit}/*.status   ; stall = none of these changed for stall_min
+stall_min = 120
+grace_min = 10             ; marker present but still running after 10 min -> HUNG-AFTER-DONE, ended as done
+retries = 0
+gate = tools/check_val.py {unit}      ; science gate (qc-workflow): exit 0 = PASS
+after = orb:ok
+version = v3
+retired = v1 v2            ; the audit cancels live jobs of these versions (SUPERSEDED)
+export = STAGE_MOLCAS_MEM=48000
+
+[report]
+script = slurm/report.slurm
+cpus = 2
+est_h = 0.2
+restart = rerun
+prio = 0
+units = main
+marker = analysis/report.json
+gate = none
+after = val:any            ; afterany: the report tolerates failed units (it checks its inputs itself)

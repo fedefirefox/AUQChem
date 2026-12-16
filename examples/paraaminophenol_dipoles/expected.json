@@ -1,0 +1,9 @@
+{
+  "case": "paraaminophenol_dipoles",
+  "curves": [
+    {"file": "results/xas_N.csv", "x": "photon_ev", "y": "pap_xms_raspt2", "metric": "pearson", "tol": 0.95, "prompt": "P3"},
+    {"file": "results/xas_O.csv", "x": "photon_ev", "y": "pap_xms_raspt2", "metric": "pearson", "tol": 0.93, "prompt": "P3"},
+    {"file": "results/sxrs_spectra.csv", "x": "raman_shift_ev", "y": "NN_res0.2", "metric": "pearson", "tol": 0.75, "prompt": "P4"},
+    {"file": "results/sxrs_spectra.csv", "x": "raman_shift_ev", "y": "OO_res0.2", "metric": "pearson", "tol": 0.75, "prompt": "P4"}
+  ]
+}

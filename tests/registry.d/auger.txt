@@ -1,0 +1,9 @@
+# auger skill (normal Auger spectra, OpenMolcas + AugerOca) and the PDF vector-curve tool: name|workdir|command|needs
+auger_mol|skills/auger/scripts|$PY auger_mol.py selftest|numpy
+auger_assign|skills/auger/scripts|$PY auger_assign.py selftest|numpy,scipy,matplotlib
+auger_spectrum|skills/auger/scripts|$PY auger_spectrum.py selftest|numpy,scipy,matplotlib
+auger_gates|skills/auger/scripts|$PY auger_gates.py selftest|numpy,h5py
+auger_oca_table_check|skills/auger/scripts|$PY oca_table_check.py selftest|numpy
+auger_augeroca_step|skills/auger/scripts|bash augeroca_step.sh selftest|none
+auger_augeroca_rerun|skills/auger/scripts|bash augeroca_rerun.sh selftest|none
+qcw_pdf_vector_curve|skills/qc-workflow/scripts|$PY pdf_vector_curve.py selftest|numpy,pymupdf

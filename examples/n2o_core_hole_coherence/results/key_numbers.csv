@@ -1,0 +1,16 @@
+# Headline numbers of the N2O core-hole coherence example (AUQChem case-studies Example D), final results of Nov 2026.
+# computed with AUQChem (OpenMolcas v26.06 SA-2 XMS-CASPT2 on RASSCF(16e,12o)/ANO-L-VQZP, IPEA 0.25; core_coherence_grid.py; renormalizer_coherence.py; dyson_coulomb_dipoles.py; trxps_signal.py).
+# Column prompt: the part of PROMPTS.md that produces the number (compare_results.py --upto Pn checks P1..Pn only).
+name,value,unit,tol_abs,tol_rel,level_of_theory,figure,prompt
+E_vert_Nt,400.61,eV,0.05,,XMS-CASPT2 imaginary shift 0.3 at R_NN 1.128 / R_NO 1.184 A,text,P1
+E_vert_Nc,404.32,eV,0.05,,XMS-CASPT2 imaginary shift 0.3 at R_NN 1.128 / R_NO 1.184 A,text,P1
+site_gap,3.71,eV,0.03,,XMS-CASPT2 imaginary shift 0.3 at R_NN 1.128 / R_NO 1.184 A,text,P1
+purity_3fs,0.668,,0.01,,exact grid on the 437-point XMS-CASPT2 surface (imaginary shift 0.5),Fig. 5c,P2
+purity_7fs,0.508,,0.006,,exact grid on the 437-point XMS-CASPT2 surface,Fig. 5c,P2
+grid_vs_mps_max_dev,0.00081,,0.0012,,max |purity(grid) - purity(Renormalizer)| over 0-7 fs,Fig. 5c,P2
+dR_NO_8fs,0.129,A,0.01,,difference of the mean R(N-O) of the Nc and Nt packets at 8 fs,Fig. 5a b,P2
+DCH1_energy,812.53,eV,0.05,,XMS-CASPT2 two-site double-core-hole doublet at the S0 minimum,Ext. Fig. 1a,P3
+trxps_slice_energy,395.02,eV,0.10,,molecular-frame TR-XPS at fixed nuclei (0.7 fs pump and probe; DCH1),Fig. 5d e,P3
+trxps_max1_fixed,1.60,fs,0.06,,first maximum after pulse overlap (fixed nuclei),Fig. 5e,P3
+trxps_max3_fixed,3.85,fs,0.06,,third maximum after pulse overlap (fixed nuclei),Fig. 5e,P3
+trxps_max5_fixed,6.05,fs,0.06,,fifth maximum after pulse overlap (fixed nuclei),Fig. 5e,P3

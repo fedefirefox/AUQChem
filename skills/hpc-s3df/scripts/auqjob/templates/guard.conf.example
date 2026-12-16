@@ -1,0 +1,49 @@
+# SPDX-License-Identifier: Apache-2.0
+# auqjob guard configuration: copy to $AUQ_HOME/guard/guard.conf. Re-read and VALIDATED every cycle: a bad edit is
+# rejected (guard.log CONFIG-REJECTED) and the last good config stays in force. `auqjob guard check-config` first.
+# Operator actions go into overrides.d/*.conf drop-ins written by the CLI (guard first|keep|clear-avoid), never into
+# state.json. Legacy core_cap.conf files are read as they are (same keys).
+
+ASSOCS=<account>@<partition-a> <account>@<partition-b> <facility-account>@<partition-a>
+CAP_PCT=30                       # % of each association's cores you may use (day)
+NIGHT_PCT=30                     # between NIGHT_START and NIGHT_END (local hours)
+NIGHT_START=20
+NIGHT_END=7
+# PCT_<assoc>=60                 # per association, day and night (overrides CAP_PCT/NIGHT_PCT there)
+# BASE_<assoc>=320               # 100 % in cores where Slurm has no limit of its own (e.g. a preemptable pool)
+# BASE_<assoc>=3200 until 2026-12-01 06:00 then 960   # a temporary stretch
+# CAP_<assoc>=120                # an absolute cap in cores (wins over PCT/BASE)
+INTERVAL=120
+
+# What the guard manages: tag = jobs with an auq: comment (auqjob submit); dirs = workdir in MANAGED_DIRS (legacy)
+MANAGED=both
+# MANAGED_DIRS=<project-dir-1> <project-dir-2>
+# IGNORE_PREFIXES=<prefix>-      # escape hatch: job names neither counted nor touched (prefer BUDGET_ below)
+
+# Preemption per association (also read from site.conf). restart=none jobs never go to cancel|requeue ones.
+PREEMPT_MODE_<facility-account>@<partition-a>=cancel
+
+# Routing: by restart class (from the job's tag), then PREFER_default, then ASSOCS order.
+PREFER_RESTART_none=<account>@<partition-b> <account>@<partition-a>
+PREFER_RESTART_resume=<account>@<partition-b> <facility-account>@<partition-a> <account>@<partition-a>
+PREFER_RESTART_rerun=<facility-account>@<partition-a> <account>@<partition-b> <account>@<partition-a>
+# PREFER_<job-name prefix>=...   # legacy per-name override (wins over the restart class)
+# PREFER_default=...
+
+# Sub-budgets: a project's jobs use their own pool (on top of the cap) on these associations:
+# BUDGET_<project>=<account>@<partition-a>:80
+# Release-class shares: jobs of prio N may hold at most this share of a pool (others always get the rest):
+# CLASS_SHARE_2=0.75
+# Untagged legacy jobs: restart class / prio by name prefix (default restart=none = never requeued):
+# RESTART_<prefix>=resume
+# PRIO_<prefix>=2
+
+# Timers (s): blocked releases are re-held after BLOCKED_GRACE_S and their association avoided AVOID_S for that job;
+# unknown pending reasons after STALE_S. wait-ok reasons (Dependency, BeginTime, JobArrayTaskLimit, Priority,
+# Resources) are never stale.
+BLOCKED_GRACE_S=120
+STALE_S=900
+AVOID_S=3600
+FULL_S=1800
+REQUEUE_OVERCAP=yes              # no: never requeue, only stop releasing
+# ROUTE_NONE_TO_PREEMPT=yes      # escape hatch (logged every time it is used)

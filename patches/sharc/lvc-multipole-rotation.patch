@@ -1,0 +1,48 @@
+SPDX-License-Identifier: GPL-3.0-or-later
+Patch to SHARC 4.1 (https://github.com/sharc-md/sharc4, upstream commit ec7ae73723ff710f4fa3f2fbfb2b798a53b6976d,
+"Merge pull request #31 from sharc-md/release_4.1"). SHARC is Copyright (c) University of Vienna and distributed
+under the GNU General Public License v3 or later; this patch is a derivative work under the same licence
+(https://www.gnu.org/licenses/gpl-3.0.html). No SHARC source or binary is distributed with AUQChem.
+Apply from the top of a SHARC checkout: patch -p1 < lvc-multipole-rotation.patch   (or: git apply lvc-multipole-rotation.patch). See README.md.
+
+lvc-multipole-rotation  (interface patch, not in `series`: applies to bin/SHARC_LVC.py)
+ SHARC_LVC.py  rotate_multipoles and rotate_multipoles_deriv build the quadrupole tensor with 0.5 x the off-diagonal
+             template entries and return 2 x the rotated off-diagonals, while the energy uses the entries as full
+             tensor elements: correct at zero rotation only (diag(1,-1,0) rotated by 45 deg gave Q'xy = 2 instead
+             of 1). With "do_kabsch true" every non-trivial solute orientation is affected. In an LVC/MM run the
+             solute rotated 0.2-2.4 deg in 50 fs; the MCH energies then differed from a correct reconstruction by
+             up to 1.6e-4 Eh, and SHARC's rotation reproduced them to 4e-8 Eh. Fixed: full off-diagonals in, no
+             factor out (45-deg test exact; derivative vs finite difference 8e-11; FD gradient at a 2.4-deg frame
+             1.7e-3). Not affected: fits of order <= 1, and runs whose solute stays at the reference orientation.
+
+--- a/bin/SHARC_LVC.py
++++ b/bin/SHARC_LVC.py
+@@ -468,11 +468,11 @@
+         quad = np.zeros((*q.shape[:-1], 3, 3))
+         # [0,1,2,0,0,1],[0,1,2,1,2,2]
+         quad[..., [0, 1, 2], [0, 1, 2]] = q[..., 4:7]
+-        quad[..., [0, 0, 1], [1, 2, 2]] = 0.5 * q[..., 7:]
++        quad[..., [0, 0, 1], [1, 2, 2]] = q[..., 7:]   # full off-diagonals (upstream: 0.5 x in, 2 x out)
+         quad[..., [1, 2, 2], [0, 0, 1]] = quad[..., [0, 0, 1], [1, 2, 2]]
+         quad = Trot.T @ quad @ Trot
+         return np.concatenate(
+-            (q[..., 0, None], dip, quad[..., [0, 1, 2], [0, 1, 2]], 2 * quad[..., [0, 0, 1], [1, 2, 2]]), axis=-1
++            (q[..., 0, None], dip, quad[..., [0, 1, 2], [0, 1, 2]], quad[..., [0, 0, 1], [1, 2, 2]]), axis=-1
+         )
+ 
+     @staticmethod
+@@ -483,12 +483,12 @@
+         quad = np.zeros((*q.shape[:-1], 3, 3))
+         # [0,1,2,0,0,1],[0,1,2,1,2,2]
+         quad[..., [0, 1, 2], [0, 1, 2]] = q[..., 4:7]
+-        quad[..., [0, 0, 1], [1, 2, 2]] = 0.5 * q[..., 7:]
++        quad[..., [0, 0, 1], [1, 2, 2]] = q[..., 7:]   # full off-diagonals (upstream: 0.5 x in, 2 x out)
+         quad[..., [1, 2, 2], [0, 0, 1]] = quad[..., [0, 0, 1], [1, 2, 2]]
+         quad = np.einsum(
+             "kxm,ijaxy,yn->kijamn", dTrot, quad, Trot, casting="no", optimize=["einsum_path", (1, 2), (0, 1)]
+         ) + np.einsum("xm,ijaxy,kyn->kijamn", Trot, quad, dTrot, casting="no", optimize=["einsum_path", (0, 1), (0, 1)])
+-        return np.concatenate((dip, quad[..., [0, 1, 2], [0, 1, 2]], 2 * quad[..., [0, 0, 1], [1, 2, 2]]), axis=-1)
++        return np.concatenate((dip, quad[..., [0, 1, 2], [0, 1, 2]], quad[..., [0, 0, 1], [1, 2, 2]]), axis=-1)
+ 
+     def _request_logic(self):
+         super()._request_logic()

@@ -29,13 +29,13 @@
 - [ ] Uncertainties: bootstrap over trajectories; sweep bootstrap for the measurement; systematic bands (broadening, shift, pump shift); fixed-set vs per-time averages.
 - [ ] Which conclusions are robust (they hold across the bands and windows) and which are not.
 - [ ] The species, charge state and detection mode of the measurement match the model (a neutral model is not a cation transient; yield ≠ absorption), or the mismatch is stated.
-- [ ] **Error budget:** the effect of each numerical or protocol choice (grid, basis, step, broadening, window, shift) next to the difference from the reference. If that difference is ≥ 10× anything varied, say the cause is in the inputs (PES, model); a failure shared by independent models is a model limit, not a discriminator. [validated Nov 2026, Example D]
+- [ ] **Error budget:** the effect of each numerical or protocol choice (grid, basis, step, broadening, window, shift) next to the difference from the reference. If that difference is ≥ 10× anything varied, say the cause is in the inputs (PES, model); a failure shared by independent models is a model limit, not a discriminator. [validated Nov 2026, Example B]
 - [ ] Normalised curves: say what normalisation hides (absolute yields), or give the ratio; energy shifts in figures: one global labelled shift at most, the unshifted curve shown.
 
 ## Claims and their status
 - [ ] Every "done", "validated" or "agrees" cites its gate evidence; results from a run that later failed a gate are withdrawn in the report, not left standing. [general guidance, Nov 2026]
-- [ ] Post-hoc explanations are labelled as hypotheses, with the untested alternative and the decisive test; no unchecked extrapolation is stated as a result. The bias audit includes "bias toward a striking result". [validated 20–21 Nov 2026, Example D]
-- [ ] **Scope decisions and declined checks** of the user at close-out, with their effect on the result (also in non-blind projects); pass criteria fixed before the results were not moved afterwards (or the move is a dated, reasoned REVISION). [validated, Examples D and E]
+- [ ] Post-hoc explanations are labelled as hypotheses, with the untested alternative and the decisive test; no unchecked extrapolation is stated as a result. The bias audit includes "bias toward a striking result". [validated 20–21 Nov 2026, Example B]
+- [ ] **Scope decisions and declined checks** of the user at close-out, with their effect on the result (also in non-blind projects); pass criteria fixed before the results were not moved afterwards (or the move is a dated, reasoned REVISION). [validated, Examples B and C]
 - [ ] Deviations from AUQChem defaults or gates, each with its reason and effect (router Principle 5).
 
 ## Data and reproducibility

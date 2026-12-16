@@ -84,9 +84,9 @@ Status tags as in slurm_accounts_and_moves.md. Implementation: `auqjob` ([auqjob
   from the next step (../../sharc/references/running_restarts_and_qm_failures.md).
 - **Defaults in the batch script follow the submission time:** a raised end time reached only later jobs. Record the
   change time, list the older jobs, keep a repeatable extension step; better, a config file read at run time.
-  [validated 19-20 Nov 2026, Example E]
+  [validated 19-20 Nov 2026, Example C]
 - **Ending runs early by decision:** a commandNOW that cancels by task id (guarded) and writes a marker per unit
-  (last time, job, reason); loaders report the status and keep every step. [validated 21 Nov 2026, Example E]
+  (last time, job, reason); loaders report the status and keep every step. [validated 21 Nov 2026, Example C]
 
 ## afterok chains hide running work [validated 14 Nov 2026]
 - **Problem:** per-trajectory observable arrays with `afterok:<dynamics job>` run only when that trajectory ends,

@@ -44,8 +44,8 @@ Status tags as in build_and_run.md.
   - XMS-RASPT2 with 22 active orbitals and ~96k CSFs: ~1 h per state on 8–24 threads; 12-root core manifolds ~17 h each on 8 threads.
   - SO-XMS-CASPT2 (small valence active space), 5 S + 4 T: one analytic gradient ~100 s, one single point ~90 s.
   - Threads for large XMS-RASPT2: `MKL_NUM_THREADS=1` + OpenMP (build_and_run.md, "Threads").
-  - **Exactly planar molecules with conventional integrals can be pathologically slow** [validated 18 Nov 2026, Example B extension runs]: an exactly planar molecule needed 6–9 min per RASSCF iteration against 7 s for a near-identical one with the same CSF count; RICD brought it to ~1 min. Use RICD (or time one iteration) before blaming the active space.
-- **The multistate coupling of XMS scales with the number of state pairs; budget it** [validated 22 Nov 2026, a hydrated transition-metal anion project; Nov 2026, Example B extension runs].
+  - **Exactly planar molecules with conventional integrals can be pathologically slow** [validated 18 Nov 2026, Example A extension runs]: an exactly planar molecule needed 6–9 min per RASSCF iteration against 7 s for a near-identical one with the same CSF count; RICD brought it to ~1 min. Use RICD (or time one iteration) before blaming the active space.
+- **The multistate coupling of XMS scales with the number of state pairs; budget it** [validated 22 Nov 2026, a hydrated transition-metal anion project; Nov 2026, Example A extension runs].
   - In the multistate coupling phase (MCCTL) a ~27e/16o RAS spent minutes per state *pair*, so an XMS over N roots costs ∝ N². XMS over 32 roots would have needed ~2 days per geometry and could never fit a 24 h limit; in another project a job with all 12 roots solved died at the 3.5-day limit in this final phase, with no output.
   - Rule: measure the per-pair time on one geometry first (log timestamps of the coupling phase), and write the wall-time budget for every phase, the last one included.
   - If XMS over everything does not fit: XMS over the bright/target subset (e.g. ground manifold + the pumped band, ~14 roots) plus single-state PT2 (`NOMUlt`) energies for the rest. State it as an approximation in the report: no XMS mixing between the subsets, so intensity borrowing by the dark states is neglected; use the XMS subset for the gate quantities (pump band, bright lines).
@@ -76,7 +76,7 @@ Automatic selection after SCF (a project tool `check_orbitals.py` → `orbital_r
   - Reselecting RAS3 per snapshot can change its composition along a trajectory and create spectral jumps: fix the set, or record the selected orbitals per snapshot and check for jumps.
   - Line assignment and the core-root count for excited-state finals: [xray-spectroscopy](../../xray-spectroscopy/SKILL.md).
 
-## State averaging and multiple CASSCF solutions [validated 18 Nov 2026, Example E]
+## State averaging and multiple CASSCF solutions [validated 18 Nov 2026, Example C]
 - **A top averaged root that changes character drags the SA orbitals.** One root too many split the Wigner geometries into two solutions, and test trajectories jumped 0.1–0.2 eV in one step. Drop the superfluous root.
 - **Check the whole spectrum ensemble, not only FC.** Classify the active natural orbitals per geometry.
   - Two solutions show as a bimodal f or XMS−CAS shift and a low XMS/CAS correlation.
@@ -85,7 +85,7 @@ Automatic selection after SCF (a project tool `check_orbitals.py` → `orbital_r
 - **Guess orbitals with diffuse bases:** canonical aug virtuals are all diffuse, and Mulliken labels are meaningless.
   - Valence virtuals from IAOs (multi-start Pipek–Mezey); the Rydberg space by Fock diagonalisation in the complement.
   - Label s/p/d by centroid probes, and re-orthogonalise the rotation.
-  - **Centroid labels can mislabel Rydberg orbitals** [validated 18 Nov 2026, Example E]: one basis's single Rydberg orbital was labelled "p", but its spread and anisotropy matched the s-like orbital of the other bases, so it was the same 3s state. Identify Rydberg orbitals and states by Δ⟨r²⟩, spatial spread and anisotropy compared across bases and active spaces, not by one label; otherwise a genuine method sensitivity of the 3s energy looks like a different state.
+  - **Centroid labels can mislabel Rydberg orbitals** [validated 18 Nov 2026, Example C]: one basis's single Rydberg orbital was labelled "p", but its spread and anisotropy matched the s-like orbital of the other bases, so it was the same 3s state. Identify Rydberg orbitals and states by Δ⟨r²⟩, spatial spread and anisotropy compared across bases and active spaces, not by one label; otherwise a genuine method sensitivity of the 3s energy looks like a different state.
 - **A FC Rydberg orbital can leave the space after bond fission.** Restart the earlier steps from the later wavefunction: if the lower solution already exists there, the best solution really changed (no convergence failure) → hand-off (sharc rule 13).
 
 ## What dynamic correlation does (valence + core RAS, cc-pVDZ) [validated 16 Nov 2026]
@@ -104,7 +104,7 @@ Automatic selection after SCF (a project tool `check_orbitals.py` → `orbital_r
 - **Core-hole energies drop by ~2 eV going from cc-pVDZ to ANO-RCC-VTZP** (core-relaxation/correlation functions). Absolute cc-pVDZ core energies therefore sit several eV above calibrated scales.
 - **Scalar relativity:** a non-relativistic basis/Hamiltonian slightly underbinds the 1s. Another reason to use ANO-RCC + DKH2 for absolute core energies.
 - **Ground→core dipoles are more basis-sensitive (tens of %) than excited→core 1s→π(hole) lines (a few % in |µ|).**
-  - **That holds for |µ| only** [validated 17 Nov 2026, Example B basis ladder]: the *position* of the excited-state pre-edge line relative to its own edge moved by ~1 eV between cc-pVDZ and ANO-RCC, and its intensity relative to the ground-state main peak changed by up to ~2×. Basis-insensitive dipoles do not make a basis-insensitive transient spectrum; converge the basis on the plotted quantity (line position vs edge, ratio to the S₀ peak).
+  - **That holds for |µ| only** [validated 17 Nov 2026, Example A basis ladder]: the *position* of the excited-state pre-edge line relative to its own edge moved by ~1 eV between cc-pVDZ and ANO-RCC, and its intensity relative to the ground-state main peak changed by up to ~2×. Basis-insensitive dipoles do not make a basis-insensitive transient spectrum; converge the basis on the plotted quantity (line position vs edge, ratio to the S₀ peak).
   - Valence↔valence and core↔core dipoles were the most basis-sensitive (factors 1.3–3 between bases).
 - **State averaging changes the dipoles too:** SA-3 vs SA-10 changed a valence transition dipole and the S₀ permanent dipole by ~10–40 %. Keep the SA set fixed across compared calculations.
 - **Order of dipole differences between variants, largest first:** state identity/ordering in the target slots > basis > state averaging > PT2 mixing of near-degenerate pairs > active-space size (< 10 %). Symmetry and extraction were ruled out (selection rules satisfied; printed vs recomputed f agree).
@@ -112,7 +112,7 @@ Automatic selection after SCF (a project tool `check_orbitals.py` → `orbital_r
 - **No diffuse functions** also means no carbon Rydberg (3s/3p) final states in a K-edge. Expect an unmatched bump a few eV above the main C 1s → σ* line.
 - **Rydberg energies at CASPT2 can move several tenths of an eV between basis and active-space variants.**
   - Referee with EOM-CCSD aug vs d-aug: d-aug moving the state ≤ 0.1 eV, plus agreement within 0.3 eV, keeps the level.
-  - Carry the spread as a systematic. [validated 17–18 Nov 2026, Example E]
+  - Carry the spread as a systematic. [validated 17–18 Nov 2026, Example C]
 
 ## Dipoles: two levels, judged separately from the energies [validated 16 Nov 2026]
 - RASSI between RASSCF states is the method; OpenMolcas has no fully correlated CASPT2 transition moments. Report two levels:

@@ -29,7 +29,7 @@ dication_spins [1,3], roots_per_irrep, pt2 {mode MS|XMS, ipea, imag, maxiter}, l
 inversion_map {label: partner}, tau_min_fs.
 Tested 2026-12-11: selftest (parity of g/u test orbitals, --set, MS and XMS eigenvector parsing, virtual selection by
 character, labels, generated input keywords). Regression: the generalized driver reproduces the KEs, widths and
-characters of the project tool it was built from on its N2 run (OpenMolcas v26.06), published case Example F.
+characters of the project tool it was built from on its N2 run (OpenMolcas v26.06), published case Example D.
 Provenance: generalized from a project driver (Dec 2026).
 """
 import argparse

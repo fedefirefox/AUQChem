@@ -8,7 +8,7 @@ updated if they change.
 
 | Playbook | Study type | Status |
 |---|---|---|
-| [gas_phase_photodynamics.md](gas_phase_photodynamics.md) | isolated molecule, UV pump, on-the-fly SHARC with SO-XMS-CASPT2, a core-level or UED probe | validated (Example E and a K-edge production project) |
+| [gas_phase_photodynamics.md](gas_phase_photodynamics.md) | isolated molecule, UV pump, on-the-fly SHARC with SO-XMS-CASPT2, a core-level or UED probe | validated (Example C and a K-edge production project) |
 | [solvated_static_spectroscopy.md](solvated_static_spectroscopy.md) | solute in solution at fixed geometries: valence UV-vis and core spectra (K/L edge, RIXS) with bulk embedding | validated (a hydrated transition-metal anion project) |
 | [solvated_dynamics_qmmm.md](solvated_dynamics_qmmm.md) | excited-state dynamics in solution: QM/MM or point-charge SHARC, or a vibronic (LVC) model | code reading + tests; no production run yet |
 

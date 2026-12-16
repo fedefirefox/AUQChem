@@ -1,4 +1,4 @@
-# Lessons learnt (Nov 2026; Examples B–E, see case-studies, plus other projects cited generically)
+# Lessons learnt (Nov 2026; Examples A–C and E, see case-studies, plus other projects cited generically)
 
 Each item: what happened → the rule we now follow. Details are in the per-code skills and in case-studies. How the
 agent reports, asks, waits and cleans up: [agent_conduct_checklist.md](agent_conduct_checklist.md). Solvated systems
@@ -26,9 +26,9 @@ and anions: [environment_embedding_and_anions.md](environment_embedding_and_anio
   They turned "the spectrum changes" into a statement about which bond breaks and when the radical forms.
 - **Polarization geometry can masquerade as chemistry.** With pump ∥ probe one dissociation channel gave several times more signal purely through alignment: its molecules were excited with the pump along the breaking bond. Check cos²(pump, bond) per channel before calling a channel difference electronic.
 - **The number of trajectories is rarely the bottleneck once N_eff ≈ 30.** The systematics are (spectral broadening, energy shifts). Say which one limits the result.
-- **Explain a mismatch by splitting the observable by trajectory class** (class signal × fraction, adding up to the total). It traced a late feature to molecules that stayed excited too long. [validated 21 Nov 2026, Example E]
-- **Withdraw what a failed run produced.** A result hint from a run that later failed a convergence gate had been reported; it was withdrawn in the next report. Post-hoc explanations are labelled hypotheses, with the untested alternative and the decisive test; an unchecked extrapolation is never stated as a result; run the self-challenge ("am I sure, am I biased toward a striking result?") before reporting. [validated 20–21 Nov 2026, Example D]
-- **Error budget before blaming the model.** List the effect of each numerical or protocol choice next to the difference from the reference. If that difference is ≥ 10× anything you can vary, the cause is in the inputs (the PES, the model), not the numerics; a failure shared by two independent models is a model limit, not a discriminator between them. [validated Nov 2026, Example D]
+- **Explain a mismatch by splitting the observable by trajectory class** (class signal × fraction, adding up to the total). It traced a late feature to molecules that stayed excited too long. [validated 21 Nov 2026, Example C]
+- **Withdraw what a failed run produced.** A result hint from a run that later failed a convergence gate had been reported; it was withdrawn in the next report. Post-hoc explanations are labelled hypotheses, with the untested alternative and the decisive test; an unchecked extrapolation is never stated as a result; run the self-challenge ("am I sure, am I biased toward a striking result?") before reporting. [validated 20–21 Nov 2026, Example B]
+- **Error budget before blaming the model.** List the effect of each numerical or protocol choice next to the difference from the reference. If that difference is ≥ 10× anything you can vary, the cause is in the inputs (the PES, the model), not the numerics; a failure shared by two independent models is a model limit, not a discriminator between them. [validated Nov 2026, Example B]
 - **Write a convergence verdict only from the registered numeric criterion** [validated 25 Nov 2026, a hydrated transition-metal anion project].
   - Two core-root counts both lacked a measured feature, and "not a root-count artifact" was written from that.
   - The registered ≤ 5 % map change was never computed. Computed later: ~30 % overall, ~90 % around the feature.
@@ -42,7 +42,7 @@ and anions: [environment_embedding_and_anions.md](environment_embedding_and_anio
 - **A gate that passes on the smoke set can still fail on the ensemble** [validated 4 Dec 2026, a 3d-metal complex, LVC surface hopping]. A representation artefact (hops into uncoupled, empty states) was rare per trajectory and invisible in 8 smoke trajectories, and gave a spurious intersystem-crossing population of 0.14 in 200. Rule: gates that test statistics (hop consistency, population sums, N(t)) run again on the first production chunk, before the rest is analysed.
 - **Labels from an index are not characters.** Energy-ordered adiabatic indices (SHARC MCH states, RASSCF roots under XMS) change character at crossings or by reordering; two results were mislabelled that way in one project. Assign characters by projection or by weights, and check them against an independent identification.
 
-## Blind predictions (Example E; protocol: [blind_prediction_protocol.md](blind_prediction_protocol.md))
+## Blind predictions (Example C; protocol: [blind_prediction_protocol.md](blind_prediction_protocol.md))
 - **Freeze before you open.** The user lifted the blinding while production ran, with "provided that you do not do
   anything weird and biased". The agent froze first: a tag, file hashes, and rules for every open decision depending
   on cost and QM criteria only. Only then was anything sealed read. Every later change went to a post-unblinding log
@@ -60,7 +60,7 @@ and anions: [environment_embedding_and_anions.md](environment_embedding_and_anio
 - **Digitise line plots first; colour maps only with an independent check.** The reference read off a colour map was
   offset before t = 0 and 2.5× too weak in one window; the user noticed the curve did not start at zero. In a later
   project a digitised colour map was validated against a separately digitised line plot (the map integrated over one
-  axis, high correlation) and could be used. An obscured marker never establishes a peak. [validated 18 Nov 2026, Example E;
+  axis, high correlation) and could be used. An obscured marker never establishes a peak. [validated 18 Nov 2026, Example C;
   21–22 Nov 2026, a hydrated transition-metal anion project]
 - **No optional stopping, or a logged exception.** "I am happy with the results, do we need to go further?" is
   answered with the frozen rule: the running trajectories finish, and cost alone decides. The user then chose to end
@@ -75,7 +75,7 @@ and anions: [environment_embedding_and_anions.md](environment_embedding_and_anio
 - **Theory is never shifted in time.** Only the measured axis carries the experiment's own time-zero convention.
 - **The IRF is the pump–probe cross-correlation:** it already contains the pump, so never convolve the pump again.
 - **Know what the measured t = 0 is.** At an instantaneous-response onset, theory t = 0 maps onto it unshifted.
-- **Display:** pad zeros before the convolution, draw from about −1 IRF, and mark T_end − FWHM/2. [validated 18–19 Nov 2026, Example E]
+- **Display:** pad zeros before the convolution, draw from about −1 IRF, and mark T_end − FWHM/2. [validated 18–19 Nov 2026, Example C]
 - **Use a fixed geometric convention for averaging and pictures**, e.g. the leaving fragment always on the left, so that ensemble averages of densities make sense.
 - **Ensemble = per-time-step mean with N(t).** Never silently drop data after a trajectory ends, and watch for jumps where heavily weighted trajectories end.
 - **Difference densities and ELF:**
@@ -87,7 +87,7 @@ and anions: [environment_embedding_and_anions.md](environment_embedding_and_anio
 - **The same per-trajectory figure for every trajectory**, plus a compact dynamics-only version until the observable exists.
 - **Write the physical picture in a `physics.md` next to the figures**: what the observable measures, with numbers.
 - **Reproduce the community's forward-model code** on your own trajectories, to ~1e-5, before comparing.
-- **Reproduce the experiment's fits** from its data record to the stored values before using its recipe. Log the record's bugs. [validated 18–19 Nov 2026, Example E]
+- **Reproduce the experiment's fits** from its data record to the stored values before using its recipe. Log the record's bugs. [validated 18–19 Nov 2026, Example C]
 - **One ensemble-selection rule, from one source** [validated 17 Nov 2026]. The notebook's own energy check kept the integrator's default limit after the in-run energy guard had been relaxed by decision, and it dropped one trajectory from some figures only. Every consumer must call the same function with the guard's criterion and limit. A smoke-test gate may stay stricter, but it is a separate check with its own name.
 - **Audit the figures for consistency regularly** (a read-only pass over every figure and the code that makes it): signs of each window, window identity and colours, time origins, IRF and scale statements, trajectory counts, figures older than their inputs. One pass found a display sign flip, twin y-axes, extrapolated scale fits, a stale notebook section and two different time axes. [validated 17 Nov 2026]
 - **Caches must see in-place re-analysis.** A key made of "number of result files + newest file time" missed a rescue that rewrote existing results. Key on a per-item status (e.g. a validity flag) and the sum of the per-item file times. Every consumer drops the items flagged invalid, not only the assembly step. [validated 17 Nov 2026]

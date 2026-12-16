@@ -28,7 +28,7 @@ and the decisions behind the first public release.
 | DOE CODE | After the first push (the submission needs the public URL); the DOI goes into `CITATION.cff` in the next release |
 
 Published reference data in the tree, each with its source in the file header: the N2 KLL line table of case-studies
-Example F (`skills/auger/references/examples/n2_kll_cryan2012_reference.csv`: Cryan et al. 2012, Sorensen et al.
+Example D (`skills/auger/references/examples/n2_kll_cryan2012_reference.csv`: Cryan et al. 2012, Sorensen et al.
 2008).
 
 ## Why the history is not published
@@ -257,7 +257,7 @@ kept outside the tree.
 |---|---|---|---|
 | H-1201 | P2 | Two para-aminophenol reference values labelled "published" had been read from a data file and an atlas curve | Only stated values remain, or the source is named exactly (see the case's README) |
 | H-1202 | P2 | The main checkout (the plugin's install source) held another session's uncommitted work | That session committed it to its own branch and worktree; the checkout is clean before the merge. The merge does not use `git add -A` there |
-| H-1203 | P2 | A new case-studies line named the systems behind the anonymised Examples B and C, whose files contain collaborator anecdotes | The line was removed; the examples do not link Examples B or C |
+| H-1203 | P2 | A new case-studies line named the systems behind the anonymised Examples A and E, whose files contain collaborator anecdotes | The line was removed; the examples do not link Examples A or E |
 | H-1204 | P3 | Cyclobutanone: a history paragraph; an unparametrised filter; normalisation on the measured delays | Removed, parametrised, and normalised on a stated grid |
 | H-1205 | P3 | Para-aminophenol: CSV columns that no part produces; unstable maxima annotated in a plot | Removed |
 | H-1206 | P3 | UKRmol+: the shipped variant (length gauge, default initial state) was not stated | Stated in the README |

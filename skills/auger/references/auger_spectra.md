@@ -1,6 +1,6 @@
 # Normal Auger spectra of molecules with OpenMolcas + AugerOca: method, gates, numbers
 
-Validated on one published case (N2 KLL vs Cryan et al. 2012, [Example F](../../case-studies/references/example_F_n2_kll_auger.md)).
+Validated on one published case (N2 KLL vs Cryan et al. 2012, [Example D](../../case-studies/references/example_D_n2_kll_auger.md)).
 Tags as in the README.
 
 ## 1. What is computed
@@ -84,7 +84,7 @@ Tags as in the README.
 - **Cross-check:** a decimal-corrected Walters–Bhalla table gave Γ_total 66.7 meV and the same B3 verdict.
 
 ## 5. Gates, benchmarks and the spectrum model
-| Gate | Criterion | Tool | N2 (Example F) |
+| Gate | Criterion | Tool | N2 (Example D) |
 |---|---|---|---|
 | G1 partition | RAS1 weight ≥ 0.95 on the core atom; RAS2 virtuals of the requested parity and l | `auger_gates.py` | PASS (1.0015) |
 | G2 core hole | one hole in RAS1, RAS1 energy, gap, overlap with the localized 1s | openmolcas `core_hole_gate.py --ref-orb <orb>.local.h5 --ref-mo 1,2` | PASS (−16.56 Eh, 410.06 eV, 1.00) |

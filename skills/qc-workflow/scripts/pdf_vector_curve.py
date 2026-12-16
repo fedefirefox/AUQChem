@@ -16,7 +16,7 @@ Usage: pdf_vector_curve.py PDF --page N --xticks 356,358,... --yticks 0,0.2,... 
        pdf_vector_curve.py selftest                     (needs PyMuPDF: pip install pymupdf)
   --page is 1-based; --region in PDF points (origin top left), default the whole page; --color default 0,0,0.
 Tested 2026-12-11: selftest (synthetic PDF: frame, ticks, two longer marker lines, a stairs curve; recovered to 1e-6).
-Used on Cryan et al., J. Phys. B 45, 055601 (2012), Fig. 5 (case-studies Example F): 129 bins, tick residual
+Used on Cryan et al., J. Phys. B 45, 055601 (2012), Fig. 5 (case-studies Example D): 129 bins, tick residual
 0.002 eV, matching the page render.
 Provenance: generalized from a project extraction script.
 """

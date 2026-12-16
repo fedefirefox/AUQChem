@@ -26,7 +26,7 @@ python3 <plugin-root>/examples/compare_results.py <plugin-root>/examples/n2o_cor
 **Codes and skills:**
 - Codes: OpenMolcas v26.06 (XMS-CASPT2), Renormalizer (TDVP-MPS, at the commit pinned by `setup_dynamics_env.sh`) and
   PySCF 2.15.
-- AUQChem skills: openmolcas, mctdh, ukrmolplus, hpc-s3df and case-studies Example D.
+- AUQChem skills: openmolcas, mctdh, ukrmolplus, hpc-s3df and case-studies Example B.
 
 **How close a rerun gets:** at the same level of theory, the energies agree within 0.05 eV, the purity within 0.01
 and the beat maxima within 0.06 fs (`results/key_numbers.csv`, `expected.json`).

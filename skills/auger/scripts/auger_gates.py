@@ -14,7 +14,7 @@ Usage: auger_gates.py SPEC STATEDIR --window-lo KE [--results FILE] [--json OUT]
   --results: default STATEDIR/results.json, else the only STATEDIR/results_*.json (auger_mol.py collect --oca NAME)
        auger_gates.py selftest
 Tested 2026-12-11: selftest (partition, root coverage and a synthetic rasscf.h5 for G4). On the primary N2 KLL run of
-Example F with active_expect a1 {sg_s su_s sg_p su_p}, b1/b2 {pu pg}: G1, G3, G4 PASS, as the project gate tool
+Example D with active_expect a1 {sg_s su_s sg_p su_p}, b1/b2 {pu pg}: G1, G3, G4 PASS, as the project gate tool
 (which also passed the five sensitivity and displaced-geometry runs).
 Provenance: generalized from a project gate script.
 """

@@ -2,7 +2,7 @@
 - **Program / version:** OpenMolcas v26.06 (git `b65003763`), `Tools/AugerOca/auger_oca/OCA.dat`. Its header reads
   "Atomic integrals Notation from WALTERS and BHALLA ... updated Jul 2023".
 - **Found:** 2026-12-11, N2 KLL normal-Auger benchmark against Cryan et al., J. Phys. B 45, 055601 (2012)
-  ([case-studies Example F](../../skills/case-studies/references/example_F_n2_kll_auger.md)).
+  ([case-studies Example D](../../skills/case-studies/references/example_D_n2_kll_auger.md)).
 - **Status:** confirmed. Upstream: not reported.
 - **Symptom:** N 1s normal-Auger spectra with absurd widths and inverted intensities.
 - **Cause:** in the nitrogen block, `1 2 1 0`, `1 3 1 1` and `1 4 1 -1` (< N 1s | 2s 2p >, l = 1 continuum) are

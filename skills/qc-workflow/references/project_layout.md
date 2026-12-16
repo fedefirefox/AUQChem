@@ -72,11 +72,11 @@ Optional per project: `audit/` (blinding, failures, interface issues, hostility-
   private discussion. Never the shared tree, and never a private copy of the skills: such copies go stale and load as
   duplicate skills (auqchem maintainer_guide §4). [author's rule, validated at the 4 Dec 2026 cleanup]
 - **True timestamps only.** DECISIONS/PROGRESS entries take the time from `date` or git, never a guessed clock time;
-  corrections are appended, not rewritten. [validated, Example E]
+  corrections are appended, not rewritten. [validated, Example C]
 - **One-page entry point.** `QUICKSTART.md` (or `WORKFLOW.md`) holds the stage table (stage, script, gate, state,
-  output) on one screen, so a newcomer and an agent after a restart read the same thing. [validated Nov 2026, Example E]
+  output) on one screen, so a newcomer and an agent after a restart read the same thing. [validated Nov 2026, Example C]
 - **Publication package** (paper or collaborator delivery): `analysis/publication/` with a manifest, one-page PDFs at
   journal width, SVG with live text, 300 dpi PNG, the plotted values (CSV/NPZ), `CAPTIONS.md` with every definition,
   and per-figure `VALIDATION.md` (input SHA256, an independent reconstruction of the headline number). Details:
   [xray-spectroscopy figures_and_deliverables.md](../../xray-spectroscopy/references/figures_and_deliverables.md).
-  [validated 21–22 Nov 2026, Examples D and E]
+  [validated 21–22 Nov 2026, Examples B and C]

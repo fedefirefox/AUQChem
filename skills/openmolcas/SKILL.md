@@ -5,9 +5,9 @@ description: OpenMolcas v26.06 on S3DF for multireference excited states with he
 # OpenMolcas: multireference states, spin–orbit coupling and core holes
 
 Lessons from the Nov 2026 production projects on S3DF. The anonymized template is in [case-studies](../case-studies/SKILL.md):
-- **Example B:** a fixed-geometry valence + two-edge dipole matrix.
+- **Example A:** a fixed-geometry valence + two-edge dipole matrix.
 
-Later lessons come from a metal L-edge/RIXS project (a hydrated transition-metal anion), a sulfur L-edge dynamics project (a thio-nucleobase), Example E and the published N₂O case (Example D). Status claims and gate tables: [agent_conduct_checklist.md](../qc-workflow/references/agent_conduct_checklist.md).
+Later lessons come from a metal L-edge/RIXS project (a hydrated transition-metal anion), a sulfur L-edge dynamics project (a thio-nucleobase), Example C and the published N₂O case (Example B). Status claims and gate tables: [agent_conduct_checklist.md](../qc-workflow/references/agent_conduct_checklist.md).
 
 **Placeholder:** `<software-root>/openmolcas/v26.06-mkl-omp` = the shared build (git b65003763), registered in the software root (hpc-s3df software_root.md); `MOLCAS=` in `site.conf`.
 
@@ -84,7 +84,7 @@ Later lessons come from a metal L-edge/RIXS project (a hydrated transition-metal
   - atom labels must be an element symbol plus digits (`N1`, `N2`; `Nt` is read as an element and rejected).
 - **`FileOrb` is opened relative to the WorkDir** (node scratch), but `Coord` is read relative to CurrDir.
   - Relative orbital paths therefore pass local tests and fail in Slurm.
-  - Write absolute paths, and make a stage exit 1 when any case fails: an exit 0 started the next stage on missing input. [validated 17 Nov 2026, Example E]
+  - Write absolute paths, and make a stage exit 1 when any case fails: an exit 0 started the next stage on missing input. [validated 17 Nov 2026, Example C]
 - **`AMFI`, `RICD` and `CDThreshold` go in &GATEWAY** when GATEWAY is used. RICD in &SEWARD killed the job in 1 s, and its `afterok` dependents could never start. [validated 17 and 20 Nov 2026]
 - **MKL threads in XMS-CASPT2: `run_molcas.sh` runs every `&CASPT2` input with `MKL_NUM_THREADS=1`** (OpenMP at N; `AUQ_MKL_THREADS_PT2` overrides). MKL = OpenMP threads made coupling pairs 15–50× slower at random. [validated 27 Nov 2026]
 - **`MOLCAS_MEM`: set it in every Slurm script; never inherit it through `--export=ALL`** (a leaked 8000 MB made 48 GB CASPT2 jobs 20–100× slower); check "GB of memory" in the log. `molcas_array.slurm`/`run_molcas.sh` implement it. [validated 22 Nov 2026]
@@ -142,6 +142,6 @@ Details, usage and pitfalls: [references/scripts_openmolcas.md](references/scrip
 - [sharc](../sharc/SKILL.md): SHARC_MOLCAS dynamics, sign/step checks, deploying the QM wrapper.
 - [xray-spectroscopy](../xray-spectroscopy/SKILL.md): K- and L-edge spectra along trajectories, RIXS/PFY, NTO/direction line labels, densities and ELF.
 - [hpc-s3df](../hpc-s3df/SKILL.md): Slurm, core caps, login-node drivers, storage.
-- [case-studies](../case-studies/SKILL.md): anonymized worked example B.
+- [case-studies](../case-studies/SKILL.md): anonymized worked example A.
 - [pyscf](../pyscf/SKILL.md): DFT geometries, CVS/REW-TDA benchmarks.
 - [ukrmolplus](../ukrmolplus/SKILL.md): continuum and photoionization dipoles.

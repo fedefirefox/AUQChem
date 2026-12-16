@@ -62,7 +62,7 @@ Full review (skills/hostility-review), three rounds by fresh read-only auditors,
 # AUQChem 1.5.1 (15 Dec 2026)
 
 ## Content
-1. **case-studies:** the worked examples are B, D, E and F. Lessons that lived only in a case file now sit in the
+1. **case-studies:** lessons that lived only in a case file now sit in the
    skills (case-studies golden rules, qc-workflow agent conduct §9 and the gas-phase playbook, xray-spectroscopy
    K-edge and figure references), with their technical content and dates.
 2. **The contribution kit:** CONTRIBUTING.md, `.github/` (CODEOWNERS, the PR checklist, `workflows/checks.yml`), and
@@ -73,3 +73,13 @@ Full review (skills/hostility-review), three rounds by fresh read-only auditors,
 - **History:** the private GitHub repository is recreated and receives one fresh commit of v1.5.1 as its whole
   history.
 - **The master copy:** from now on, GitHub `main` (§5.2).
+
+## 1.5.2 (16 Dec 2026)
+- **README:** new section "The tools: what they compute and how they work". It covers the shipped tools grouped by
+  what they compute (`wavefunction_grid.py` for ELF/TDELF and charges first), links the seven `scripts_*.md`
+  references, and describes only what each tool's docstring states.
+- **case-studies:** the worked examples are labelled A–E, with the files renamed and every reference and validation
+  tag following.
+- **CI:** `actions/checkout@v7` and `actions/setup-python@v7`.
+- **Checks:** check_docs, licence_check --public, privacy_grep with the private patterns, compare_results --check-all
+  and run_all; GitHub Actions on `main`.

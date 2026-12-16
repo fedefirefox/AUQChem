@@ -1,4 +1,4 @@
-# N2 KLL normal Auger (N 1s^-1 -> N2^2+): published line positions, the reference table of case-studies Example F.
+# N2 KLL normal Auger (N 1s^-1 -> N2^2+): published line positions, the reference table of case-studies Example D.
 # ke_exp, ke_exp_err, yield_exp: Cryan et al., J. Phys. B 45, 055601 (2012), Table 1, "Our Results" (absolute KE).
 # ke_exp2: Sorensen et al., Chem. Phys. Lett. 456, 1 (2008), absolute KE as compiled in the same Table 1.
 # robust = 1: the two experiments agree within 0.2 eV (X 0.11, 1Sg+(1pu-2) 0.10, 1Pg 0.09, 1Su+ 0.07 eV).

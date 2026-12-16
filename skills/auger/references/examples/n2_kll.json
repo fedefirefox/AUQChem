@@ -1,6 +1,6 @@
 {
  "name": "n2",
- "comment": "N2 normal Auger after N 1s ionization (KLL); case-studies Example F (benchmark: Cryan et al., J. Phys. B 45, 055601 (2012)).",
+ "comment": "N2 normal Auger after N 1s ionization (KLL); case-studies Example D (benchmark: Cryan et al., J. Phys. B 45, 055601 (2012)).",
  "geometry_angstrom": [
   [
    "N1",

@@ -20,7 +20,7 @@ Usage:
   measured CSV: lo,hi,y (bins) or x,y (points); '#' comments.  --triplet-scale 0 = singlets only.
 Outputs: OUTDIR/<tag>_spectrum_scores.json, <tag>_line_widths.csv, 12_<tag>_spectrum.{png,pdf}, 12_<tag>_spectrum_data.csv
 Tested 2026-12-11: selftest (sigma_R of 14N2, tracking with permuted roots, reflection widths, r = 1 on a model-made
-spectrum, refusal without a reference). Regression on the N2 KLL run of Example F: r = 0.87 unshifted / 0.93 shifted
+spectrum, refusal without a reference). Regression on the N2 KLL run of Example D: r = 0.87 unshifted / 0.93 shifted
 (counts per eV), as the project tool.
 Provenance: generalized from a project spectrum script (N2 KLL vs Cryan et al. 2012).
 """

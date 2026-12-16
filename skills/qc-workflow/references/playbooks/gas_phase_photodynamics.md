@@ -2,7 +2,7 @@
 
 **Scope:** an isolated molecule (up to ~15 atoms here), a UV pump, on-the-fly surface hopping with spin–orbit coupling,
 and a time-resolved observable (core-level absorption, UED). Template: [case-studies](../../../case-studies/SKILL.md)
-Example E (UED, blind prediction).
+Example C (UED, blind prediction).
 
 ## Decision sequence and gates
 | # | Step | Gate (pass criterion → action on FAIL) | Where |
@@ -30,7 +30,7 @@ Example E (UED, blind prediction).
 
 ## Measured costs
 - SO-XMS-CASPT2 with a small valence active space, 5 S + 4 T: one analytic gradient ~100 s, one single point ~90 s.
-- 30 trajectories × 1 ps on 16 cores each (Example E); per-snapshot K-edge RASSI ~1 + 3 min on 8 cores.
+- 30 trajectories × 1 ps on 16 cores each (Example C); per-snapshot K-edge RASSI ~1 + 3 min on 8 cores.
 
 ## Approximations to state in METHOD.md (SO-XMS-CASPT2 surface hopping + core-level probe, Nov 2026)
 - **Basis:** double-ζ with no diffuse functions, so core-Rydberg finals are missing at the probed K-edge.

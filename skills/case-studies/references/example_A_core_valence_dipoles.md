@@ -1,4 +1,4 @@
-# Example B: valence + two-edge (N 1s, O 1s) states and the complete dipole matrix of an aromatic molecule (Nov 2026)
+# Example A: valence + two-edge (N 1s, O 1s) states and the complete dipole matrix of an aromatic molecule (Nov 2026)
 
 An anonymized worked example. It covers the pipeline, the decisions, what failed and how it was fixed. On purpose it contains **no** computed state energies, dipoles or other results, and no molecule identity. Status tags: [validated <date>], [pending].
 
@@ -16,7 +16,7 @@ An anonymized worked example. It covers the pipeline, the decisions, what failed
   - CVS/REW-TDA in two codes;
   - valence TDA/CASSCF.
 
-## Pipeline (`<projectB>/`: `launch.sh`, `status.sh`, `commandNOW.sh`, `scripts/pipeline.sh` = one stage)
+## Pipeline (`<projectA>/`: `launch.sh`, `status.sh`, `commandNOW.sh`, `scripts/pipeline.sh` = one stage)
 | Gate | Stage | Method | Status |
 |---|---|---|---|
 | G1 | Geometry | PySCF 2.15 (pip wheel) + geomeTRIC, B3LYP with Gaussian's VWN-RPA (`b3lypg`, to match the published Gaussian setup)/aug-cc-pVTZ with density fitting, grid level 4, Gaussian `opt=tight` criteria; analytic DF Hessian (0 imaginary modes); conformer search (two rotamers turned out to be mirror images, i.e. one conformer); frame fixed in a JSON; geometry file read-only + SHA256 | validated |

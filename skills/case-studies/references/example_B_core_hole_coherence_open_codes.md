@@ -1,4 +1,4 @@
-# Example D: core-hole coherence with nuclear motion and its TR-XPS probe, reproduced with open codes (published N₂O case)
+# Example B: core-hole coherence with nuclear motion and its TR-XPS probe, reproduced with open codes (published N₂O case)
 
 **The published case** (named here because it is published): Rodríguez-Cuenca, Picón, Oberli, Kuleff, Vendrell,
 PRL 132, 263202 (2024) + SM.

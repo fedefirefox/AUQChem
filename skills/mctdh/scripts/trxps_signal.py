@@ -50,7 +50,7 @@ Usage
                                          self-test T1-T4 of trxps_detection.py (~1 min)
   python trxps_signal.py run config.json --out DIR   -> DIR/trxps.npz ({mf,int,ro}_{P,Pcoh,Pnuc,Pnuc_sq}[tau, E],
                                          det_* with a detection block) + summary.json
-Tested 18 Nov 2026: selftest PASS; reproduces the project tool on the published N2O case to machine precision (<= 4e-16; case-studies, Example D).
+Tested 18 Nov 2026: selftest PASS; reproduces the project tool on the published N2O case to machine precision (<= 4e-16; case-studies, Example B).
 Tested 23 Nov 2026: mf/int/ro outputs of the published N2O case unchanged by the detection extension (bit-identical
   arrays and summary); detection layer as in trxps_detection.py.
 Provenance: generalised from the TR-XPS tool of an open-code core-hole-coherence reproduction project.

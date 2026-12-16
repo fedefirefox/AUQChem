@@ -1,10 +1,29 @@
 # Changelog
 
+## 1.5.2 (16 Dec 2026)
+The tools are presented on the front page, the case studies are labelled A–E. Record in
+[docs/RELEASE_1.5.md](docs/RELEASE_1.5.md) (1.5.2).
+- **README "The tools: what they compute and how they work":** the shipped tools, with what each computes and how it
+  works:
+  - the ELF/TDELF, density and charge tool `wavefunction_grid.py`;
+  - the X-ray snapshot bridge, ΔA maps and onsets;
+  - the trajectory guards and the core-hole gate;
+  - the open wavepacket engines and the TR-XPS chain;
+  - the photoionization dipoles and `ukrphase`;
+  - the Auger chain, UED and curve extraction;
+  - session cost and the shared readers.
+
+  Each skill's full script reference is linked.
+- **case-studies:** the worked examples are labelled A–E: A core–valence dipoles, B core-hole coherence + TR-XPS,
+  C blind prediction, D N2 KLL Auger, and E UKRmol+ photoionization (in ukrmolplus). Files, validation tags and lists
+  follow the labels.
+- **CI:** `actions/checkout` and `actions/setup-python` moved to v7 (the Node.js 24 runtime; v4/v5 targeted the
+  deprecated Node.js 20).
+
 ## 1.5.1 (15 Dec 2026)
 Contributions opened, the paper cited. Record in
 [docs/RELEASE_1.5.md](docs/RELEASE_1.5.md) (1.5.1).
-- **case-studies:** the worked examples are B, D, E and F (C lives in ukrmolplus). Lessons that lived only in a case file
-  are consolidated into the skills (case-studies golden rules, qc-workflow agent conduct §9 and the gas-phase playbook,
+- **case-studies:** lessons that lived only in a case file are consolidated into the skills (case-studies golden rules, qc-workflow agent conduct §9 and the gas-phase playbook,
   xray-spectroscopy K-edge and figure references).
 - **Contributions:**
   - `CONTRIBUTING.md`: how to propose a change by pull request, what a lesson, skill or tool needs, the privacy and
@@ -162,7 +181,7 @@ New skill `auger`, the `reported-bugs/` folder, and the SHARC LVC/MM patches. Re
   - Assignment by character; broadened spectrum with reflection-approximation widths, compared with a measured curve.
   - Seven self-tested tools: `auger_mol.py`, `augeroca_step.sh`, `augeroca_rerun.sh`, `auger_assign.py`,
     `auger_spectrum.py`, `auger_gates.py`, `oca_table_check.py`.
-  - Validated on one published case: case-studies **Example F**, N2 KLL vs Cryan et al. 2012, with 9 lines within
+  - Validated on one published case: case-studies **Example D**, N2 KLL vs Cryan et al. 2012, with 9 lines within
     −0.23…+0.30 eV unshifted and spectrum r = 0.87 / 0.93.
 - **New folder `reported-bugs/`:** bugs found in the open-source codes AUQChem uses, one folder per program (OpenMolcas
   incl. AugerOca and RHODYN; SHARC 4.1). Each entry has evidence, a workaround or patch, and its upstream status.
@@ -368,4 +387,4 @@ canaries and cut-over pending); SHARC patch build and runner not yet run on a cl
 self-tests need a non-AVX-512 build on AMD nodes.
 
 ## 0.3.x (Nov 2026)
-Pre-release series (0.1.0 → 0.3.28): the ten skills, case studies B–E, the first eleven tools. See `git log`.
+Pre-release series (0.1.0 → 0.3.28): the ten skills, case studies A–C and E, the first eleven tools. See `git log`.

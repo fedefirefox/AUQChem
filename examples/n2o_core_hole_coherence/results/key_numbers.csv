@@ -1,4 +1,4 @@
-# Headline numbers of the N2O core-hole coherence example (AUQChem case-studies Example D), final results of Nov 2026.
+# Headline numbers of the N2O core-hole coherence example (AUQChem case-studies Example B), final results of Nov 2026.
 # computed with AUQChem (OpenMolcas v26.06 SA-2 XMS-CASPT2 on RASSCF(16e,12o)/ANO-L-VQZP, IPEA 0.25; core_coherence_grid.py; renormalizer_coherence.py; dyson_coulomb_dipoles.py; trxps_signal.py).
 # Column prompt: the part of PROMPTS.md that produces the number (compare_results.py --upto Pn checks P1..Pn only).
 name,value,unit,tol_abs,tol_rel,level_of_theory,figure,prompt

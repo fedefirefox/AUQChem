@@ -1,7 +1,7 @@
 # Tools of the auger skill
 
 Every tool has a self-test (`tests/registry.d/auger.txt`). The regressions were run on the N2 KLL run of
-[Example F](../../case-studies/references/example_F_n2_kll_auger.md) (OpenMolcas v26.06), comparing against the
+[Example D](../../case-studies/references/example_D_n2_kll_auger.md) (OpenMolcas v26.06), comparing against the
 project tools each one was generalized from. Run them with a Python that has numpy + h5py (scipy and matplotlib for
 the comparison tools), and with `MOLCAS` set.
 

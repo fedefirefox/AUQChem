@@ -4,7 +4,7 @@ description: SHARC 4.1 surface-hopping dynamics with OpenMolcas (SHARC_MOLCAS) a
 ---
 # SHARC: surface hopping with spin–orbit coupling and a coherent launch
 
-Lessons from AUQChem's production trajectory campaigns (among them Example E, a thio-nucleobase and a hydrated transition-metal anion), plus tests on SHARC's own LVC/SOC model.
+Lessons from AUQChem's production trajectory campaigns (among them Example C, a thio-nucleobase and a hydrated transition-metal anion), plus tests on SHARC's own LVC/SOC model.
 - Software: upstream SHARC 4.1 (tested at commit ec7ae737) + the patch series in [patches/sharc/](../../patches/sharc/README.md) (GPL-3.0), run as `$SHARC_X`; the checks and the runner are in `scripts/` (Scripts below).
 - Agent conduct around launches (gate tables, no launch request before the launch gate, cancel dropped models' jobs, bounded waits): [qc-workflow agent_conduct_checklist.md](../qc-workflow/references/agent_conduct_checklist.md).
 
@@ -53,7 +53,7 @@ Lessons from AUQChem's production trajectory campaigns (among them Example E, a 
    - A guard stop is final; a QM-failure stop is continuable once fixed; a failure that survives every remedy twice is deterministic. [validated 13–15 Nov 2026]
    - **Decide before production what an excited-state solution switch does** (a single step of 0.1–0.5 eV, e.g. after ring opening): stop, or absorb.
      - An absorbing guard can be identical to the stopping one until that trips. If the trip is in an excited state, it sets aside single steps > 50 meV and applies the limit to the remaining drift; one step > 1.5 eV still stops.
-     - A trip on S₀ stays the S₀ hand-off (rule 13). Record each frozen stop so both versions stay reproducible. [validated 20–21 Nov 2026, case-studies Example E: 7 of 30 trajectories]
+     - A trip on S₀ stays the S₀ hand-off (rule 13). Record each frozen stop so both versions stay reproducible. [validated 20–21 Nov 2026, case-studies Example C: 7 of 30 trajectories]
 9. **Smooth drift vs a jump at a hop.** Smooth drift with `nogradcorrect` = the missing NAC term + dSOC/dR (in no SHARC 4.1 force); a smaller time step removes ≲ 10 % of it. Report it under two energy windows, with N(t). [validated 14 Nov 2026]
    - **A jump right after a hop can be a time-step error.** A deterministic jump of a few tenths of an eV one step after a hop (at 0.5 fs) survived identical reruns and another `ekincorrect` choice, and vanished when the same IC was rerun at 0.25 fs. Before blaming the electronic structure, rerun the hop from the same IC at half the step and close a per-step work–energy balance (work W = Σ m (Δv/Δt)·Δx from output.dat vs −ΔEpot; it closed to a few meV per step everywhere else). [validated 21 Nov 2026, thio-nucleobase project; production step halved]
 10. **Pump energy shift δ:** take it from a least-squares overlay of the pumped band, never from a band maximum. A neighbouring band hijacked the maximum. [validated 12 Nov 2026]
@@ -63,7 +63,7 @@ Lessons from AUQChem's production trajectory campaigns (among them Example E, a 
    - A Rydberg orbital needed at FC can leave the SA space once a bond has broken. All states then jump together within ~10 fs of reaching S₀.
    - Rule: on S₀ with S₁ − S₀ > 1 eV for 10 steps, stop SHARC and continue on S₀ by broken-symmetry UKS BOMD in the same job. Etot stays continuous through a constant offset; no hops back.
    - A guard trip or a QM failure on S₀ also hands off, at T_use. Rescaling velocities hides the error.
-   - → running_restarts_and_qm_failures.md; the functional gate: ../pyscf/references/recipes_validated_here.md §9. [validated 18–21 Nov 2026, Example E]
+   - → running_restarts_and_qm_failures.md; the functional gate: ../pyscf/references/recipes_validated_here.md §9. [validated 18–21 Nov 2026, Example C]
 
 ## Standard procedure
 1. **Binary.** Build `$SHARC_X` with `patches/sharc/build_sharc_patched.sh` (or point to a patched build); source SHARC's own `bin/sharcvars.sh` (upstream file). Run the LVC recipe with the production keywords.
@@ -94,14 +94,14 @@ Lessons from AUQChem's production trajectory campaigns (among them Example E, a 
 - **`ekincorrect parallel_enac` gives NaN velocities after a hop between M_S components** of one spin-free state (zero effective NAC): 2 of 300 trajectories. Loaders must cut at the first non-finite record.
 - **Disk:** 76 states → output.dat ~1.6 MB per record, restart.traj ~58 MB; 300 concurrent runs filled a 100 GB scratch quota. Estimate the peak and gzip in the job.
 - **The step-0 overlap in output.dat is a placeholder** (all 123). From step 1 on, use the smallest singular value of the *raw* step overlap (QM.out; next line).
-- **The overlaps in output.dat are already orthonormalised.** Their smallest singular value was 1.000000 at every step of three trajectories (2,663 steps), even across a 0.5 eV SA solution switch; QM.out's raw wfoverlap matrix gave 0.995. Take manifold closure from QM.out's raw S, and detect solution switches by energy continuity. [validated 21 Nov 2026, Example E]
+- **The overlaps in output.dat are already orthonormalised.** Their smallest singular value was 1.000000 at every step of three trajectories (2,663 steps), even across a 0.5 eV SA solution switch; QM.out's raw wfoverlap matrix gave 0.995. Take manifold closure from QM.out's raw S, and detect solution switches by energy continuity. [validated 21 Nov 2026, Example C]
 - **`ezero 0`** overflows output.lis energies (`****`). Set ezero, or compute Etot from output.dat.
 - **The input's printlevel is ignored on restart** (edit line 1 of `restart.ctrl`). Extending means editing `tmax`, which is read from the input, not the restart.
 - **SHARC_MOLCAS keeps OpenMolcas output only in node scratch.** A failed QM job is unexplainable unless copied out.
 - **SHARC_MOLCAS's own code-96 retry** reruns the identical input. Build the remedy ladder into the wrapper before production (`patches/sharc/SHARC_MOLCAS_remedies.py`; openmolcas convergence_remedies): it lost 3 of 30 trajectories to recoverable MCLR/RASSCF failures. [validated 20 Nov 2026]
 - **SHARC 4.1 SHARC_MOLCAS with OpenMolcas v26.06: every NACDR request dies (IndexError).**
   - `_get_overlaps` expects a `++` line after "OVERLAP MATRIX FOR THE ORIGINAL STATES", but v26.06 ends that block with `--- Stop Module`. Fix it in a subclass: read numeric lines until the first non-numeric one (done in `patches/sharc/SHARC_MOLCAS_remedies.py`).
-  - Smoke tests must request `H` explicitly (SOC requested it implicitly before). SHARC's NAC sign is opposite to the overlap-derived one, so compare magnitudes. [validated 17 Nov 2026, Example E]
+  - Smoke tests must request `H` explicitly (SOC requested it implicitly before). SHARC's NAC sign is opposite to the overlap-derived one, so compare magnitudes. [validated 17 Nov 2026, Example C]
 - **`os.replace` of a new wrapper** installs mode 644: "Permission denied" in running trajectories.
 - **No relativity key in the SHARC_MOLCAS template.** DKH2 comes only automatically with an ANO-RCC basis; with cc-pVxZ the dynamics Hamiltonian has no DKH even if the static benchmarks had it. Benchmark the Hamiltonian as SHARC runs it, and calibrate a per-snapshot probe on that Hamiltonian: a static (DKH) probe shift does not transfer (the bridge core energies came out eV-scale lower). [validated 20–21 Nov 2026, thio-nucleobase project]
 - **pymolcas under SHARC_MOLCAS needs the OpenMolcas Python environment's `bin` on PATH** in the QM run script; otherwise every QM call dies within seconds (missing `pyparsing`). [validated 20 Nov 2026]
@@ -151,5 +151,5 @@ Usage, options, exit codes and regressions: [references/scripts_sharc.md](refere
 - [openmolcas](../openmolcas/SKILL.md): the electronic structure under SHARC_MOLCAS, convergence remedies, RASSI ordering/phases.
 - [xray-spectroscopy](../xray-spectroscopy/SKILL.md): K-edge observables from SHARC wavepackets, orientation, density/ELF.
 - [hpc-s3df](../hpc-s3df/SKILL.md): launch/status, cluster gates, core guard, requeue/move, storage.
-- [case-studies](../case-studies/SKILL.md): worked examples with pipelines, failures and fixes (Example E: a SHARC trajectory campaign).
+- [case-studies](../case-studies/SKILL.md): worked examples with pipelines, failures and fixes (Example C: a SHARC trajectory campaign).
 - [mctdh](../mctdh/SKILL.md), [pyscf](../pyscf/SKILL.md), [ukrmolplus](../ukrmolplus/SKILL.md): other dynamics and electronic-structure routes.

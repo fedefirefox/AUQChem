@@ -8,7 +8,7 @@ Status tags:
 
 Placeholders: `<software-root>/` = the user's one software root (hpc-s3df [software_root.md](../../hpc-s3df/references/software_root.md)). Site facts (build path, node-local scratch) go
 to `site.conf` (`MOLCAS=<software-root>/openmolcas/v26.06-mkl-omp`, `AUQ_SCRATCH=<node-local scratch>`), not into scripts.
-Example B: [case-studies](../../case-studies/SKILL.md).
+Example A: [case-studies](../../case-studies/SKILL.md).
 
 ## The shared build [validated]
 - **Version:** OpenMolcas v26.06-890-gb65003763 (git `b65003763f488a3519f88638accba262aa4ef42c`), at `<software-root>/openmolcas/v26.06-mkl-omp`. Several projects use it read-only. Do not rebuild it in place.
@@ -35,17 +35,17 @@ per array task with it.
 - **Timeout + one retry, for short restartable stages only.** With `MOLCAS_TIMEOUT` set it runs `timeout -k 60 T pymolcas`, then retries once. `timeout` kills the whole process group, and no orphans were left. Tested with a real job.
   - **Sporadic slowdowns:** about one run in 30 is ~100× slower. Example: SEWARD took 25 min instead of seconds, on a node where other runs were fast. Budget timeouts at ~10–20× the normal time.
   - For a per-snapshot stage of ~5 min, a 15 min limit (instead of 1 h) cut a stall from 16 to 4 core-h.
-- **Long non-restartable runs (XMS-CASPT2/RASPT2, large RASSCF, RASSI-SO): no fixed stall timeout below the Slurm limit** [validated Nov 2026, Example B extension runs].
+- **Long non-restartable runs (XMS-CASPT2/RASPT2, large RASSCF, RASSI-SO): no fixed stall timeout below the Slurm limit** [validated Nov 2026, Example A extension runs].
   - What happened: a wrapper timeout (~70 h) shorter than the 3.5-day Slurm limit killed an XMS-RASPT2 that had already solved all 16 states and was still progressing; the retry started from scratch (~70 h lost).
   - Rule: for PT2-class stages use no wrapper timeout (`MOLCAS_TIMEOUT` unset), or a progress-based one: under the hpc-s3df job layer `run_molcas.sh` hands the run to `auq_run`, whose stall check fires only when none of the run's `.log`/`.status` files changed for `stall_min` (set in `config/stages.ini` to several × the measured time per state, never below a legitimate silent phase, or 0). Never a stall or timeout shorter than the Slurm limit for a run that cannot restart. The "10–20× normal" rule above applies to short per-snapshot stages.
   - Declare PT2/RASSCF stages `restart = none` in `config/stages.ini`: they do not resume, so the guard never requeues them or routes them to a preempting association, and `auqjob resume` does not resubmit a deterministic failure.
   - Never protect a running job by stopping (SIGSTOP) or patching its wrapper from an agent-side watcher: when the watcher died, two finished jobs sat idle on 32 cores for many hours. Cluster-side stall detection: [hpc-s3df](../../hpc-s3df/SKILL.md).
-- **Budget every phase, including the last one** [validated Nov 2026, Example B extension runs]. A job whose roots were all done died at the wall-time limit in the final XMS multistate coupling, which had not been budgeted (methods_soc_and_benchmarks.md, "Cost"). A fallback placed after a primary attempt in the same job never runs if the primary eats the wall time: cap the primary or make the fallback its own stage.
+- **Budget every phase, including the last one** [validated Nov 2026, Example A extension runs]. A job whose roots were all done died at the wall-time limit in the final XMS multistate coupling, which had not been budgeted (methods_soc_and_benchmarks.md, "Cost"). A fallback placed after a primary attempt in the same job never runs if the primary eats the wall time: cap the primary or make the fallback its own stage.
   - **Project a running XMS from its `.status` line** [validated 23–25 Nov 2026, a hydrated transition-metal anion project].
     - The line reads "MCCTL: Multistate coupling between state I and J out of N": ket J is solved, then coupled with bras 1..N. So progress ≈ (J − 1 + I/N)/N.
     - Check it against the wall limit after an hour or two, and cancel what cannot finish rather than let a timeout restart it.
     - Caught this way: six C1 XMS runs that would have died at 24 h, moved to a 2.5–4.4× faster node type with 48 h; and an IPEA-0.25 block projected at ~130 h against 48 h.
-- **"Happy landing" is necessary, not sufficient: idempotent pipelines must not reuse a broken run** [validated Nov 2026, Example B extension runs].
+- **"Happy landing" is necessary, not sufficient: idempotent pipelines must not reuse a broken run** [validated Nov 2026, Example A extension runs].
   - What happened: an SA-RASSCF diverged (+43 Eₕ); its CI-only fallback then ran in the diverged orbitals and landed happily. A "skip stages that already landed" pipeline would have reused it.
   - Rule: before a resubmission, move the failed run directory aside (`<dir>.failed_<date>`); a stage counts as done only when its gate passes (orbital characters, energies in the expected window, n(core) for core stages), not on the landing line alone.
 - **Under the job layer** [mock, 23 Nov 2026: joint test with the real auqjob_job.sh and a fake pymolcas, `tests/integration/test_run_molcas_under_auqjob.sh`, 18 checks]. `run_molcas.sh` calls, in the job shell itself (no subshell):
@@ -66,7 +66,7 @@ per array task with it.
   - Symptom: the log header says "1 thread", and only MKL is threaded.
   - Fix: export `MOLCAS_THREADS` in the stage script (`run_molcas.sh` sets it to `SLURM_CPUS_PER_TASK` under Slurm). Runs made without it were OpenMP-serial.
 - **RASSI:** runs with 1 and with 6 OpenMP threads agree to 6·10⁻¹³ a.u., and more threads did not speed RASSI up noticeably.
-- **XMS-CASPT2/RASPT2: `MKL_NUM_THREADS=1`, keep OpenMP at N; `run_molcas.sh` does this for every `&CASPT2` input** (`AUQ_MKL_THREADS_PT2` overrides) [validated 18–19 Nov 2026, Example B extension runs; 27 Nov 2026, a hydrated transition-metal anion project].
+- **XMS-CASPT2/RASPT2: `MKL_NUM_THREADS=1`, keep OpenMP at N; `run_molcas.sh` does this for every `&CASPT2` input** (`AUQ_MKL_THREADS_PT2` overrides) [validated 18–19 Nov 2026, Example A extension runs; 27 Nov 2026, a hydrated transition-metal anion project].
   - What happened: such runs spent hours in HEFVAL/MKTG3 (transition 3-RDMs) with MKL threads spinning on short `ddot` calls (seen in a gdb stack), worst on loaded nodes.
   - `MKL_NUM_THREADS=1` with `MOLCAS_THREADS`/`OMP_NUM_THREADS` = 32 was 1.8× faster on the test.
   - **Not only for large active spaces:** a 13-orbital RAS with 96–120 roots per block, MKL = OpenMP = 16, varied 15–50× at random between symmetry-equivalent blocks: 30–90 s per coupling pair in five blocks, ~1.8 s in three.

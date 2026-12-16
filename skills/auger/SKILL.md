@@ -1,11 +1,11 @@
 ---
 name: auger
-description: Normal (non-resonant) Auger-Meitner electron spectra of molecules after 1s (K-shell) ionization with OpenMolcas + AugerOca - kinetic energies of Auger lines (KLL, KVV), one-centre (OCA) partial widths and intensities, core-hole lifetimes, line assignment by character, broadened spectra with reflection-approximation vibrational widths, and benchmarks against measured Auger electron spectra. Covers the localized core-hole partition (other 1s inactive, the decaying 1s alone in RAS1, SUPSYM), RAS2 virtuals chosen by parity and l, singlet and triplet dication manifolds with (X)MS-RASPT2 (FROZen 0), RASSI TDYS + DYSON, AugerOca and its integral tables (the OCA.dat shipped in OpenMolcas v26.06 is wrong for nitrogen - use the PyPI McGuire table; check any table with oca_table_check.py), the gates (core hole, 1s ionization energy, root coverage, active-space character) and the measured-reference figure rule. Bundled, self-tested tools - auger_mol.py (orbitals, prepare, collect), augeroca_step.sh, augeroca_rerun.sh, auger_assign.py, auger_spectrum.py, auger_gates.py, oca_table_check.py. Validated on one published case (N2 KLL vs Cryan et al. 2012, case-studies Example F). Use it to predict Auger electron kinetic energies or spectra, estimate core-hole lifetimes, assign Auger lines, or check AugerOca results. Not for L-shell or spin-orbit Auger, interatomic Coulombic decay, angular distributions or X-ray-laser damage cascades (other codes in the references).
+description: Normal (non-resonant) Auger-Meitner electron spectra of molecules after 1s (K-shell) ionization with OpenMolcas + AugerOca - kinetic energies of Auger lines (KLL, KVV), one-centre (OCA) partial widths and intensities, core-hole lifetimes, line assignment by character, broadened spectra with reflection-approximation vibrational widths, and benchmarks against measured Auger electron spectra. Covers the localized core-hole partition (other 1s inactive, the decaying 1s alone in RAS1, SUPSYM), RAS2 virtuals chosen by parity and l, singlet and triplet dication manifolds with (X)MS-RASPT2 (FROZen 0), RASSI TDYS + DYSON, AugerOca and its integral tables (the OCA.dat shipped in OpenMolcas v26.06 is wrong for nitrogen - use the PyPI McGuire table; check any table with oca_table_check.py), the gates (core hole, 1s ionization energy, root coverage, active-space character) and the measured-reference figure rule. Bundled, self-tested tools - auger_mol.py (orbitals, prepare, collect), augeroca_step.sh, augeroca_rerun.sh, auger_assign.py, auger_spectrum.py, auger_gates.py, oca_table_check.py. Validated on one published case (N2 KLL vs Cryan et al. 2012, case-studies Example D). Use it to predict Auger electron kinetic energies or spectra, estimate core-hole lifetimes, assign Auger lines, or check AugerOca results. Not for L-shell or spin-orbit Auger, interatomic Coulombic decay, angular distributions or X-ray-laser damage cascades (other codes in the references).
 ---
 # Auger–Meitner electron spectra of molecules (normal Auger after 1s ionization)
 
 Built from one project and validated on one published case (Dec 2026): N2 KLL against Cryan et al., *J. Phys. B* 45,
-055601 (2012) → [case-studies Example F](../case-studies/references/example_F_n2_kll_auger.md). Method detail:
+055601 (2012) → [case-studies Example D](../case-studies/references/example_D_n2_kll_auger.md). Method detail:
 [references/auger_spectra.md](references/auger_spectra.md); tools: [references/scripts_auger.md](references/scripts_auger.md).
 
 **Status tags:** [validated <date, case>], [literature], [general guidance], [pending].
@@ -30,7 +30,7 @@ Built from one project and validated on one published case (Dec 2026): N2 KLL ag
 1. **KE comes from the electronic structure; OCA gives only the intensities.**
    - KE_i = E(core hole) − E(final i) at the (X)MS-RASPT2 level.
    - A wrong integral table leaves every KE right and every intensity wrong.
-   - Judge energies and intensities separately. [validated 11 Dec 2026, Example F]
+   - Judge energies and intensities separately. [validated 11 Dec 2026, Example D]
 2. **Localize the core hole by the partition, not by the CI.**
    - Pipek–Mezey-localize the 1s orbitals; the other atom's 1s is inactive; the decaying 1s is the only RAS1 orbital
      (max 1 hole); SUPSYM locks each one.
@@ -92,7 +92,7 @@ Built from one project and validated on one published case (Dec 2026): N2 KLL ag
 - **Triplet prefactor:** AugerOca uses 1.5 (`--t`); a comment in its code mentions 3. For N2 the choice changes the
   spectrum r by ≤ 0.02 (triplets carry 7.5 of 94.7 meV). Report it as an open uncertainty.
 - **Measured spectra from time-of-flight spectrometers** often have bins uniform in flight time (0.045 → 0.23 eV over
-  14 eV in Example F). Say whether counts are per bin or per eV; score both if the paper does not say.
+  14 eV in Example D). Say whether counts are per bin or per eV; score both if the paper does not say.
 
 ## Scripts [tested 11 Dec 2026: self-tests; regression on the N2 KLL run]
 Details: [references/scripts_auger.md](references/scripts_auger.md).
@@ -130,5 +130,5 @@ Details: [references/scripts_auger.md](references/scripts_auger.md).
 - [xray-spectroscopy](../xray-spectroscopy/SKILL.md): absorption-side spectra; figure and comparison conventions.
 - [mctdh](../mctdh/SKILL.md): core-hole lifetimes as −iΓ/2 in wavepacket models; resonant Auger with nuclear motion.
 - [qc-workflow](../qc-workflow/SKILL.md): pass criteria before results, the measured-reference rule, reporting.
-- [case-studies](../case-studies/SKILL.md): Example F (N2 KLL vs Cryan 2012).
+- [case-studies](../case-studies/SKILL.md): Example D (N2 KLL vs Cryan 2012).
 - [hostility-review](../hostility-review/SKILL.md): the check before "done".

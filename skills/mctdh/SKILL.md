@@ -139,7 +139,7 @@ guide's equations, Renormalizer MPS and Renormalizer tree tensor networks → [r
   - [validated 18 Nov 2026; vibronic theory: Köppel 1984]
 - **Gate the core-excited PES before any dynamics:** CASPT2 reference weight per point (intruders), a local-quartic smoothness residual, and the edge population over the analysed time window. One bad point under the initial packet changes the purity at early times. [validated 18 Nov 2026]
 
-## Scripts [tested 23 Nov 2026: self-tests; regressions vs the production tools of case-studies Example D to machine precision]
+## Scripts [tested 23 Nov 2026: self-tests; regressions vs the production tools of case-studies Example B to machine precision]
 Order of use, usage, self-tests and regressions: [references/scripts_mctdh.md](references/scripts_mctdh.md). Call them in place or copy them into a project.
 1. [scripts/setup_dynamics_env.sh](scripts/setup_dynamics_env.sh) `<venv> <python> [--with-pyscf]`: isolated venv (numpy < 2.3, scipy < 1.16, Renormalizer at the tested commit, optional PySCF 2.15), then every self-test (~8 min, one core).
 2. [scripts/lvc_stencil.py](scripts/lvc_stencil.py) `points | analyse | selftest`: the first parameter step; energy stencil → ω, κ, γ, Δκ, LVC purity and 1/e time.

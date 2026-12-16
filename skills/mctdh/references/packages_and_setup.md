@@ -1,6 +1,6 @@
 # Packages and setup: Heidelberg MCTDH, Quantics, and running them on S3DF
 
-**Status:** the free route (Renormalizer TDVP-MPS + exact grid, `scripts/setup_dynamics_env.sh`) is installed and validated [validated 18 Nov 2026, Example D]. The Heidelberg MCTDH package and Quantics (on request, not open source) are optional and not yet run here.
+**Status:** the free route (Renormalizer TDVP-MPS + exact grid, `scripts/setup_dynamics_env.sh`) is installed and validated [validated 18 Nov 2026, Example B]. The Heidelberg MCTDH package and Quantics (on request, not open source) are optional and not yet run here.
 - Facts about the codes come from their websites and documentation (checked 17 Nov 2026) and are tagged **[documentation]**.
 - Advice is tagged **[general guidance]**.
 - Papers are listed at the end (DOIs checked against Crossref).
@@ -38,7 +38,7 @@
   - Diabatization: propagation diabatisation [literature: Richings & Worth 2015; Christopoulou et al. 2021].
 - **Cite:** Worth 2020 (Quantics). For vMCG: Worth & Burghardt 2003 and Richings et al. 2015. For DD-vMCG: Worth, Robb & Lasorne 2008 and Christopoulou et al. 2021.
 
-### Open-source alternatives [licences checked on GitHub/GitLab/PyPI, 18 Nov 2026; features from the READMEs; only Renormalizer has been run here (Example D)]
+### Open-source alternatives [licences checked on GitHub/GitLab/PyPI, 18 Nov 2026; features from the READMEs; only Renormalizer has been run here (Example B)]
 - **Not open source:**
   - Heidelberg MCTDH and Quantics: on request.
   - Public repositories **without a licence** are not open source and cannot legally be reused, e.g. a public C++ ML-MCTDH implementation on GitHub with no licence. Check the licence, not the visibility.

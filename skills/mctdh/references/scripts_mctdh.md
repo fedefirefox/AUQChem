@@ -43,7 +43,7 @@ symmetric (so `ro` may use half the range, and T3 checks that both agree there).
 molecules ends in different ions: it adds without interfering, dominates the count rate and sets the shot noise. Quote
 m relative to all electrons in the bin and choose the bin by m²f.
 
-## Regressions on real data (the N2O reproduction, case-studies Example D)
+## Regressions on real data (the N2O reproduction, case-studies Example B)
 - `trxps_signal.py` `mf`/`int`/`ro`: arrays and summary unchanged by the detection extension (bit-identical).
 - `trxps_detection.py`, one acceptance cone along ε, 32 β nodes, GS background: modulation, best bin, window share, τ of the
   maximum and GS share equal the validated project tool to ≤ 7e-16 relative; the exact-products full-sphere contrast is

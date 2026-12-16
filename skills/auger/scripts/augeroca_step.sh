@@ -11,7 +11,7 @@
 #   temporary copy of AugerOca with that integral table; the install is never modified; see reported-bugs OM-001).
 # Usage: augeroca_step.sh NAME FLAG DEST | augeroca_step.sh selftest
 # Tested 2026-12-11: selftest (mock AugerOca with a delayed background collection; table override copy) and the N2
-#   KLL production run of Example F. Provenance: generalized from a project step script.
+#   KLL production run of Example D. Provenance: generalized from a project step script.
 set -euo pipefail
 
 run_oca() {   # run_oca FLAG LOG: AugerOca in the current directory, optional table override

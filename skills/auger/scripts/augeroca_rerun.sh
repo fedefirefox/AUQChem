@@ -7,7 +7,7 @@
 # Environment: MOLCAS (AugerOca code is taken from $MOLCAS/Tools/AugerOca), python3 with numpy + h5py on PATH.
 # Getting the PyPI table:  python3 -m pip download auger-oca==2.0.0 --no-deps -d <dir>; unzip auger_oca/OCA.dat
 # Usage: augeroca_rerun.sh --table FILE --name NAME STATEDIR | augeroca_rerun.sh selftest
-# Tested 2026-12-11: selftest (mock AugerOca) and the N2 run of Example F (shipped vs McGuire table: identical KEs,
+# Tested 2026-12-11: selftest (mock AugerOca) and the N2 run of Example D (shipped vs McGuire table: identical KEs,
 #   Gamma_total 2.90 eV vs 94.7 meV). Provenance: generalized from a project rerun script.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)

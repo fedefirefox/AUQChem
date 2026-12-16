@@ -41,7 +41,7 @@ Usage: imported by trxps_signal.py (run with a "detection" block; selftest runs 
 Tested 23 Nov 2026: selftest PASS (cone solid angles to 1e-15 and an isotropic emitter to 1e-12; full-sphere products
   about eps and about a perpendicular axis vs angle-integrated to the ring-quadrature error (1e-4); full-range ensemble
   with exact products = 'ro' to machine precision; background leaves the beat unchanged); on the N2O reproduction of
-  case-studies Example D (one acceptance cone along eps, 32 beta nodes, GS background, ~5 min on one core) it
+  case-studies Example B (one acceptance cone along eps, 32 beta nodes, GS background, ~5 min on one core) it
   reproduces the validated project tool's detector modulation, best bin, window share, tau of the maximum and GS share
   to <= 7e-16 relative, and its exact-products full-sphere contrast bit-identically (3e-14 from the independent 'ro'
   value). The example cones are generic (60 deg); selftest PASS.

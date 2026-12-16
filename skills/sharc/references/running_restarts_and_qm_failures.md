@@ -4,7 +4,7 @@ Status tags as in bugs_and_patched_binary.md. For the Slurm side (dependencies, 
 
 ## output.dat / output.lis quirks [validated]
 - **The step-0 "overlap matrix" is a placeholder** (all 123). Skip it in continuity checks.
-- **From step 1 on**, use the smallest singular value of the raw step overlap S in QM.out: ≪ 1 means a state left the computed manifold. The copy in output.dat is already orthonormalised (always 1.000). [corrected 21 Nov 2026, Example E]
+- **From step 1 on**, use the smallest singular value of the raw step overlap S in QM.out: ≪ 1 means a state left the computed manifold. The copy in output.dat is already orthonormalised (always 1.000). [corrected 21 Nov 2026, Example C]
 - **`ezero 0` overflows** the Epot/Etot columns in output.lis (`****`). Set `ezero` to the initial ground-state energy, or compute Etot = ½Σmv² + E_active from output.dat.
 - **H in output.dat** is the MCH Hamiltonian minus ezero, and the diag energies are its eigenvalues.
 - **Phases:** with `coupling overlap`, output.dat holds the raw QM phases.
@@ -12,7 +12,7 @@ Status tags as in bugs_and_patched_binary.md. For the Slurm side (dependencies, 
 ## Robust running [mock-tested with a fake sharc.x; in production 13–16 Nov 2026]
 - **Process group:** start sharc.x with `setsid`, so a stalled QM call can be killed together with its children.
 - **Watchdog:** if no `output.*` / `QM.log` changes for 60 min (a step normally takes ~3–4 min), kill the run and continue from the restart files (insert `restart` at the top of the input).
-  - Set the stall limit to ~4× the longest normal step (20 min for ≤ 5 min XMS steps). With a 60 min limit, an ALASKA hang cost 45 min. [validated 18 Nov 2026, Example E]
+  - Set the stall limit to ~4× the longest normal step (20 min for ≤ 5 min XMS steps). With a 60 min limit, an ALASKA hang cost 45 min. [validated 18 Nov 2026, Example C]
 - **Crashes** are retried the same way.
   - **The same step failing twice is deterministic.** Write STOPPED.json (T_use = that step) and exit 0, so the dependent observable jobs (`afterok`) still run. Otherwise `resume` would resubmit forever.
 - **Signal exits** (rc ≥ 128 without a stall: scancel or the time limit) end the job without a retry.
@@ -27,7 +27,7 @@ The OpenMolcas side (which module, which message, which remedy) is in ../../open
 - **Summary:**
   - CASPT2 gradient "Colossal value detected in SIGMA" → `THRESHOLD` ×10 ladder;
   - MCLR stuck → explicit `&MCLR THREshold` 2e-4 → 1e-3;
-  - RASSCF oscillation → `LEVShift` 1.5 → 3.0 + `NOQUne` + `ITERations` 600,100 (damps, often too slowly), then a restart of that &RASSCF from its own last iterate with default settings [validated 20 Nov 2026, Example E: converged after the first level failed again].
+  - RASSCF oscillation → `LEVShift` 1.5 → 3.0 + `NOQUne` + `ITERations` 600,100 (damps, often too slowly), then a restart of that &RASSCF from its own last iterate with default settings [validated 20 Nov 2026, Example C: converged after the first level failed again].
   - **The restarted iterate may land on another SA solution** (a single-step energy jump of ~0.1 eV in that trajectory). The energy guard must catch it: after any remedy, check energy continuity at the step it fixed.
   - Late MCLR failures after a bond fission had no remedy in one ensemble and ended many trajectories; count them per product channel (energy_guard_and_ensembles.md).
 - **SHARC_MOLCAS's own code-96 loop reruns the identical input.** Only a wrapper that edits `MOLCAS.input` between runs helps. Implement it as a subclass of SHARC_MOLCAS (`run_program` override) and leave SHARC's file untouched: shipped as `patches/sharc/SHARC_MOLCAS_remedies.py` (each applied remedy is logged in `prep/qm_remedies.txt`).
@@ -62,7 +62,7 @@ The OpenMolcas side (which module, which message, which remedy) is in ../../open
   - The guard's exit code stops the trajectory, so a failing cap check must never stop: catch every error. Test the new guard read-only on every trajectory (same energy verdicts), and on copies (cap, lift, broken config). Then install code and config atomically (temp file + rename).
 - **An old-protocol trajectory** (e.g. the smoke test before a settings change) can keep running for its own interest. **Never mix it into the ensemble average.**
 
-## Ground-state continuation after internal conversion [validated 18–21 Nov 2026, Example E]
+## Ground-state continuation after internal conversion [validated 18–21 Nov 2026, Example C]
 - **HANDOFF.json** holds the geometry, velocities, masses, the MCH S₀ energy and Etot of the hand-off step.
 - **BOMD:** velocity Verlet with the same dt; Epot = E_DFT(t) − E_DFT(t_h) + Epot_SHARC(t_h); a 0.2 eV guard and ⟨S²⟩ logged over the segment; the restart state written atomically every step.
 - **Same job:** the S₀ part runs right after SHARC stops. A resubmission resumes it, and a larger end time extends a finished segment (self-test: extension = continuous run).
@@ -74,7 +74,7 @@ The OpenMolcas side (which module, which message, which remedy) is in ../../open
 - **Decide before launch which wavefunctions the analysis needs.**
   - Densities asked for after launch needed JobIph files the runner had already pruned.
   - Have the prune step move a snapshot set into `snap/` (every 4th step up to step 400, then every 10th). A keeper copies them from jobs already running.
-- **Lost frames:** recompute them by chained single points along output.dat (guess = the previous accepted frame). Accept a frame only if its energies equal SHARC's H diagonal to 1e-5 Eₕ; otherwise refine step by step. ~1 min per frame on 4 cores. [validated 19 Nov 2026, Example E]
+- **Lost frames:** recompute them by chained single points along output.dat (guess = the previous accepted frame). Accept a frame only if its energies equal SHARC's H diagonal to 1e-5 Eₕ; otherwise refine step by step. ~1 min per frame on 4 cores. [validated 19 Nov 2026, Example C]
 
 ## What looks like a bug but is not [validated 14 Nov 2026]
 - **A population "jump" in a channel-grouped plot** at the passage through a 2–5 meV SO crossing between two states that sit on a group boundary.

@@ -71,8 +71,8 @@ Tags (kept strictly apart):
   [validated 2026-11-15, `cvd`]
 - `scipy.integrate.lebedev_rule(n)` takes the polynomial degree, not the point count (29 → 302, 41 → 590, 53 → 974),
   for grid code written without PySCF. [validated 2026-11-13, `dyn`]
-- `mol.ao_labels(fmt=False)` labels p functions `x`/`y`/`z`, not `px`: a π-fraction test silently gave 0. [validated 2026-11-18, Example E]
-- In the PySCF 2.15 env, D3 was unavailable, while VV10 functionals (wB97X-V/M-V) ran. [validated 2026-11-18, Example E]
+- `mol.ao_labels(fmt=False)` labels p functions `x`/`y`/`z`, not `px`: a π-fraction test silently gave 0. [validated 2026-11-18, Example C]
+- In the PySCF 2.15 env, D3 was unavailable, while VV10 functionals (wB97X-V/M-V) ran. [validated 2026-11-18, Example C]
 - Open-shell UKS/UHF solutions are not unique: reruns of one task landed 0.06–0.16 eV higher. Run `mf.stability()`,
   keep the lowest solution, record ⟨S²⟩; give every task variant its own chkfile/scratch name (shared names crashed
   array tasks). [validated 2026-11-20, a hydrated transition-metal anion project; recipe §10]

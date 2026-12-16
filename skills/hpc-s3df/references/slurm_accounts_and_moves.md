@@ -14,7 +14,7 @@ repo; `<partition-a>`, `<partition-b>`; `<login-node>`. Site facts (limits, tags
   `MEM_SIZE:720GB`. Others (roma, ampere, hopper) have their own associations.
 - **Speed per node type:** an XMS-CASPT2 SHARC step on 16 cores ran ~1.75x faster on torino than on milano (same
   energies), so run excited-state work there first; 32 cores per trajectory were slower than 16: the wait is the
-  queue. [validated 18-19 Nov 2026, Example E]
+  queue. [validated 18-19 Nov 2026, Example C]
 - **Harmless sbatch message:** "No OS_VER constraint ... Defaulting to OS_VER:9.6".
 - **Scratch:** node-local `/lscratch/$USER` (also on the interactive/login nodes).
 - **Time limits per partition** (`MAX_TIME_<partition>` in site.conf): read them with `scontrol show partition`.
@@ -68,7 +68,7 @@ repo; `<partition-a>`, `<partition-b>`; `<login-node>`. Site facts (limits, tags
   SHARC trajectories resume from `restart/` (requeue right after a step was written); **requeue truncates the
   job's `.out` log**; a requeue of a non-restartable job throws away its hours.
 - **Move without scontrol:** submit the new task first with `--dependency=afterany:<job>_<task>`; cancel the old
-  task only if an id came back, by task id, never the whole array. A rejected submission moves nothing. [validated 19 Nov 2026, Example E]
+  task only if an id came back, by task id, never the whole array. A rejected submission moves nothing. [validated 19 Nov 2026, Example C]
 - **Array tasks: use the task id (`%i`).** `%A` of the *first* task is the array's parent id, and a requeuehold on it
   hits the whole array.
 - **Moving another project's jobs:** a separate commandNOW for its owner; a safety check blocked a combined script.

@@ -56,21 +56,21 @@ This skill only routes. The knowledge lives in the skills it points to. Load the
 | continuum–continuum dipoles, MULTIDIP | `ukrmolplus` | — |
 | UKS stability, broken-symmetry checks | `pyscf` | — |
 | AI cost, tokens, agent/human time of a project, cache-rewrite (polling) cost, project accounting | `qc-workflow` (`scripts/ai_session_cost.py`, method in project_layout.md; earlier ad-hoc reports used stale prices) | `hpc-s3df` (core-h from sacct / `run/*.end.json`) |
-| blind or retrospective prediction, sealed references, preregistration, freeze, unblinding, post-unblinding changes, ranking against published predictions, digitising published curves | `qc-workflow` (blind_prediction_protocol) | `case-studies` (Example E) |
-| UED / electron diffraction from trajectories, IAM, ΔsM, ΔPDF, dI/I | `qc-workflow` (extensions.md UED, lessons) | `case-studies` (Example E), `sharc` |
+| blind or retrospective prediction, sealed references, preregistration, freeze, unblinding, post-unblinding changes, ranking against published predictions, digitising published curves | `qc-workflow` (blind_prediction_protocol) | `case-studies` (Example C) |
+| UED / electron diffraction from trajectories, IAM, ΔsM, ΔPDF, dI/I | `qc-workflow` (extensions.md UED, lessons) | `case-studies` (Example C), `sharc` |
 | "replicate the … example", "replicate part P2 of …", a demo of the assistant on one of the AUQChem paper's challenges | the paper examples: [examples/README.md](../../examples/README.md), then `examples/<case>/PROMPTS.md`; run the requested part(s) and compare with `results/` | the skills each part names |
 
 ## Common chains (load in this order, each when its step starts)
 - **Transient core-level absorption after a UV pump** (the full pipeline):
   `qc-workflow` (observable spec, method, benchmarks) → `openmolcas` (valence + core partition, SOC, RASSI) → `sharc` (launch, smoke test, ensemble) → `xray-spectroscopy` (per-step probe, assignment, comparison) → `hpc-s3df` (staged pipeline, gates). Template: `qc-workflow` best_practice_workflow.md.
 - **Static core–valence spectrum or dipole matrix at fixed geometry:**
-  `openmolcas` → `xray-spectroscopy` (+ `pyscf` CVS-TDA benchmark). Template: `case-studies` Example B.
+  `openmolcas` → `xray-spectroscopy` (+ `pyscf` CVS-TDA benchmark). Template: `case-studies` Example A.
 - **Surface hopping vs wavepackets?** `qc-workflow` (method decision tree) → `mctdh` and/or `sharc`.
 - **Vibronic model + wavepacket dynamics:** `openmolcas` (energies, gradients, couplings, SOC) → `mctdh` → `sharc` on the same LVC model as a cross-check.
 - **Photoionization dipoles for a time-dependent model:** `pyscf` (orbitals, Molden) → `ukrmolplus` → `hpc-s3df`.
-- **Core-hole coherence between core-excited states + its TR-XPS probe** (template: `case-studies` Example D; scripts in order in `auqchem/references/maintainer_guide.md`):
+- **Core-hole coherence between core-excited states + its TR-XPS probe** (template: `case-studies` Example B; scripts in order in `auqchem/references/maintainer_guide.md`):
   `qc-workflow` → `openmolcas` (core-excited PES, double core holes, Dyson orbitals, signed dipoles) → `mctdh` (grid / MPS dynamics, explicit pump, TR-XPS signal) → `ukrmolplus` (Dyson + Coulomb-wave dipoles) → `qc-workflow` (digitize, compare, bias audit).
-- **Normal Auger spectrum of a molecule** (template: `case-studies` Example F): `qc-workflow` (pass criteria before results) → `openmolcas` (localized core-hole partition) → `auger` (states, AugerOca with a checked integral table, assignment, spectrum vs the measured curve) → `hostility-review`.
+- **Normal Auger spectrum of a molecule** (template: `case-studies` Example D): `qc-workflow` (pass criteria before results) → `openmolcas` (localized core-hole partition) → `auger` (states, AugerOca with a checked integral table, assignment, spectrum vs the measured curve) → `hostility-review`.
 - **A running campaign looks wrong:**
   - jobs not moving → `hpc-s3df`;
   - physics looks wrong (no hops, energy drift, jumps) → `sharc`;

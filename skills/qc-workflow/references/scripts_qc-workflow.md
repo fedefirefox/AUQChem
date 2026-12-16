@@ -79,5 +79,5 @@ Scripts in `skills/qc-workflow/scripts/`. Each has a self-test that runs without
   - Segments as long as the frame are dropped from the curve (some plots draw frame and data in one path).
 - **Outputs:** stairs `x_lo,x_hi,y` per bin or polyline `x,y`; the calibration with tick residuals.
 - **Tested:** selftest on a synthetic PDF (frame, ticks, two marker lines, a stairs curve: recovered to 1e-6).
-  On Cryan et al. 2012 Fig. 5 (Example F): 129 bins, tick residual 0.002 eV, identical to the project extraction.
+  On Cryan et al. 2012 Fig. 5 (Example D): 129 bins, tick residual 0.002 eV, identical to the project extraction.
 

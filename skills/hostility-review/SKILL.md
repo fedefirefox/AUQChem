@@ -138,7 +138,7 @@ independent audit that was unavailable gives `INCONCLUSIVE (independent audit un
 - [qc-workflow](../qc-workflow/SKILL.md): the gates, the agent conduct checklist (§1 status claims, §3 launch requests,
   §8 self-challenge, §9 audits), the reporting checklist, the blind-prediction protocol.
 - [hpc-s3df](../hpc-s3df/SKILL.md): `auqjob status`, `auqjob audit`, `commandNOW.sh` for actions the user must run.
-- [case-studies](../case-studies/SKILL.md): the bias audit (Example D) and sealing and freeze (Example E).
+- [case-studies](../case-studies/SKILL.md): the bias audit (Example B) and sealing and freeze (Example C).
 - The code skills ([openmolcas](../openmolcas/SKILL.md), [sharc](../sharc/SKILL.md),
   [xray-spectroscopy](../xray-spectroscopy/SKILL.md), [mctdh](../mctdh/SKILL.md),
   [ukrmolplus](../ukrmolplus/SKILL.md), [pyscf](../pyscf/SKILL.md)) for their own checks.

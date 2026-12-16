@@ -173,7 +173,7 @@ Nothing is assumed about the system.
 
 **Rule:** take every quantity that multiplies two interfering paths from **one** set of vectors (core_hole_states.md).
 
-**[validated 23 Nov 2026]** On a published-case RASSI(GS × CE): printed f reproduced to 9e-10. The two signed dipoles have opposite signs, as in Example D.
+**[validated 23 Nov 2026]** On a published-case RASSI(GS × CE): printed f reproduced to 9e-10. The two signed dipoles have opposite signs, as in Example B.
 
 ## core_xps_inputs.py
 **Purpose:** eight inputs in one RAS partition with up to 2 RAS1 holes.

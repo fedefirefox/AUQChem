@@ -30,7 +30,7 @@ Usage
          --w0 tune --gamma 0.152,0.118 --out pump
 Outputs: impulsive -> dynamics.csv/.npz + summary.json; pump -> pump_no_decay.csv, pump_auger.csv
   (t_fs, n_gs, n_A, n_B, chi_re, chi_im, purity) + summary.json (w0, populations, purity at 1..7 fs).
-Tested 18 Nov 2026 on the published N2O case (see the case-studies skill, Example D): test PASS; the impulsive run and the
+Tested 18 Nov 2026 on the published N2O case (see the case-studies skill, Example B): test PASS; the impulsive run and the
 pump run reproduce the project tools exactly (differences 0 to 4e-16).
 Tested 23 Nov 2026: test --quick PASS in ~30 s (impulsive 7e-6, pump norm 5e-13); computational paths unchanged.
 Provenance: generalised from the grid-dynamics and pump-dynamics tools of an open-code core-hole-coherence reproduction project.

@@ -5,7 +5,7 @@ description: Simulating core-level X-ray spectra of excited molecules (K-edges, 
 # X-ray (core-level) spectroscopy of excited molecules: simulation, assignment, comparison
 
 Lessons from the production projects (Nov 2026; [case-studies](../case-studies/SKILL.md)):
-- **Example B:** a valence + two-edge dipole matrix at a fixed geometry.
+- **Example A:** a valence + two-edge dipole matrix at a fixed geometry.
 - Two later projects, described generically: a thio-nucleobase probed at the S L1 and L2,3 edges along SHARC trajectories (ionisation-edge window, spin-free probe), and a hydrated transition-metal anion probed at the metal L-edges (static XAS, RIXS, PFY).
 
 Tools: `scripts/` (bridge, assembly, onsets, densities/charges, figure style; details in [references/scripts_xray.md](references/scripts_xray.md)), shared code in `lib/auqlib`. Project tools that are not bundled are marked "pattern, not shipped" in the references, described so that you can rebuild them.
@@ -112,7 +112,7 @@ Usage, gates and pitfalls: [references/scripts_xray.md](references/scripts_xray.
 - **Combining measurement days for pump-on spectra** with different backgrounds creates offsets.
 - **Copying the analysis notebook's interactive display defaults** instead of the slides was rejected.
 - **Losing an experiment time-axis convention when the data source changes.** Keep it in one config key.
-- **A fixed map box for a fragmenting molecule** clips the fragments soon after bond fission (77 % of the ground-state frames in Example E). Grow the grid per frame on one lattice, check every atom lies inside before rendering, and keep the density matrices: [wavefunction_elf_charges.md](references/wavefunction_elf_charges.md).
+- **A fixed map box for a fragmenting molecule** clips the fragments soon after bond fission (77 % of the ground-state frames in Example C). Grow the grid per frame on one lattice, check every atom lies inside before rendering, and keep the density matrices: [wavefunction_elf_charges.md](references/wavefunction_elf_charges.md).
 - **A rise+fall fit has interchangeable time constants.** Read t₁₀/t₅₀/t₉₀ from the curve; a computed t₀ before the pump is an artefact.
 - **The measured fit SEM underestimates the onset error.** Bootstrap the sweeps.
 - **"Representative" line:** pick the strongest *pre-edge* line, not the strongest overall. A calibration routine that aligned the strongest S₀ line instead of the first pre-edge one shifted a whole edge by eV.
@@ -145,7 +145,7 @@ Usage, gates and pitfalls: [references/scripts_xray.md](references/scripts_xray.
 - [openmolcas](../openmolcas/SKILL.md): core-hole RAS, HEXS/CRPR/SUPSYM, RASSI data and checks.
 - [sharc](../sharc/SKILL.md): trajectories, dipole/restart bug, ensemble averaging, fragment convention.
 - [hpc-s3df](../hpc-s3df/SKILL.md): arrays, interim jobs, cluster gates, storage.
-- [case-studies](../case-studies/SKILL.md): Example B (D for a published core-hole TR-XPS case).
+- [case-studies](../case-studies/SKILL.md): Example A (D for a published core-hole TR-XPS case).
 - [mctdh](../mctdh/SKILL.md): vibronic XAS/RIXS with wavepackets, core-hole lifetimes.
 - [pyscf](../pyscf/SKILL.md): CVS/REW-TDA benchmarks, DFT geometries.
 - [ukrmolplus](../ukrmolplus/SKILL.md): photoionization (continuum) dipoles.

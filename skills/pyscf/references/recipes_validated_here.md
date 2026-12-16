@@ -137,7 +137,7 @@ f = 2/3 * w * (mu**2).sum(1)
   **degree** (29 → 302, 41 → 590, 53 → 974 points). Electron count to ~1e-5 was the closure check.
 - Gradients of the numpy GTOs were checked against finite differences (~1e-9).
 
-## 9. Broken-symmetry UKS ground-state MD after a hand-off [Example E, 2026-11-18]
+## 9. Broken-symmetry UKS ground-state MD after a hand-off [Example C, 2026-11-18]
 - **SCF:** DF-UKS, conv_tol 1e-9, guess = the previous step's α/β densities.
 - **BS search:** at the hand-off (HOMO/LUMO rotated ±45° in α/β) and every 5th closed-shell step (±0.1 rad), run a second SCF from mixed orbitals and keep the lower one.
 - **Functional gate:** pass both the dynamics-level S₀ surface (cut + hot frames: RMSD ≤ 0.15, max ≤ 0.30 eV) and the CCSD(T) asymptotes (≤ 0.15 eV).

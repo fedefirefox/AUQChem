@@ -17,11 +17,11 @@ Markdown that people can read directly:
 The content comes from production projects (Nov–Dec 2026). The skills describe them through worked examples that hold
 methods and lessons; `examples/` adds the replication of the AUQChem paper's four challenges, with prompt series, final
 plots and final CSVs ([examples/README.md](examples/README.md)). The worked examples:
-- **Example B:** core–valence transition dipoles at a fixed geometry;
-- **Example C:** inner-shell photoionization dipoles with UKRmol+ (in `skills/ukrmolplus/references/`);
-- **Example D:** a published core-hole-coherence + TR-XPS case reproduced with open codes;
-- **Example E:** a retrospectively blinded prediction built on a published community challenge;
-- **Example F:** a published N2 KLL normal-Auger spectrum reproduced with OpenMolcas + AugerOca;
+- **Example A:** core–valence transition dipoles at a fixed geometry;
+- **Example B:** a published core-hole-coherence + TR-XPS case reproduced with open codes;
+- **Example C:** a retrospectively blinded prediction built on a published community challenge;
+- **Example D:** a published N2 KLL normal-Auger spectrum reproduced with OpenMolcas + AugerOca;
+- **Example E:** inner-shell photoionization dipoles with UKRmol+ (in `skills/ukrmolplus/references/`);
 
 plus the community best-practice literature (`skills/qc-workflow/references/literature.md`).
 
@@ -60,7 +60,7 @@ skills/
 ├── ukrmolplus/           R-matrix photoionization; Dyson + Coulomb-wave dipoles; ukrphase library
 ├── pyscf/                prototyping and cross-checks; compiled-package pitfalls
 ├── hpc-s3df/             cluster practice and the auqjob job layer (submit, guard, job wrapper, status/audit, commandNOW)
-├── case-studies/         worked projects (Examples B, D, E, F) with numbers, decisions and failures
+├── case-studies/         worked projects (Examples A–D) with numbers, decisions and failures
 └── hostility-review/     the critical check: independent read-only review before a launch request, "done", a
                           delivery or a release; QC checks, failure-pattern ledger, CLEAN / FINDINGS REMAIN / INCONCLUSIVE
 lib/auqlib/               shared Python: RASSI/RASSCF .h5 reader, orbital files, SHARC I/O, GTOs, XAS math
@@ -73,6 +73,85 @@ examples/                 replication of the AUQChem paper's challenges: prompt 
 Each skill has a short `SKILL.md` (when to use, golden rules, procedure with gates, pitfalls, scripts, references);
 details live in `references/`; tools live in `scripts/` with a header docstring and a `selftest`.
 **Taking over the tree (AI or person):** read `skills/auqchem/references/maintainer_guide.md` first.
+
+## The tools: what they compute and how they work
+Every capability ships the tools it needs (`skills/<skill>/scripts/`; shared code in `lib/auqlib/`).
+
+Each tool has:
+- a header docstring (the theory in two lines, usage, inputs, outputs, a `Tested <date>` line);
+- a `selftest` that runs in under 2 minutes without a cluster;
+- a line in `tests/registry.d/`.
+
+`tests/run_all.sh` runs them all. Highlights:
+- **ELF, density and charges of a wavepacket along a trajectory:** `xray-spectroscopy/scripts/wavefunction_grid.py`.
+  - It builds the wavepacket's one-particle density matrix, P = Σ c_a* c_b D_ab, from the RASSI transition densities.
+  - It evaluates the OpenMolcas Gaussian basis and its gradients on a grid (`lib/auqlib/gto.py`). It first checks
+    the analytic AO overlap against Molcas' own, to ~1e-12.
+  - It then computes on planes the density, the Becke–Edgecombe/Savin ELF and the time-dependent ELF (with the
+    current term from Im P).
+  - Charges: Mulliken, Löwdin, and real-space Becke cells with Bragg–Slater radii.
+  - It needs only numpy + h5py; no PySCF.
+- **Core-level lines of the dynamics states at one snapshot:** `xray-spectroscopy/scripts/xas_bridge.py`.
+  - Stage A: CI-only roots in the dynamics orbitals and their overlaps with the XMS-CASPT2 states.
+  - Stage B: a core-hole RAS (the probe atom's core shell in RAS1, at most one hole) and one RASSI.
+  - Analysis: maps the probe states onto SHARC's states by signed CI overlaps (`csf_map.py`) and recovers SHARC's
+    phases. No line is used unless the `mapping_ok` gate passes.
+- **Transient absorption maps and onsets:**
+  - `assemble_xas.py` builds the ground-state spectrum, the pump-off reference and the ΔA(E, t) maps, split into
+    population and coherence parts. Its ingredients: the impulsive probe of each wavepacket, the bleach at each
+    trajectory's own start geometry, one shift fitted to the measured static spectrum, probe polarisation, and
+    window traces.
+  - `onsets.py` fits one explicit rise or rise–fall model, convolved with the instrument response, identically to
+    measured and computed traces, with a bootstrap over trajectories.
+- **Trajectory safety:**
+  - `sharc/scripts/traj_guard.py` applies SHARC's own energy diagnostics to every step and stops a trajectory at its
+    first broken force. The data up to the last good step stay in the ensemble; a ground-state hand-off is optional.
+  - `check_step0.py`, `check_step1.py`, `hop_consistency.py` and `sharc_ctrl_check.py` catch the silent
+    initialisation and mapping errors that never crash.
+- **Core-hole gate:** `openmolcas/scripts/core_hole_gate.py` checks, before any RASSI, that every core block holds the
+  intended hole in every root. It checks the RAS1 occupations, the orbital energies, the gap above the valence ground
+  state and the overlap with reference core orbitals.
+- **Wavepacket dynamics with open engines:**
+  - `mctdh/scripts/vc_wavepacket.py` and `vc_renormalizer.py` take a vibronic-coupling model (JSON or a Heidelberg
+    operator file) and gate its exact ⟨H⟩ and width before any dynamics. They then propagate it exactly (Chebyshev,
+    HO-DVR), by a compact multi-set MCTDH, or with Renormalizer MPS / tree tensor networks. Validated on pyrazine.
+  - `core_coherence_grid.py` → `trxps_signal.py` → `trxps_detection.py` go from a core-hole coherence on two surfaces
+    to its time-resolved XPS signal and to what a lab-frame spectrometer records.
+- **Photoionization dipoles and phases:**
+  - `ukrmolplus/scripts/dyson_coulomb_dipoles.py` uses Dyson orbitals with partial Coulomb waves (Numerov,
+    origin-independent length gauge) for fast photoelectrons.
+  - The `ukrphase` library turns UKRmol+ partial-wave dipoles into amplitudes, phases, localized-hole channels and
+    orientation averages.
+  - `validate_against_dipelm.py` rebuilds DIPELM's results independently.
+- **Normal Auger spectra:** `auger/scripts/auger_mol.py` runs the chain, with `auger_assign.py`, `auger_spectrum.py`
+  and `oca_table_check.py`.
+  - In OpenMolcas: a localized relaxed core hole, the dication manifolds and (X)MS-RASPT2 energies.
+  - Widths: AugerOca's one-centre approximation.
+  - Lines are assigned to the measured states by character; the broadened spectrum is compared with the measurement.
+  - The integral table is sanity-checked first.
+- **UED and published curves:**
+  - `qc-workflow/scripts/ued_iam.py` computes the independent-atom-model diffraction signals from trajectories: sM,
+    ΔsM, dI/I and the pair-distribution function. It uses per-time ensemble means and the instrument response;
+    amplitude tables are supplied by the user.
+  - `pdf_vector_curve.py` reads a published curve exactly from a PDF's vector paths, calibrated on the axis ticks.
+    `digitize_curve.py` handles raster figures.
+- **Bookkeeping:** `qc-workflow/scripts/ai_session_cost.py` reports the tokens, cost and time of AI-agent sessions from
+  their local transcripts. The `auqjob` job layer is described below.
+- **Shared readers (`lib/auqlib/`):**
+  - RASSI/RASSCF `.h5` files (spin-free and spin–orbit states, signed dipoles);
+  - orbital files;
+  - SHARC I/O with sign recovery;
+  - Gaussian basis functions;
+  - the X-ray absorption algebra.
+
+The full list per skill, with usage, inputs, outputs and test status:
+- [xray-spectroscopy](skills/xray-spectroscopy/references/scripts_xray.md)
+- [sharc](skills/sharc/references/scripts_sharc.md)
+- [openmolcas](skills/openmolcas/references/scripts_openmolcas.md)
+- [mctdh](skills/mctdh/references/scripts_mctdh.md)
+- [ukrmolplus](skills/ukrmolplus/references/scripts_ukrmolplus.md)
+- [auger](skills/auger/references/scripts_auger.md)
+- [qc-workflow](skills/qc-workflow/references/scripts_qc-workflow.md)
 
 ## The job layer in one paragraph
 `skills/hpc-s3df/scripts/auqjob/` is one component with clear parts, so failures can be located and fixed: a site file
@@ -121,15 +200,15 @@ Everyone can download and use AUQChem. New skills, tools, lessons and fixes come
 maintainer reviews; the automatic checks run on every pull request. How to propose a change, the conventions for
 skills and tools, and the privacy rules are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
-## Status (1.5.1, 15 Dec 2026)
+## Status (1.5.2, 16 Dec 2026)
 | Part | Status |
 |---|---|
 | router, qc-workflow, openmolcas, sharc, xray-spectroscopy, case-studies | production-validated |
 | hpc-s3df / auqjob | design from production failures; 87 mock-Slurm regression tests; live canaries and the guard cut-over are pending (references/auqjob.md) |
 | mctdh | validated on two published cases with open codes: the N2O core-hole coherence (exact grid + Renormalizer) and, new in 1.5.0, the 4-mode pyrazine benchmark (exact, an MCTDH of our own, Renormalizer MPS and tree tensor networks), with 24-mode pyrazine runs against the published ML-MCTDH reference and their convergence status; Heidelberg package optional, not run |
-| ukrmolplus | validated on one system (Example C) + the Dyson/Coulomb-wave route (Example D) |
+| ukrmolplus | validated on one system (Example E) + the Dyson/Coulomb-wave route (Example B) |
 | pyscf | partly validated |
-| auger | new in 1.3.0: validated on one published case (N2 KLL vs Cryan 2012, Example F); 7 self-tested tools; K-shell only |
+| auger | new in 1.3.0: validated on one published case (N2 KLL vs Cryan 2012, Example D); 7 self-tested tools; K-shell only |
 | hostility-review | new in 1.2.0, adapted from the author's draft; validated on two reviews (the 1.2.0 release, CLEAN after three rounds; a project's handoff package, bounded stop with two P1 disclosure failures caught); ledger of 50 confirmed patterns (rows 42–46 added with the auger skill, 47–50 with the 1.4.0 public release) ([docs/RELEASE_1.2.md](docs/RELEASE_1.2.md)) |
 | paper examples | new in 1.4.1: the AUQChem paper's five cases in `examples/` (prompts per part, final plots and CSVs, `compare_results.py`), each checked against itself |
 | release checks | new in 1.4.0, the first public release: `licence_check.py` (licence texts, NOTICE, SPDX tags, data sources) and `privacy_grep.sh --history`; publication from a fresh-root `public` branch ([docs/RELEASE_1.4.md](docs/RELEASE_1.4.md)) |

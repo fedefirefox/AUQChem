@@ -17,7 +17,7 @@ skills/<skill>/references/*.md    the detail; references/scripts_<skill>.md docu
 skills/<skill>/scripts/*          generic, self-tested tools
 skills/hpc-s3df/scripts/auqjob/   the job layer (package, CLI bin/auqjob, job wrapper, templates, mock Slurm, tests)
 skills/auqchem/SKILL.md           the router (principles, task -> skill table, chains). Every skill needs a row.
-skills/case-studies/              worked projects as templates (B, D, E, F; C lives in ukrmolplus/references)
+skills/case-studies/              worked projects as templates (A–D; E lives in ukrmolplus/references)
 lib/auqlib/                       shared Python used by several skills (molcas_h5, molcas_orb, sharc_io, gto, xas_math)
 patches/sharc/, patches/openmolcas/   third-party fixes as patch files under the upstream licence (never sources/binaries),
                                   each folder with that licence's verbatim text (COPYING)
@@ -178,7 +178,7 @@ in a sensitive area, and the licence. Work through the items in order and record
 5. **Third-party material keeps its licence.**
    - `patches/sharc` is GPL-3.0-or-later and `patches/openmolcas` LGPL-2.1-only. Each folder carries the verbatim
      licence text (`COPYING`) and SPDX tags. The tree holds no third-party source or binaries.
-   - Published reference data (e.g. the measured line table of case-studies Example F) cite their source in the file
+   - Published reference data (e.g. the measured line table of case-studies Example D) cite their source in the file
      header; list them in the release notes.
 6. **The history goes public too.** A push publishes every commit, message, author and committer identity, branch and
    tag. The local repository fails `privacy_grep.sh --history` (counts in docs/RELEASE_1.4.md). The causes:
@@ -256,7 +256,7 @@ requests.
 - **The paper.** CITATION.cff (`preferred-citation`) and the README cite F. Vismarra et al., arXiv (placeholder
   XXXX.XXXXX). Replace the identifier in the first release after the preprint is posted.
 
-## 6. Status and open items (1.5.1, Dec 2026)
+## 6. Status and open items (1.5.2, Dec 2026)
 **Production-validated:** qc-workflow, openmolcas, sharc, xray-spectroscopy, case-studies; ukrmolplus on one system plus
 the Dyson + Coulomb-wave route; mctdh on two published cases with open engines (N2O core-hole coherence; 4-mode
 pyrazine, with 24-mode pyrazine runs reported with their convergence status).
@@ -264,7 +264,7 @@ pyrazine, with 24-mode pyrazine runs reported with their convergence status).
 real project's handoff audit, which caught two P1 disclosure failures. Record in
 [docs/RELEASE_1.2.md](../../../docs/RELEASE_1.2.md). Grow `failure_ledger.md` from every confirmed finding,
 including the worker's.
-**New in 1.3.0 (Dec 2026):** auger, validated on one published case (Example F, N2 KLL); its
+**New in 1.3.0 (Dec 2026):** auger, validated on one published case (Example D, N2 KLL); its
 tools are regression-checked against the project tools on that run; K-shell only.
 **New in 1.4.0 (Dec 2026):** the first public release (§5.1), with `licence_check.py` and `privacy_grep.sh --history`.
 **New in 1.4.1 (Dec 2026):** `examples/`, the AUQChem paper's challenges as worked examples (TEMPLATE.md,

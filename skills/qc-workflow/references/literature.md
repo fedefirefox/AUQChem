@@ -143,9 +143,9 @@ More MCTDH/vibronic-model papers (core-hole lifetimes, RIXS, diabatization, conv
 - **[X9]** B. N. C. Tenorio, T. A. Voß, S. I. Bokarev, P. Decleva, S. Coriani, "Multireference Approach to Normal and Resonant Auger Spectra Based on the One-Center Approximation," *J. Chem. Theory Comput.* **18**, 4387–4407 (2022). [doi:10.1021/acs.jctc.2c00252](https://doi.org/10.1021/acs.jctc.2c00252)
   *Why:* the method behind AugerOca (RASSI two-electron Auger densities + one-centre atomic integrals), used by the auger skill.
 - **[X10]** J. P. Cryan, J. M. Glownia, J. Andreasson, A. Belkacem, N. Berrah, C. I. Blaga et al., "Molecular frame Auger electron energy spectrum from N2," *J. Phys. B* **45**, 055601 (2012). [doi:10.1088/0953-4075/45/5/055601](https://doi.org/10.1088/0953-4075/45/5/055601)
-  *Why:* the N2 KLL benchmark of case-studies Example F: an unaligned spectrum (Fig. 5, vector graphics) and absolute KEs, widths and yields for 9 final states, with revised (1πu)⁻² assignments.
+  *Why:* the N2 KLL benchmark of case-studies Example D: an unaligned spectrum (Fig. 5, vector graphics) and absolute KEs, widths and yields for 9 final states, with revised (1πu)⁻² assignments.
 - **[X11]** S. L. Sorensen, C. Miron, R. Feifel, M.-N. Piancastelli, O. Björneholm, S. Svensson, "The influence of the σ resonance on the Auger decay of core-ionized molecular nitrogen," *Chem. Phys. Lett.* **456**, 1–6 (2008). [doi:10.1016/j.cplett.2008.03.015](https://doi.org/10.1016/j.cplett.2008.03.015)
-  *Why:* the second N2 KLL line table; where it and Cryan agree within 0.2 eV defines the robust lines of Example F.
+  *Why:* the second N2 KLL line table; where it and Cryan agree within 0.2 eV defines the robust lines of Example D.
 - **[X12]** E. J. McGuire, "K-Shell Auger Transition Rates and Fluorescence Yields for Elements Be-Ar," *Phys. Rev.* **185**, 1–6 (1969). [doi:10.1103/PhysRev.185.1](https://doi.org/10.1103/PhysRev.185.1)
   *Why:* the source of the McGuire one-centre integral table (PyPI auger-oca 2.0.0) used instead of the defective nitrogen block shipped with OpenMolcas v26.06.
 - **[X13]** D. L. Walters, C. P. Bhalla, "Nonrelativistic K-shell Auger rates and matrix elements for 4 < Z ≤ 54," *At. Data Nucl. Data Tables* **3**, 301–315 (1971). [doi:10.1016/S0092-640X(71)80013-X](https://doi.org/10.1016/S0092-640X(71)80013-X)

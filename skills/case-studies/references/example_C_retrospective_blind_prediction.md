@@ -1,4 +1,4 @@
-# Example E: a retrospectively blinded agentic prediction of a published community challenge
+# Example C: a retrospectively blinded agentic prediction of a published community challenge
 
 **The problem:** predict the UV-pumped photochemistry of a small organic molecule (about 10 atoms) and its ultrafast
 electron diffraction (UED) signal, as posed by a published community prediction challenge. The example is not

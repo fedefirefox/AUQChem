@@ -188,4 +188,4 @@ Observables (XAS, RIXS, PFY), broadening, calibration and the spin-free + atomic
 - **Papers may omit essentials** (here the maximum number of RAS3 electrons; ≤ 2 was used). Write down every assumption.
 - **The ground state** of such a small-RAS2 reference needed CI-only in the SCF orbitals (see above).
 - **The replication reproduced the published stick pattern after a constant shift that differed by ~1 eV from the paper's.** Compare relative energies and spectra aligned on the first peak, and print every shift.
-- How to audit published numbers (tables vs figures): ../../case-studies/references/example_B_core_valence_dipoles.md.
+- How to audit published numbers (tables vs figures): ../../case-studies/references/example_A_core_valence_dipoles.md.

@@ -22,7 +22,7 @@ Experimentalists want the time-dependent electronic structure next to the nuclea
   - d and f use m = −l…l with the Helgaker sign convention, which matches Molcas for l ≤ 3.
 - **Self-check, always:** reproduce `AO_OVERLAP_MATRIX` analytically (Cartesian Gaussian-product overlaps). This verifies ordering, signs and normalization in one go.
   - With an ANO-RCC basis, the max deviation was 1.7·10⁻⁸ (file rounding).
-  - With aug-cc-pVDZ the rounding gave 1e-6. Renormalise each contracted function (then 2e-15). [validated 19 Nov 2026, Example E]
+  - With aug-cc-pVDZ the rounding gave 1e-6. Renormalise each contracted function (then 2e-15). [validated 19 Nov 2026, Example C]
   - **Molcas renormalises contracted basis functions; a grid evaluator must do the same,** or this self-check stalls at 1e-6 to 1e-8 and every density inherits the error. `auqlib.gto` does it: 1.1e-15 / 3.9e-15 on two production C1 cases where the earlier evaluator gave 1.1e-6 / 1.7e-8. [validated 23 Nov 2026]
   - Gradients matched finite differences to 10⁻⁹.
 
@@ -45,7 +45,7 @@ Experimentalists want the time-dependent electronic structure next to the nuclea
 - **Check:** Tr(PS) = number of electrons at every snapshot.
 - **Singlets without SOC:** run RASSI (`EJOB` + `TRD1`) on SHARC's own per-step JobIph (the JobMix).
   - The energies must equal SHARC's H diagonal (1e-6 Eₕ).
-  - Signs (plus one overall convention) come from SHARC's phase-tracked dipoles in output.dat; flag a residual > 1e-3 a.u. [validated 19 Nov 2026, Example E]
+  - Signs (plus one overall convention) come from SHARC's phase-tracked dipoles in output.dat; flag a residual > 1e-3 a.u. [validated 19 Nov 2026, Example C]
 - **Symmetry:** at a symmetric geometry the coherence contributions to atomic charges vanish by symmetry. They appear with asymmetric motion.
 
 ## ELF [validated on real snapshots]
@@ -136,12 +136,12 @@ Experimentalists want the time-dependent electronic structure next to the nuclea
 - **Build body-frame means one trajectory at a time** on the 1 fs grid (memory), after relabelling the leaving fragment and mirroring it to a fixed side (../../sharc/references/pes_and_plotting_conventions.md).
 - **An ensemble-averaged 3D movie** can be rebuilt from the kept stage-A densities without rerunning anything [pending].
 
-## Fragmenting molecules and DFT ground-state frames [validated 19 Nov 2026, Example E]
+## Fragmenting molecules and DFT ground-state frames [validated 19 Nov 2026, Example C]
 - Show S₀ frames until the fragments are > 4 Å apart, plus 200 fs.
 - Blank bond ELF/Δq once a bond is past the bond-graph cut.
 - For UKS frames, show the spin density and the spin-polarised ELF.
 - Take key-moment stills, with a selection that terminates when moments coincide.
-- **The map grid must follow the fragments.** [validated 22 Nov 2026, Example E]
+- **The map grid must follow the fragments.** [validated 22 Nov 2026, Example C]
   - **What went wrong:** a fixed in-plane box (±3.6 Å around the ring centre, which is fine for the intact
     molecule) lost the fragments 15–80 fs after the hand-off. 77 % of the S₀ frames were clipped, and it was found
     only when the movies were rendered.

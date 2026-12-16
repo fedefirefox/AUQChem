@@ -25,7 +25,7 @@ Status tags as in bugs_and_patched_binary.md. Tools: the project's `pes_scan.py`
   - the molecular frame in the instantaneous molecular plane over the nearest ELF map, with group populations;
   - the point on the curves;
   - the computed observable at that delay (×scale) against the measured one.
-- **Showcase movie** [validated 21 Nov 2026, Example E]:
+- **Showcase movie** [validated 21 Nov 2026, Example C]:
   - molecule in the centre-of-mass frame, in the first frame's orientation; limits from the largest projected extent over all frames;
   - time, active state and fragments as figure text outside that panel, so leaving fragments never cross them;
   - state energies drawn faint in full, the past drawn over them, the active state as a dot;
@@ -37,7 +37,7 @@ Status tags as in bugs_and_patched_binary.md. Tools: the project's `pes_scan.py`
 - Distances and angles of the key coordinates.
 - **Normal-mode projections** after mass-weighted Kabsch alignment, as in SHARC's `trajana_nma.py` (`results.normal_mode_projection`).
 - Weighted ensemble means with bootstrap intervals, and multi-frame xyz movies (`results.write_movie`).
-- **Products by bond graph:** bonded if r < 1.3 × the sum of covalent radii; a channel counts once it persists 50 fs. Preregister it, and use one rule for figures, movies and the observable. [validated 19 Nov 2026, Example E]
+- **Products by bond graph:** bonded if r < 1.3 × the sum of covalent radii; a channel counts once it persists 50 fs. Preregister it, and use one rule for figures, movies and the observable. [validated 19 Nov 2026, Example C]
 
 ## Symmetry-equivalent leaving groups [convention adopted 14 Nov 2026]
 - **If symmetry-equivalent groups can leave, label each trajectory by fate, decided at its end:** the group that leaves (the longer bond at the end) and the one(s) that remain.

@@ -58,7 +58,7 @@ For core photoionization with fast photoelectrons. A typical case is XPS of a co
   - random orientation, pump transition ⊥ R_AB (orientation weight sin²β), probe ∥ pump: 0.8·(⊥) + 0.2·(∥).
   - **Evaluate them at your x before anything else.** For x ≫ 1 the ⊥ factor falls off like 1/x² and the ∥ factor like 1/x, so for 1s holes about an ångström apart and photoelectrons of a few hundred eV (x of order 10) the angle-integrated cross term is a small fraction of the diagonal.
   - Random orientation is *not* the same as the aligned angle-integrated case: molecules lying along ε contribute a much larger factor. Compute the probe dipoles for ε ⊥ and ∥ to the bond and average (the pump weights the orientations).
-- **Angle-resolved detection** [validated 19 Nov 2026, full Dyson + Coulomb-wave TR-XPS of the published Example D system]:
+- **Angle-resolved detection** [validated 19 Nov 2026, full Dyson + Coulomb-wave TR-XPS of the published Example B system]:
   - In the molecular frame **every single emission direction keeps the interference** (one direction is one channel, so the factor is 1). Only the beat phase moves, ≈ kR·cos γ with γ measured from the A–B axis; the full calculation followed this two-point estimate closely.
   - **Acceptance cone around a direction ⊥ the bond:** a half-angle ≲ 2/(kR) rad keeps more than half the single-direction contrast; near 4/(kR) rad nothing is left.
   - **Laser-aligned samples** need the same angular tightness of the axis: ⟨cos²θ⟩ ≳ 1 − (2/kR)², tighter than typical impulsive alignment.

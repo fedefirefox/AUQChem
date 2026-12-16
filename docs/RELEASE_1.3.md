@@ -6,7 +6,7 @@ What changed is in `CHANGELOG.md` (1.3.0). How to maintain the tree is in
 ## Content
 1. **The `auger` skill** (new): normal Auger spectra of molecules after 1s ionization with OpenMolcas + AugerOca.
    - Seven self-tested tools.
-   - Validated on one published case, case-studies Example F: N2 KLL vs Cryan et al., *J. Phys. B* 45, 055601
+   - Validated on one published case, case-studies Example D: N2 KLL vs Cryan et al., *J. Phys. B* 45, 055601
      (2012).
      - 9 lines within −0.23…+0.30 eV, unshifted; median 0.24 eV on the 4 lines where two experiments agree.
      - Spectrum r = 0.87 unshifted, 0.93 with one labelled shift of −0.12 eV.
@@ -35,7 +35,7 @@ What changed is in `CHANGELOG.md` (1.3.0). How to maintain the tree is in
 ## Regressions on real data (auger tools vs the project tools they were generalized from)
 | Tool | Data | Result |
 |---|---|---|
-| `auger_mol.py prepare` | N2 run of Example F | state input identical (paths aside); partitioned orbital file identical |
+| `auger_mol.py prepare` | N2 run of Example D | state input identical (paths aside); partitioned orbital file identical |
 | `auger_mol.py collect` | same | 240 lines: KE, widths and hole vectors identical |
 | `auger_assign.py` | same | same state → root assignment for all 9 states; robust median 0.2365 eV identical; relative RMS 0.312 eV (absolute energies) vs 0.307 eV (the paper's rounded Rel. column) |
 | `auger_spectrum.py` | same + R ± 0.02 Å | r = 0.870 / 0.928 (per eV), 0.806 / 0.869 (per bin), as the project tool |
@@ -57,7 +57,7 @@ What changed is in `CHANGELOG.md` (1.3.0). How to maintain the tree is in
 |---|---|---|---|
 | H-201 | P2 | `git status --ignored` listed `__pycache__/` and two stale `.ipynb_checkpoints/SKILL-checkpoint.md` (4 Dec, differing from the live files): they would ship with a directory install | checkpoints moved to the author's private archive (not deleted), caches removed; `git status --short --ignored` empty |
 | H-202 | P3 | README title still "— 1.2" | "— 1.3" |
-| H-203 | P3 | README intro list of examples stopped at E | Example F added |
+| H-203 | P3 | README intro list of examples stopped at E | Example D added |
 | H-204 | P3 | ledger header named no origin for rows 42–46 | origin sentence added |
 | H-205 | P3 | keywords_and_lvc_tests.md cited "P1–P5" and then P6 | "P1–P6" |
 | H-206 | P3 | P1 (SHARC_LVC dipole sign) and P3 (SOC not rotated) had no reported-bugs entry | SH-011, SH-012 |
@@ -84,7 +84,7 @@ Checked by the round-1 auditor with no finding:
 |---|---|---|---|
 | H-301 | P2 | `lib/auqlib/__init__.py` and `auqjob/__init__.py` still had `__version__ = "1.2.1"` (`auqjob --version` would print 1.2.1); this file claimed version consistency was checked | both 1.3.0; the claim above corrected; maintainer guide §5 now lists every version string (`marketplace.json` has none) |
 | H-302 | P3 | the 3 skipped tests were misnamed here; H-209 touched 5 places, not 4 | corrected above |
-| H-303 | P3 | maintainer guide §1 layout listed case studies B, D, E | B, D, E, F |
+| H-303 | P3 | maintainer guide §1 layout listed case studies A–C | A–D |
 | H-304 | P3 | two costs for one LVC/MM quantity (~6.5 vs 7–12 min per 50 fs) | the playbook quotes 7–12 min per 50 fs on one core, and 23.5 core-h for 100 launched pairs incl. droplets and controls |
 | H-305 | P3 | `auqjob selftest` writes `__pycache__` despite `PYTHONDONTWRITEBYTECODE` (the job-wrapper test builds its own environment), so the ignored-files check fails at every release | the eight Python entry points (`bin/auqjob` and the seven mock Slurm commands) set `sys.dont_write_bytecode`, and the job-wrapper test environment sets the variable. Verified: after `auqjob selftest` (87 tests, PASS), `git status --short --ignored` is empty. §5 also has a clean-up + check line before the install |
 

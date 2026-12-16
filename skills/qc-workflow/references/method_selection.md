@@ -11,7 +11,7 @@ Tags:
 - **Heavy atoms (e.g. I, Br, metals) or spin-forbidden channels?** → spin–orbit coupling is mandatory.
   - Use AMFI with all-electron relativistic basis sets (ANO-RCC + DKH2), in RASSI.
   - **Benchmark the atomic SOC splitting first.** def2/ECP + AMFI gave a 100× too small splitting for iodine [validated].
-- **Light-atom triplets:** compute the SOC along a bond-breaking cut and make a Landau–Zener estimate per passage. If the ISC yield is below the ensemble's statistical error, run singlets and report ISC as a limitation. [validated 18 Nov 2026, Example E]
+- **Light-atom triplets:** compute the SOC along a bond-breaking cut and make a Landau–Zener estimate per passage. If the ISC yield is below the ensemble's statistical error, run singlets and report ISC as a limitation. [validated 18 Nov 2026, Example C]
 - **Single-reference excitations, large molecule, short times?** → TDDFT or ADC(2) [literature].
   - Check: charge-transfer errors, the S₁/S₀ intersection topology (wrong in linear-response TDDFT), and doubly excited states [literature].
   - **Charge-transfer bands:** the functional dependence exceeded 0.5 eV, and a functional that agreed did so partly by error cancellation; multireference results decide which states exist, TDDFT/TDA is the screen and the simplest theory shown next to them [validated Nov 2026, a solvated transition-metal complex].

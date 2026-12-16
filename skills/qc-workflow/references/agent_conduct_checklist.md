@@ -22,7 +22,7 @@ Cluster mechanics (guarded `scancel`, read-only Slurm access, status from files,
   called a "time limit"). [general guidance; failures 18–19 Nov 2026]
 - [ ] **List stalled items explicitly.** An analysis stage that had not moved for two days was absent from every
   report. A status lists running, stalled (no output for > N× its normal step), failed, and waiting-for-user items.
-  [general guidance; Example E]
+  [general guidance; Example C]
 - [ ] **"Nothing for you to do" only after re-checking the deliverables list** (item, owner, state). The opposite error
   ("you need to run X" when nothing is pending) also costs the user's time; fix the status tool when it lies.
   [validated 17 Nov 2026]
@@ -91,7 +91,7 @@ Cluster mechanics (guarded `scancel`, read-only Slurm access, status from files,
   --to-cmdnow` drafts the guarded cancels (`auqjob cancel <id> --name <name>`). About 1k core-h ran after a cluster
   model had been dropped. [general guidance; failure 21 Nov 2026]
 - [ ] **Stop waiters for optional work once the decision is taken.** A dependency waiter auto-submitted a 160-core
-  optional spectrum while production sat unlaunched for six hours. [general guidance; Example E, 18 Nov 2026]
+  optional spectrum while production sat unlaunched for six hours. [general guidance; Example C, 18 Nov 2026]
 - [ ] **Don't wire dependent jobs to a choice whose benchmark has not finished** (the active space was rejected later
   and the dependents were wasted). [general guidance]
 - [ ] **Never stop, patch or signal the wrappers of running jobs from an agent-side watcher.** [general guidance;
@@ -134,7 +134,7 @@ Cluster mechanics (guarded `scancel`, read-only Slurm access, status from files,
 - [ ] **Label post-hoc explanations as hypotheses,** with the untested alternative and the decisive test; never state
   an unchecked extrapolation as a result. [general guidance; a reproduction of a published case]
 - [ ] **Self-challenge before reporting a striking result:** "am I sure, am I biased toward the exciting answer?";
-  add "bias toward a striking result" to the bias audit (case-studies Example D). [validated 20–21 Nov 2026, Example D]
+  add "bias toward a striking result" to the bias audit (case-studies Example B). [validated 20–21 Nov 2026, Example B]
 - [ ] **Don't switch data products or defaults, and don't "correct" an experiment's conventions** (time-zero
   offsets, legacy calibration ports) on your own: propose the change to the data owner. [general guidance]
 
@@ -152,4 +152,4 @@ Cluster mechanics (guarded `scancel`, read-only Slurm access, status from files,
   in the right phase or model / gap → action / who decides), with the skill gates as criteria; check the published
   standard before calling something a gap. [validated 22 Nov 2026, a hydrated transition-metal anion project]
 - [ ] **At close-out, record the user's scope decisions and the checks they declined,** with their effect, in the
-  report. [validated, Example E and Example D]
+  report. [validated, Example C and Example B]

@@ -12,7 +12,7 @@ Status tags as in bugs_and_patched_binary.md. Tools: `scripts/traj_guard.py` (bu
 - **At the first violation:** stop SHARC and write `STOPPED.json` with T_use, the last good step. The same step failing or stalling twice is treated the same way.
 - **What happens to the data:** the observables are computed up to T_use, and every trajectory is used up to its own T_use. Never pad, and never resume a guard-stopped trajectory under the same limits.
 - **Window choice:** literature practice runs from 0.2 eV (the SHARC default) to 0.5 eV (Newton-X). We used 0.4 eV for all trajectories (a project decision) and report the observables under both 0.2 and 0.4 eV.
-- **Real crossing or solution switch?** [validated 18 Nov 2026, Example E]
+- **Real crossing or solution switch?** [validated 18 Nov 2026, Example C]
   - Real crossing: the two states are < 0.1 eV apart, their 2×2 overlap block rotates, the energies stay smooth (second differences change gradually), and Etot changes by < 30 meV in that step.
   - Switch: all states, including S₀ or the top root, jump together while the overlaps stay ≈ 1.
   - Flag every single step > 50 meV even inside the guard, and pre-commit a sensitivity cut at the first one.
@@ -71,7 +71,7 @@ Status tags as in bugs_and_patched_binary.md. Tools: `scripts/traj_guard.py` (bu
   - **Time-dependent floor** [validated 18 Nov 2026]: one user wanted 20 trajectories up to the main observable window and accepted 10 at long delays (`min_trajectories_late: {after_fs, n}`). The end time is the last time where N(t) meets the floor there *and* the higher floor was met up to its end. Apply the same floor to every figure mask (one helper), and state it in the titles.
   - **Caveat (survivorship):** the mean jumps where a heavily weighted trajectory ends. Example: a ground-state population rose and fell back when the one trajectory that had returned to S₀ ended.
   - Read a per-time mean together with N(t), and compare it with `fixed_set` before interpreting late times.
-- **Different end times per phase** [validated 21 Nov 2026, Example E].
+- **Different end times per phase** [validated 21 Nov 2026, Example C].
   - If excited-state parts are capped (e.g. 1 ps) while ground-state continuations run longer, N(t) beyond the cap holds only the relaxed trajectories. The same holds for runs ended early by decision.
   - Next to the late-time result, name the missing trajectories and what they would add.
   - Precedent: Ciborowski & Vacher (2025).

@@ -4,11 +4,12 @@ description: The staged workflow and scientific gates for simulating ultrafast e
 ---
 # Quantum chemistry and dynamics for ultrafast experiments: the workflow
 
-This is the root of **AUQChem** (Agentic Ultrafast Quantum Chemistry), a skill tree that grew out of real production projects on S3DF, described as worked examples (B and C anonymized; D and E built on published cases; methods and lessons only, no unpublished results):
-- **Example B:** core–valence transition dipoles of an aromatic molecule.
-- **Example C:** inner-shell photoionization dipoles (UKRmol+; in [ukrmolplus](../ukrmolplus/references/case_saturated_hydrocarbon_C1s.md)).
-- **Example D:** a published core-hole-coherence + TR-XPS case reproduced with open codes (exact grid, Renormalizer, Dyson + Coulomb-wave dipoles).
-- **Example E:** a retrospectively blinded prediction of a published community challenge (UV photochemistry probed by ultrafast electron diffraction; XMS-CASPT2 surface hopping).
+This is the root of **AUQChem** (Agentic Ultrafast Quantum Chemistry), a skill tree that grew out of real production projects on S3DF, described as worked examples (A and E anonymized; B, C and D built on published cases; methods and lessons only, no unpublished results):
+- **Example A:** core–valence transition dipoles of an aromatic molecule.
+- **Example B:** a published core-hole-coherence + TR-XPS case reproduced with open codes (exact grid, Renormalizer, Dyson + Coulomb-wave dipoles).
+- **Example C:** a retrospectively blinded prediction of a published community challenge (UV photochemistry probed by ultrafast electron diffraction; XMS-CASPT2 surface hopping).
+- **Example D:** a published N2 KLL normal-Auger spectrum reproduced with OpenMolcas + AugerOca ([auger](../auger/SKILL.md)).
+- **Example E:** inner-shell photoionization dipoles (UKRmol+; in [ukrmolplus](../ukrmolplus/references/case_saturated_hydrocarbon_C1s.md)).
 
 Later projects (a hydrated transition-metal anion at the metal L-edge, a thio-nucleobase at the S L-edges) contributed lessons, cited generically.
 
@@ -21,7 +22,7 @@ The method is generic: **define the observable, choose and benchmark the method,
 | **qc-workflow** (this one) | Planning, gates, benchmarks, smoke tests, lessons, reporting, literature |
 | [openmolcas](../openmolcas/SKILL.md) | CASSCF/(X)MS-CASPT2, RASSI spin–orbit, core-hole RASSCF/HEXS, convergence remedies |
 | [sharc](../sharc/SKILL.md) | Surface-hopping dynamics: coherent broadband launch, keywords, SHARC 4.1 bugs, ensembles |
-| [mctdh](../mctdh/SKILL.md) | Wavepacket dynamics in vibronic-coupling models, incl. core-excited states and core-hole coherence (validated on one published case with open codes, Example D) |
+| [mctdh](../mctdh/SKILL.md) | Wavepacket dynamics in vibronic-coupling models, incl. core-excited states and core-hole coherence (validated on one published case with open codes, Example B) |
 | [xray-spectroscopy](../xray-spectroscopy/SKILL.md) | K- and L-edge spectra along trajectories, RIXS/PFY, line assignment, orientation/polarization, density/ELF analysis |
 | [ukrmolplus](../ukrmolplus/SKILL.md) | R-matrix photoionization/scattering, continuum dipoles for TDSE |
 | [pyscf](../pyscf/SKILL.md) | Fast prototyping, integrals/orbitals, cross-checks; compiled-package pitfalls on AMD |
@@ -89,7 +90,7 @@ The method is generic: **define the observable, choose and benchmark the method,
     - When the user lifts the blinding, freeze first (tag + rules for every open decision), then open.
     - Report the blind and the post-unblinding version from one dataset.
     - Fix any ranking score before the data are complete; never stop or extend trajectories because the comparison looks good.
-    → [blind_prediction_protocol.md](references/blind_prediction_protocol.md) [validated, Example E]
+    → [blind_prediction_protocol.md](references/blind_prediction_protocol.md) [validated, Example C]
 12. **Report against the gates, ask with evidence, wait cheaply.** Every stage report is a gate table (skill, gate, PASS/FAIL/OPEN/WAIVED, evidence file); "done" counts only outputs that passed their gate; no production request while the launch gate is open, and every request carries a cost-to-finish sheet; cancel the jobs of a dropped model in the same commandNOW; no single wait longer than ~5 min (prompt-cache lifetime); batch the user's actions. → [agent_conduct_checklist.md](references/agent_conduct_checklist.md) [general guidance from measured losses, Nov 2026]
     - With the job layer (hpc-s3df `auqjob`): the cost test ends in `est_h`/`phases` (incl. the last phase) in `config/stages.ini`; "done" = `auqjob status` gate PASS; a model decision = `auqjob retire` + the guarded cancels in the same commandNOW; `auqjob audit --all-projects` at each milestone; waits via `auqjob wait --max 270` or a background `auqjob watch`.
 

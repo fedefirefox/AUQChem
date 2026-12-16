@@ -15,7 +15,7 @@ Energies: S0 relative to its minimum; A/B relative to E_ref = mean vertical CE e
 --poly-npz writes the fitted polynomials back onto the grid (keys r1, r2, V_gs, V_A, V_B) for an identical-Hamiltonian
 grid-vs-MPS check (core_coherence_grid.py impulsive on it vs renormalizer_coherence.py run: gate |d chi| < 1e-2).
 Report the fit RMS/max inside the window; the published-case fit (order 6, 3 eV) had RMS of a few meV.
-Tested 18 Nov 2026: reproduces the project fit coefficients exactly (case-studies, Example D).
+Tested 18 Nov 2026: reproduces the project fit coefficients exactly (case-studies, Example B).
 Tested 23 Nov 2026: test PASS (omega 4e-16, RMS 2e-11 meV, coefficients 1e-7); the refactor into fit() leaves the published
   N2O order-6 model JSON and the --poly-npz arrays byte-identical.
 Provenance: generalised from the PES-fit tool of an open-code core-hole-coherence reproduction project.

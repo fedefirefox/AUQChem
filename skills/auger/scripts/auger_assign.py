@@ -24,7 +24,7 @@ Usage: auger_assign.py RESULTS REFCSV OUTDIR [--measured CSV | --no-reference RE
        auger_assign.py selftest
 Outputs: OUTDIR/<tag>_assignment.csv, <tag>_scores.json, 11_<tag>_lines.{png,pdf}, 11_<tag>_lines_data.csv
 Tested 2026-12-11: selftest (Pi pair, Delta pair near-degenerate with a Sigma+, satellites, scores, the refusal and the
-stamp). Regression on the N2 KLL run of Example F: the same state -> root assignment as the project tool for all 9
+stamp). Regression on the N2 KLL run of Example D: the same state -> root assignment as the project tool for all 9
 states, KE and summed widths equal to rounding (5e-4), robust median 0.2365 eV identical; the relative RMS is 0.312 eV
 here (relative energies from the absolute values) vs 0.307 eV in the project tool (the paper's rounded Rel. column).
 Provenance: generalized from a project comparison script (N2 KLL vs Cryan et al. 2012).

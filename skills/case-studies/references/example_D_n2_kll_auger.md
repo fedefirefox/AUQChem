@@ -1,4 +1,4 @@
-# Example F: N2 KLL normal Auger spectrum against a published measurement (published case, named)
+# Example D: N2 KLL normal Auger spectrum against a published measurement (published case, named)
 
 - **Experiment:** Cryan et al., "Molecular frame Auger electron energy spectrum from N2", *J. Phys. B* 45, 055601
   (2012).

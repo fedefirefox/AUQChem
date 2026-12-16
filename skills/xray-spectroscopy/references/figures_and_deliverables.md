@@ -30,7 +30,7 @@ Shipped: the figure style `scripts/figstyle.py` (palette, widths, units, the mea
 - **The rule:** every benchmark/figure script takes the reference as an input and **refuses to draw** without it, or draws the stamp **"NO MEASURED REFERENCE"** (plus the reason) into the panel. The figure audit (consistency pass before delivery) checks for the stamp and lists every stamped figure in the report. A reference energy drawn as a line is not a reference curve.
 - **Compare like for like:** show the best set-up (or the published/literature one) and, next to it, the simplest theory (e.g. TDA/TDDFT) and the measurement, in one panel with the same broadening and alignment; never only the worst variant. A figure that showed only the weakest theory was rejected.
 - **Graphical energy shifts:** at most **one** global shift per figure, labelled with its value and the named bands it was fitted on; the unshifted curve is always shown (thin or dashed) or one click away; different shifts per panel or per curve are not allowed without a label each. A shifted model is never used for the pump, the initial conditions or the dynamics, which run on the unshifted energies (only the measured-axis time-zero convention is a separate, labelled setting). [validated 22 Nov 2026, user corrections of inconsistent shifts]
-- **Self-normalised curves hide absolute differences.** Normalising each curve to its own maximum removes a factor-of-several difference in absolute yield; state it in the caption or report the ratio of the absolute values. [validated Nov 2026, the published Example D case]
+- **Self-normalised curves hide absolute differences.** Normalising each curve to its own maximum removes a factor-of-several difference in absolute yield; state it in the caption or report the ratio of the absolute values. [validated Nov 2026, the published Example B case]
 - **Delay axes:** plot reference vs theory on the raw delay axis; fitted offsets (time zero, best delay) go into the validation notes, not into the main figure, unless the owner of the data asks for them (then labelled).
 
 ## One comparison convention for every trace plot [validated 17 Nov 2026]
@@ -105,7 +105,7 @@ Alignment of the time axes is opt-in only. A window whose ESA and bleach cancel 
 - **At the end, deliver 3D GIFs** of the electronic rearrangement (TDELF + Δρ), aligned on the remaining fragment (`movie3d.py`).
   - An ensemble-averaged 3D movie rebuilt from kept densities. [pending]
 
-## Representative trajectory [validated 18 Nov 2026; 22 Nov 2026, Example E]
+## Representative trajectory [validated 18 Nov 2026; 22 Nov 2026, Example C]
 - **Choose it objectively:** the trajectory closest to the ensemble mean in units of the ensemble spread, over several quantities at once (e.g. populations, key bond lengths, window traces). Save the choice figure (distance of every trajectory) next to the movie.
 - **Never choose it by agreement with the measured onset or any other comparison quantity**; that turns a movie into evidence it is not.
 - In a blinded project prefer a trajectory that is identical in the frozen and the final version (../../qc-workflow/references/blind_prediction_protocol.md).
@@ -114,7 +114,7 @@ Alignment of the time axes is opt-in only. A window whose ESA and bleach cancel 
 - One zip with: the figures (PNG + PDF), the plotted data (CSV/NPZ), METHOD.md, physics.md, a README that maps every figure to its data file, and a **standalone replot script** that reads only the shipped data (no project code, no cluster).
 - Test the replot script from the unzipped folder in a clean environment before sending.
 
-## Publication package [validated 22 Nov 2026, Example E; Nov 2026, the published Example D case]
+## Publication package [validated 22 Nov 2026, Example C; Nov 2026, the published Example B case]
 - **Per figure:** a one-page PDF at journal column/page width (e.g. 179 mm; fonts embedded), an SVG with live text (each panel its own group), a 300 dpi PNG, and a raster of the PDF at print size for a readability check.
 - **Plotted values** next to each figure (CSV + NPZ with every curve, map, N(t) and fitted number shown) and one `CAPTIONS.md` that defines every symbol, normalisation, window, broadening, shift and N.
 - **A MANIFEST/VALIDATION per figure:** the input files with SHA256, the regeneration command (about a minute from cached data), and an **independent reconstruction of the headline number** (a second script or agent recomputes it from the inputs).

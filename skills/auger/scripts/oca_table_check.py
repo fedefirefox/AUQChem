@@ -20,7 +20,7 @@ flip (INFO) and one flipped entry (WARN)). On the table shipped in
 OpenMolcas v26.06 Tools/AugerOca it flags N (1,J,1,M) (R = 18.5 vs period median 1.97, entries 8.8x; reported-bugs
 OM-001) and warns that C and O share G(1,2,1,0). Both that table and the McGuire table of PyPI auger-oca 2.0.0 flag Ar
 (1,J,1,M) and (5,J,1,M) at 3.2-3.3x the 3rd-row median (suspected, OM-004); the McGuire table passes N.
-Provenance: written for the AUQChem auger skill after the N2 KLL benchmark (Example F).
+Provenance: written for the AUQChem auger skill after the N2 KLL benchmark (Example D).
 """
 import argparse
 import json

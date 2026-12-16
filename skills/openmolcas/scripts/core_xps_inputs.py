@@ -34,7 +34,7 @@ only supplies the Dyson orbitals and the signed dipoles of the TR-XPS signal.
   gateway.txt: the molecule-specific &GATEWAY ... &SEWARD block (coordinates, basis, symmetry), used verbatim.
   --supsym: the SUPSYM block, lines separated by '|' (here: 2 groups, active a1 orbitals 2 and 3 locked = both 1s).
 Tested 18 Nov 2026: with the published-N2O parameters it reproduced the inputs of the validated runs line by line
-(case-studies, Example D); DCH energy within 0.05 eV of the published XMS-CASPT2 value.
+(case-studies, Example B); DCH energy within 0.05 eV of the published XMS-CASPT2 value.
 Tested 23 Nov 2026: the new gs1/ip1/gsdys steps reproduce the validated ground-state-XPS inputs of the same case line by
 line (only the file stems differ: gs1 <-> the production GS run); selftest (structure of all eight inputs).
 Provenance: the plugin's earlier five-input generator plus the ip1/gsdys steps of the open-codes TR-XPS project.

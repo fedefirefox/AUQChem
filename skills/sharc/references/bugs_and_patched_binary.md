@@ -70,7 +70,7 @@ frozen outer shell, when sharc.x cost forbids a large moving droplet.
 - **0001, LP-ZPE restart write (`restart.f90`):** upstream writes the LP-ZPE counts and loops over the `lpzpe_*` arrays even when LP-ZPE is off (`zpe_correction /= 2`). They are then never assigned or allocated, so a gfortran build can crash at the first restart write, or write a `restart.ctrl` the reader cannot parse. The patch writes zero counts unless LP-ZPE is active; the reader is unchanged.
 - **0002, wfoverlap with Perl ≥ 5.18 (`wfoverlap/source/write_allocmod.pl`):** `foreach $type qw(...)` is a syntax error in current Perl, so `my_alloc.f90` is not generated and the wfoverlap build fails. Build-only fix (`foreach $type (qw(...))`).
 
-## SHARC_MOLCAS with OpenMolcas v26.06: every NACDR request fails [validated 17 Nov 2026, Example E]
+## SHARC_MOLCAS with OpenMolcas v26.06: every NACDR request fails [validated 17 Nov 2026, Example C]
 - `_get_overlaps` expects a `++` line after "OVERLAP MATRIX FOR THE ORIGINAL STATES"; v26.06 ends that block with `--- Stop Module`, so the parser runs off the block (IndexError) and every NACDR request dies.
 - Fixed in `patches/sharc/SHARC_MOLCAS_remedies.py` (read numeric lines until the first non-numeric one; its selftest checks both layouts). The same subclass carries the QM remedy ladder (running_restarts_and_qm_failures.md) and the samestep step-0 JobIph save (step0_step1_checks.md).
 

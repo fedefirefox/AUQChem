@@ -11,7 +11,7 @@ Status tags as in bugs_and_patched_binary.md. The project tools named here (`uv_
 4. **Soft modes: check the 1D potential before sampling harmonically.**
    - MP2 and CCSD(T) put a ring-puckering barrier many times above the measured one.
    - Sample that mode from the measured potential (exact thermal 1D Wigner along the relaxed path, mapped through the path's own kinetic coefficient) at the experiment's temperature; sample the rest harmonically.
-   - Mirrored path halves need the H relabelling permutation: without it, C–H bonds came out at 0.56 Å. Gate on the minimum interatomic distance. [validated 17–18 Nov 2026, Example E]
+   - Mirrored path halves need the H relabelling permutation: without it, C–H bonds came out at 0.56 Å. Gate on the minimum interatomic distance. [validated 17–18 Nov 2026, Example C]
 
 ## Pump energy shift δ: fit the band shape, never use a band maximum [validated 12 Nov 2026]
 - **Definition:** δ = computed − measured position of the *pumped* UV band. Get it from a **least-squares overlay of that band's shape** over the pump's spectral range (free scale factor), not from a maximum (`uv_spectrum.py`, stage 07r).
@@ -21,7 +21,7 @@ Status tags as in bugs_and_patched_binary.md. The project tools named here (`uv_
 - **Check δ against the measured origin.**
   - Optimise the pumped state's minimum at the dynamics level and add ΔZPE (the cation's ZPE is a cheap proxy for a Rydberg state).
   - Compare E00 + δ with the measured origin under a rule fixed beforehand (|Δ| > 0.1 eV → a labelled sensitivity ensemble).
-  - A band fit alone does not test the excess energy above the minimum. [validated 20 Nov 2026, Example E]
+  - A band fit alone does not test the excess energy above the minimum. [validated 20 Nov 2026, Example C]
 
 ## Which states the pump prepares: size the state set from the pump window [validated 20 Nov 2026, thio-nucleobase project]
 - **What happened:** the handoff assumed the pump prepared S₂, as an earlier dynamics study at a lower pump energy had. The Wigner UV band (fitted shift) in a window around the actual pump energy populated S₂ only weakly; most of the weight was in higher states. The dynamics state set and the initial states had to grow.
@@ -67,7 +67,7 @@ Status tags as in bugs_and_patched_binary.md. The project tools named here (`uv_
 - **Sampling:** draw geometries ∝ p̄ (the orientation-averaged excitation probability), with uniformly random orientations (`ensemble_setup.py`, then the trajectory stage: `auqjob submit`, after the readiness gate).
 - **Weights:** w = p_exc(geometry, ε) / p̄(geometry), stored in `initial_state.json` as `ensemble_weight`.
 - **Checks:** the mean weight should be ≈ 1. Report the effective sample size (Kish), e.g. ~37 of 50.
-- **Size the pool for the draw.** With ESS ≈ N, drawing N without replacement uses nearly the whole effective pool and flattens the pump-window weighting [validated 18 Nov 2026, Example E: ESS 30 for N = 30]. Aim for ESS ≥ 3N [general guidance].
+- **Size the pool for the draw.** With ESS ≈ N, drawing N without replacement uses nearly the whole effective pool and flattens the pump-window weighting [validated 18 Nov 2026, Example C: ESS 30 for N = 30]. Aim for ESS ≥ 3N [general guidance].
   - Even with no orientation selection, the geometries are still drawn by absorption. Label such a scenario "no orientation selection", not "no photoselection".
 - **Averages:** average populations and observables with w, and bootstrap over trajectories for 68 % bands.
 - **Report both** the quantum populations (|c|²) and the active-state fractions. Group the states by asymptotic product channel, as the literature does.

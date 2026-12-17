@@ -201,7 +201,7 @@ Everyone can download and use AUQChem. New skills, tools, lessons and fixes come
 maintainer reviews; the automatic checks run on every pull request. How to propose a change, the conventions for
 skills and tools, and the privacy rules are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
-## Status (1.5.2, 16 Dec 2026)
+## Status (1.5.3, 17 Dec 2026)
 | Part | Status |
 |---|---|
 | router, qc-workflow, openmolcas, sharc, xray-spectroscopy, case-studies | production-validated |

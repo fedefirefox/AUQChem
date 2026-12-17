@@ -258,7 +258,7 @@ requests.
 - **The paper.** CITATION.cff (`preferred-citation`) and the README cite F. Vismarra et al., arXiv (placeholder
   XXXX.XXXXX). Replace the identifier in the first release after the preprint is posted.
 
-## 6. Status and open items (1.5.2, Dec 2026)
+## 6. Status and open items (1.5.3, Dec 2026)
 **Production-validated:** qc-workflow, openmolcas, sharc, xray-spectroscopy, case-studies; ukrmolplus on one system plus
 the Dyson + Coulomb-wave route; mctdh on two published cases with open engines (N2O core-hole coherence; 4-mode
 pyrazine, with 24-mode pyrazine runs reported with their convergence status).

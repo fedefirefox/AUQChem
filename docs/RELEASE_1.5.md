@@ -83,3 +83,13 @@ Full review (skills/hostility-review), three rounds by fresh read-only auditors,
 - **CI:** `actions/checkout@v7` and `actions/setup-python@v7`.
 - **Checks:** check_docs, licence_check --public, privacy_grep with the private patterns, compare_results --check-all
   and run_all; GitHub Actions on `main`.
+
+## 1.5.3 (17 Dec 2026)
+- **examples:** the pyrazine S2/S1 conical-intersection further example (non-paper; P1–P3, P3 a fixed-M reproduction,
+  not a converged answer), with the mctdh tree-shape pitfall. Merged from GitHub PR #1, the first PR under §5.2; the
+  contributor branch was transplanted onto `main` under the noreply identity, with the tree unchanged.
+- **Checks:**
+  - check_docs, licence_check --public, privacy_grep with the private patterns, compare_results --check-all
+    (6 cases) and run_all;
+  - GitHub Actions on PR #1 and on `main`.
+

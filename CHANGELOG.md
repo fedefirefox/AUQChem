@@ -1,6 +1,7 @@
 # Changelog
 
-## Unreleased
+## 1.5.3 (17 Dec 2026)
+The pyrazine further example (GitHub PR #1). Record in [docs/RELEASE_1.5.md](docs/RELEASE_1.5.md) (1.5.3).
 - **New worked example `examples/pyrazine_conical_intersection`:** the standard MCTDH benchmark, pyrazine S2/S1
   (4- and 24-mode models of Raab et al. 1999), solved with open engines on the published model Hamiltonian; no
   electronic-structure step (stated in the README). Three parts:

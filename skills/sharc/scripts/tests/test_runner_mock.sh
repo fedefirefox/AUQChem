@@ -35,8 +35,10 @@ mk() {  # mk <name>: a trajectory directory
   echo "$d"
 }
 run() {  # run <dir> [env assignments...]: the runner as a job; output in <dir>/job.log
+         # -u SLURM_SUBMIT_DIR: inside a real Slurm job the wrapper would take it as the project dir and write
+         # run/<key>.end.json there instead of $W/run (6 FAILs under run_all.sh in an Euler batch job, 2026-12)
   local d=$1; shift
-  ( cd "$W" && env SLURM_JOB_ID=$((RANDOM + 1000)) "$@" bash "$S/run_trajectory.slurm" "$d" ) > "$d/job.log" 2>&1
+  ( cd "$W" && env -u SLURM_SUBMIT_DIR SLURM_JOB_ID=$((RANDOM + 1000)) "$@" bash "$S/run_trajectory.slurm" "$d" ) > "$d/job.log" 2>&1
 }
 ok() {  # ok <description> <condition...>
   local what=$1; shift; n=$((n + 1))

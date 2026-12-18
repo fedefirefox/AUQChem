@@ -58,6 +58,39 @@ above the pump energy. [validated 20–21 Nov 2026, a hydrated transition-metal 
   higher). Run a stability analysis and keep the lowest solution; give every task variant its own checkpoint and
   scratch names. → [pyscf](../../pyscf/SKILL.md)
 
+## 3b. An explicit QM first shell inside the point-charge bath [validated 18 Dec 2026, same project: SCF, binding and orbital gates on one snapshot; RASSCF and the spectra pending]
+The test of whether point charges are enough: the solute plus every solvent molecule H-bonded to it (here H···acceptor < 2.4 Å:
+17–22 waters, mean 19, ~3.2 per acceptor atom) in the QM region, the rest of the same MD sphere as point charges.
+- **Matched pair per snapshot.** The same snapshot, chain, roots, thresholds and orbital-selection rules as the
+  point-charge run; the only change is that the shell's charges become QM atoms. Check that the removed charges are
+  exactly the shell atoms (net charge 0) and regenerate the point-charge input byte-identical from the same tools.
+- **Binding gate at no extra cost: the Koopmans HOMO of the SCF that runs anyway.** The closed-shell (N+1-electron)
+  reference had its HOMO at −7.33 eV with the QM shell against −6.48 eV with point charges: the QM shell binds the extra
+  electron more, as the small clusters had predicted (§1, QM vs point-charge waters). Pass: HOMO below −(pump + 0.5 eV)
+  and within 1.5 eV of the point-charge twin. The explicit DFT VDE (300–600 core-h per snapshot at this size) was
+  waived with that written reason (Principle 3).
+- **Canonical virtuals of the solute mix with the solvent's.** The metal eg* (σ*) virtuals lie in the same energy range
+  as the water virtuals (0.45–0.6 Eₕ): the eg* character was spread over ~10 near-degenerate canonical orbitals
+  (0.06–0.22 metal eg each, 55–78 % water), and every population-based active-orbital pick failed (best pair 0.22 / 0.18
+  against 0.51 / 0.49 in the point-charge twin; donors, t2g, σ and ligand π* were unaffected). Canonical virtuals inside a
+  near-degenerate band are arbitrary. Fix: a unitary rotation among the low virtuals that carry the target character
+  (here 32 with metal eg > 0.01 below 1 Eₕ; π* not touched), keeping the 2 eigenvectors of the symmetrized Mulliken
+  eg form and semi-canonicalizing the rest: eg* 0.70 / 0.69 with 2 % water. Occupied orbitals stay bit-identical (same
+  determinant, energy, density), so only the starting guess changes; keep the canonical copy, and judge the converged
+  active space by its character against the point-charge twin and by its solvent share (≤ 0.15 per orbital used here).
+  The selection gates stopped both chains within 5 s; no compute was lost.
+- **Selection windows scale with the solvent.** "The 30 highest occupied / 40 lowest virtuals" holds ~95 more occupied
+  orbitals (38 water lone pairs near the top) and many low solvent virtuals with 19 waters: widen to 30 + 5 / 40 + 4
+  per molecule, with an energy cap (1.5 Eₕ) so a wide window never reaches the metal 3d′ shell (~2 Eₕ). On the
+  point-charge twins the widened windows reproduced the delivered picks exactly.
+- **Cost scales with the basis and the inactive space, not with the CI.** Solute ANO-RCC-VTZP + water VDZP: 873 vs 419
+  basis functions, 135 vs 40 inactive orbitals: SEWARD 53 min, SCF 18.6 vs 1.6 min per iteration (11.6×), 26 iterations,
+  8.8 h / 141 core-h on 16 cores for one snapshot. Pre-launch estimates of the factor ranged 9–30×: time one SCF before
+  submitting the others. The CI-only steps scale little (CSF count unchanged).
+- **The dynamics cannot carry the QM shell on the fly** (one point-charge XMS-RASPT2 point took ~12 h): it enters as a
+  calibration of the moving point-charge solvent model (sharc keywords_and_lvc_tests.md "LVC/MM"), from paired
+  QM-shell vs point-charge quantities fixed in code before the QM-shell numbers existed (lessons_learnt.md).
+
 ## 4. Electronic-structure choices for charge-transfer bands in solution
 - **TDDFT on charge-transfer bands is qualitative.** The functional dependence of the pumped band exceeded 0.5 eV
   (hybrid vs range-separated), and the solvent did not remove it. A functional that "agrees" can do so by error

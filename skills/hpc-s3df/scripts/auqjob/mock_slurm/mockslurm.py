@@ -14,7 +14,7 @@ Control:  mockslurm.py ctl init [config.json] | advance <s> | preempt <id> | set
           | finish <id> [exit] | start <id>
 State:    {"now", "next_id", "user", "config": {"assocs": {"<acct>@<part>": {"cpus", "qos": [...], "preempt"}},
           "max_array_size", "features": {"<part>": "<mem tag>"}, "max_time": {"<part>": s}, "deny": [cmd...],
-          "ignore_updates": [id...], "default_runtime", "autostart"}, "jobs": {"<id>[_<idx>]": {...}}}
+          "ignore_updates": [id...], "default_runtime", "autostart", "update_mode": "share" (Euler-like updates)}, "jobs": {"<id>[_<idx>]": {...}}}
 Tested 2026-11-23: through auqjob/tests (selftest).
 """
 import fcntl
@@ -642,6 +642,22 @@ def scontrol_update(s, argv):
         if k in s["config"].get("ignore_updates", []) or j["job_id"] in s["config"].get("ignore_updates", []):
             continue                                  # an update that "did not take effect", rc 0
         assoc_keys = {"Partition", "Account", "QOS"} & set(kv)
+        if assoc_keys and s["config"].get("update_mode") == "share":
+            # share-accounting site (ETH Euler-like, config update_mode=share): the partition follows the wall time and
+            # Slurm derives the QoS from the account: Account alone is a complete update, a QOS= update is refused
+            if "QOS" in kv:
+                sys.stderr.write("Invalid qos specification: the QOS follows the account on this site\n")
+                return 1
+            if j["state"] != "PENDING":
+                sys.stderr.write("Job %s: Job is no longer pending execution\n" % k)
+                return 1
+            if "Account" in kv:
+                cls = j["account"].split("/")[0] if "/" in j["account"] else "normal"
+                share = kv["Account"].rsplit("/", 1)[-1]
+                j.update(account="%s/%s" % (cls, share), qos="%s/%s/4" % (share, cls))
+            if "Partition" in kv:
+                j["partition"] = kv["Partition"]
+            assoc_keys = set()
         if assoc_keys and assoc_keys != {"Partition", "Account", "QOS"}:
             # S3DF-like: an association change needs Partition + Account + QOS together; a partial one returns 0
             # and changes nothing (audit F9)

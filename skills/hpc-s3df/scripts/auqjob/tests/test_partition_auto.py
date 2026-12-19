@@ -151,5 +151,141 @@ class TestEulerShareAccount(AutoBase):
         self.assertIn("Account=acctA", upd)
         self.assertFalse(any(str(a).startswith("QOS=") for a in upd), upd)
 
+SITE_SHARE = SITE_AUTO.replace("SQUEUE_ACCOUNT=plain", "SQUEUE_ACCOUNT=share")
+
+
+class Rec(list):
+    """Event recorder for a shim created in a test (its default log writes nowhere)."""
+    def __bool__(self):                                           # Shim(log=...) uses `log or EventLog(None)`
+        return True
+
+    def __call__(self, level, event, **kw):
+        self.append((level, event, kw))
+
+    def has(self, event, **want):
+        return any(e == event and all(str(kw.get(k, "")).find(str(v)) >= 0 for k, v in want.items()) for _, e, kw in self)
+GUARD_URGENT = "ASSOCS=acctA^urgent\nCAP_acctA^urgent=64\nINTERVAL=1\nMANAGED=both\n"
+
+
+class TestAutoMoveVerification(AutoBase):
+    """Auto mode writes no QOS= on a move, but the read-back still verifies a QoS that the route requires (upstream
+    review, 18 Dec 2026): before, a silent no-op released jobs at another QoS, 64 -> 128 cores of a 64-core cap."""
+    site_conf = SITE_SHARE
+    guard_conf = GUARD_URGENT
+
+    def held_share(self, key, acct="acctA", cls="normal"):
+        return self.add_job(key, cpus=16, prio=0, reason="JobHeldUser", account="%s/%s" % (cls, acct),
+                            partition=cls + ".4h", qos="%s/%s/4" % (acct, cls), name="exa-val",
+                            comment=self.tag(r="none"))
+
+    def released(self):
+        return sum(j["cpus"] for j in self.mstate()["jobs"].values() if j["prio"] > 0)
+
+    def test_required_qos_not_applied_stays_held(self):          # S3DF-like mock: the partial update is a no-op
+        for i in range(8):
+            self.held_share("810%d" % i, cls=("normal", "bigmem")[i % 2])
+        for _ in range(2):
+            rep = guard.cycle(self.gctx())
+            self.assertEqual(self.released(), 0)
+            self.assertEqual(rep["pools"]["acctA^urgent"]["committed"], 0)
+        self.assertIn("MOVE-NOT-APPLIED", self.glog())
+
+    def test_partial_update_noop_detected(self):
+        self.held_share("8200", acct="acctB")
+        rec = Rec(); sh = self.shim(log=rec)
+        j = [x for x in sh.squeue() if x["id"] == "8200"][0]
+        self.assertFalse(sh.move(j, "acctA", why="test"))               # rc 0 but nothing changed
+        self.assertTrue(rec.has("MOVE-NOT-APPLIED", id="8200"), rec)
+
+
+class TestAutoMoveShareSite(TestAutoMoveVerification):
+    """The same with a mock that behaves like a share-accounting site (update_mode=share): Account alone is a complete
+    update, the scheduler derives the QoS from the account, and QOS= is refused."""
+    mock_config = {"autostart": False, "update_mode": "share"}
+
+    def test_required_qos_not_applied_stays_held(self):          # the move changes the account, the QoS stays derived
+        super().test_required_qos_not_applied_stays_held()
+
+    def test_partial_update_noop_detected(self):                 # not a no-op on this site: a verified success instead
+        self.held_share("8300", acct="acctB")
+        j = [x for x in self.shim().squeue() if x["id"] == "8300"][0]
+        self.assertTrue(self.shim().move(j, "acctA", why="test"))       # bare route: the scheduler's QoS is accepted
+        g = self.job("8300")
+        self.assertEqual((g["account"], g["qos"]), ("normal/acctA", "acctA/normal/4"))
+        upd = [c for c in self.mstate()["calls"] if c[1] == "scontrol" and "update" in c][-1]
+        self.assertFalse(any(str(a).startswith(("QOS=", "Partition=")) for a in upd), upd)
+
+    def test_guard_release_after_verified_move(self):
+        write(os.path.join(self.gdir, "guard.conf"), "ASSOCS=acctA\nCAP_acctA=64\nINTERVAL=1\nMANAGED=both\n")
+        for i in range(8):
+            self.held_share("840%d" % i, acct="acctB")
+        for _ in range(2):
+            rep = guard.cycle(self.gctx())
+            self.assertEqual(self.released(), 64)
+            self.assertEqual(rep["pools"]["acctA"]["committed"], 64)
+
+
+class TestExplicitModeNeedsPartition(Base):
+    """Explicit mode (the default) keeps requiring a partition: the fork's empty-partition omission of -p / Partition=
+    applies to PARTITION_MODE=auto only, so a misconfigured association fails loudly instead of using the default."""
+    mock_config = {"autostart": False}
+
+    def test_move_refused(self):
+        self.add_job("8500", cpus=16, prio=0, reason="JobHeldUser", name="exa-val", comment=self.tag(r="none"))
+        rec = Rec(); sh = self.shim(log=rec)
+        j = [x for x in sh.squeue() if x["id"] == "8500"][0]
+        self.assertFalse(sh.move(j, "acctA", why="test"))
+        self.assertTrue(rec.has("MOVE-FAILED", err="no partition"), rec)
+        self.assertFalse([c for c in self.mstate()["calls"] if c[1] == "scontrol" and "update" in c])
+
+    def test_submit_refused(self):
+        from auqjob import util
+        with self.assertRaises(util.AuqError):
+            submit.submit(self.proj, "orb", o=submit.Options(assoc="acctA"), site=self.site, shim=self.shim())
+
+    def test_unknown_squeue_account_mode_rejected(self):
+        write(os.path.join(self.home, "site.conf"), SITE_AUTO.replace("SQUEUE_ACCOUNT=plain", "SQUEUE_ACCOUNT=pain"))
+        self.assertTrue(any("SQUEUE_ACCOUNT" in e for e in siteconf.load().errors))
+
+
+class TestWaitReasons(AutoBase):
+    R = "ReqNodeNotAvail, UnavailableNodes:eu-a2p-[001,103]"
+
+    def test_reason_classes(self):
+        self.assertEqual(guard.reason_class(self.R), "blocked")                          # default: unchanged
+        self.assertEqual(guard.reason_class(self.R, ["ReqNodeNotAvail"]), "wait-ok")     # opt-in
+        self.assertEqual(guard.reason_class(self.R, ["ReqNodeNotAvail"], "MEM_SIZE:720GB"), "wait-ok")  # own tag
+        self.assertEqual(guard.reason_class(self.R, ["ReqNodeNotAvail"], "EPYC_7763"), "blocked")      # requested
+        self.assertEqual(guard.reason_class("AssocGrpCpuLimit", ["ReqNodeNotAvail"]), "blocked")
+        self.assertEqual(guard.reason_class("DependencyNeverSatisfied", ["Dependency"]), "dead")
+
+    def test_explicit_constraint_is_rehelded(self):
+        write(os.path.join(self.gdir, "guard.conf"), GUARD_AUTO + "WAIT_OK_EXTRA=ReqNodeNotAvail\n")
+        self.add_job("5100", cpus=16, prio=0, reason="JobHeldUser", features="EPYC_7763", name="exa-val",
+                     comment=self.tag(r="none"))
+        guard.cycle(self.gctx())
+        self.assertNotEqual(self.job("5100")["prio"], 0)
+        self.ctl("advance", 2000)
+        self.ctl("set", "5100", "reason=" + self.R)
+        guard.cycle(self.gctx())
+        self.assertEqual(self.job("5100")["prio"], 0)                  # it asked for these nodes: not a normal wait
+
+
+class TestQosPreference(AutoBase):
+    """QOS_<assoc> is the QoS used when a job is moved there (auqjob.md); a job already matching a bare route is
+    released in place at its own QoS. To require a QoS, use a '^qos' route (verified on read-back)."""
+    guard_conf = GUARD_AUTO + "QOS_acctA=urgent\n"
+
+    def test_bare_route_releases_in_place(self):
+        for i in range(4):
+            self.add_job("860%d" % i, cpus=16, prio=0, reason="JobHeldUser", qos="normal", name="exa-val",
+                         comment=self.tag(r="none"))
+        guard.cycle(self.gctx())
+        rel = [j for j in self.mstate()["jobs"].values() if j["prio"] > 0]
+        self.assertEqual(len(rel), 4)
+        self.assertEqual({j["qos"] for j in rel}, {"normal"})
+        self.assertFalse([c for c in self.mstate()["calls"] if c[1] == "scontrol" and "update" in c])
+
+
 if __name__ == "__main__":
     unittest.main()

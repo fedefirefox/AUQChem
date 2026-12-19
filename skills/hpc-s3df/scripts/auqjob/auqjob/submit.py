@@ -283,6 +283,10 @@ def _submit(project_dir, man, st, units, o, site, shim, log):
     # ---- association, budget (F4, F6)
     assoc = pick_assoc(st, site, o, overrides)
     acct, part, _ = siteconf.assoc_triple(assoc, site)
+    if not part and not site.partition_auto():
+        raise util.AuqError("stage %s: association %s has no partition (PARTITION_MODE=explicit): write "
+                            "<account>@<partition>, or set PARTITION_MODE=auto on a site whose scheduler picks it"
+                            % (st.name, assoc))
     qos = shim.assoc_qos(assoc) if shim.mode != "relay" else siteconf.assoc_triple(assoc, site)[2]
     tstr, btag, bmsgs = budget(st, site, part, o)
     msgs += bmsgs

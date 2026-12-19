@@ -34,7 +34,7 @@ import sys
 import time
 
 from . import siteconf, util
-from .slurm import Shim, RUNNING
+from .slurm import Shim, RUNNING, strip_mem
 
 WAIT_OK = ("Dependency", "BeginTime", "JobArrayTaskLimit", "Priority", "Resources", "None", "")
 NOT_COMMITTED = ("Dependency", "BeginTime", "JobArrayTaskLimit")
@@ -325,13 +325,17 @@ def keep_active(line):
     return True
 
 
-def reason_class(reason, extra_ok=()):
+def reason_class(reason, extra_ok=(), features=""):
     """dead | wait-ok | blocked | other. extra_ok = guard.conf WAIT_OK_EXTRA: reason prefixes that are a normal wait on
-    this site (Euler: 'ReqNodeNotAvail, UnavailableNodes:...' while a job just queues), never re-held or avoided."""
+    this site (Euler: 'ReqNodeNotAvail, UnavailableNodes:...' while a job just queues), never re-held or avoided.
+    They apply only to jobs that requested no constraints besides auqjob's own memory tags: the site's 'normal wait'
+    reading of ReqNodeNotAvail holds when the job did not ask for specific nodes (auqjob never sets --nodelist;
+    constraints are the remaining way)."""
     r = (reason or "").strip()
     if r in DEAD:
         return "dead"
-    if r in WAIT_OK or any(r.startswith(x) for x in extra_ok):
+    plain = strip_mem(features) == ""           # auqjob's own memory tags (FEATURE_MEM_*) are not a request
+    if r in WAIT_OK or (plain and any(r.startswith(x) for x in extra_ok)):
         return "wait-ok"
     if BLOCKED.match(r):
         return "blocked"
@@ -445,7 +449,7 @@ def cycle(ctx, explain=None):
     stale_s = c.f("STALE_S", 900)
     for i, t in list(st["released"].items()):
         j = pend[i]
-        rc = reason_class(j["reason"], c.list("WAIT_OK_EXTRA"))
+        rc = reason_class(j["reason"], c.list("WAIT_OK_EXTRA"), j.get("features", ""))
         age = now - t
         why(i, "released %.0f s ago, pending reason %s (%s)" % (age, j["reason"], rc))
         if rc == "wait-ok":
@@ -481,7 +485,7 @@ def cycle(ctx, explain=None):
             cls_use[(p, j["jprio"])] = cls_use.get((p, j["jprio"]), 0) + j["cpus"]
             if c.get("TRAJ_NAME") and j["name"].startswith(c["TRAJ_NAME"]):
                 cls_use[(p, "traj")] = cls_use.get((p, "traj"), 0) + j["cpus"]
-        elif j["id"] in st["released"] and reason_class(j["reason"], c.list("WAIT_OK_EXTRA")) != "dead" and \
+        elif j["id"] in st["released"] and reason_class(j["reason"], c.list("WAIT_OK_EXTRA"), j.get("features", "")) != "dead" and \
                 j["reason"] not in NOT_COMMITTED:
             comm[p] += j["cpus"]
             cls_use[(p, j["jprio"])] = cls_use.get((p, j["jprio"]), 0) + j["cpus"]

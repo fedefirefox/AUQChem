@@ -337,8 +337,12 @@ class Shim(object):
         """Move a pending job to an association with one complete update, then read it back.
         Returns True (applied), False (MOVE-NOT-APPLIED or error) or None (relayed/dry run)."""
         acct, part, _ = siteconf.assoc_triple(assoc, self.site)
+        if not part and not self.site.partition_auto():
+            self.log("WARN", "MOVE-FAILED", id=job["id"], to=assoc, err="no partition (PARTITION_MODE=explicit)")
+            return False
         qos = qos or self.assoc_qos(assoc, extra)
         base = assoc.split("^")[0]
+        need = assoc.split("^", 1)[1] if "^" in assoc else None    # a '^qos' route requires that QoS (pool identity)
         sc_acct = base if self.site.get("SCONTROL_ACCOUNT", "assoc") == "assoc" else acct
         # PARTITION_MODE=auto (ETH Euler): Slurm derives the QOS from the account and refuses QOS updates
         set_qos = not self.site.partition_auto()
@@ -358,8 +362,10 @@ class Shim(object):
             self.log("WARN", "MOVE-NOT-APPLIED", id=job["id"], to=assoc, got="gone")
             return False
         g = got[0]
-        if not (siteconf.assoc_matches(base, g["assoc"]) and (not part or g["partition"] == part) and
-                (not set_qos or g["qos"] == qos)):
+        # auto mode writes no QOS=, but a route that requires a QoS still verifies it: a silent no-op with another
+        # QoS is MOVE-NOT-APPLIED and the job stays held on that route; a bare route accepts the scheduler's QoS
+        qos_ok = (g["qos"] == qos) if set_qos else (need is None or siteconf.job_qos(g["assoc"], g["qos"]) == need)
+        if not (siteconf.assoc_matches(base, g["assoc"]) and (not part or g["partition"] == part) and qos_ok):
             self.log("WARN", "MOVE-NOT-APPLIED", id=job["id"], to=assoc,
                      got="%s|%s|%s" % (g["assoc"], g["partition"], g["qos"]))
             return False

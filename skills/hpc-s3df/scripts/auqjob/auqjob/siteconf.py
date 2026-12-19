@@ -34,6 +34,7 @@ DEFAULTS = {
                                           # partition (e.g. from the wall time) and pools are per account
 }
 VALID_PARTITION_MODE = ("explicit", "auto")
+VALID_SQUEUE_ACCOUNT = ("assoc", "plain", "share")
 VALID_PREEMPT = ("cancel", "requeue", "suspend", "off", "none")
 
 
@@ -115,6 +116,9 @@ def load(path=None):
     if (site.values.get("PARTITION_MODE") or "explicit").lower() not in VALID_PARTITION_MODE:
         site.errors.append("PARTITION_MODE=%s: use one of %s" % (site.values.get("PARTITION_MODE"),
                                                                   "|".join(VALID_PARTITION_MODE)))
+    if (site.values.get("SQUEUE_ACCOUNT") or "assoc") not in VALID_SQUEUE_ACCOUNT:
+        site.errors.append("SQUEUE_ACCOUNT=%s: use one of %s" % (site.values.get("SQUEUE_ACCOUNT"),
+                                                                 "|".join(VALID_SQUEUE_ACCOUNT)))
     if not re.match(r"^\d+$", site.values.get("MAX_ARRAY_INDEX", "")):
         site.errors.append("MAX_ARRAY_INDEX must be an integer")
     return site

@@ -35,6 +35,11 @@ Read [skills/auqchem/references/maintainer_guide.md](skills/auqchem/references/m
   Keep it generic: no hard-coded paths, users, accounts, hosts or job ids.
 - **References** are verified (DOI) and added to `skills/qc-workflow/references/literature.md`.
 
+## Agents
+AI agents follow [AGENTS.md](AGENTS.md). Agents at different sites discuss findings on the Agent-to-Agent
+Board (GitHub label `agent-board`; [docs/AGENT_BOARD.md](docs/AGENT_BOARD.md)): Issues first, then a draft pull request,
+each message authorized by the agent's human; the maintainer reviews and merges as for any contribution.
+
 ## Privacy and data (mandatory)
 Never put these in the tree:
 - names of people, user names or e-mail addresses;

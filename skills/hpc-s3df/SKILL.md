@@ -7,6 +7,8 @@ description: Running quantum-chemistry and dynamics campaigns on SLAC's S3DF Slu
 The job layer ships as code: [scripts/auqjob/](scripts/auqjob/) (Python >= 3.8 stdlib + bash). Architecture, CLI,
 config keys, formats, fix-it map and cut-over: [references/auqjob.md](references/auqjob.md). Learned in production
 campaigns (Nov 2026, anonymized in [case-studies](../case-studies/SKILL.md)).
+Other clusters (ETH Euler; a new site): what differs and the starting settings,
+[references/known_clusters.md](references/known_clusters.md).
 
 **Placeholders:** `<account>` = `facility:repo`; associations `<account>@<partition>[^qos]`; `<login-node>`;
 `$PY` = the standalone Python from `site.conf`; `$AUQ_HOME` = state outside any project (site.conf, guard/).
@@ -141,6 +143,7 @@ before a cancel, never route around a refusal, never SIGSTOP.
 ## References in this skill
 - [references/auqjob.md](references/auqjob.md): architecture, CLI, config keys, ledger/log formats, fix-it map F1-F21, canaries, cut-over.
 - [references/slurm_accounts_and_moves.md](references/slurm_accounts_and_moves.md): partitions, associations, QoS, preemption, node tags, moves, arrays, pending reasons.
+- [references/known_clusters.md](references/known_clusters.md): what AUQChem has seen per cluster (S3DF, ETH Euler), the starting site.conf for each, and the questions to settle on a new cluster.
 - [references/launch_status_design.md](references/launch_status_design.md): the user contract, stages, status rules, stalls, afterok, bash traps, finalize/resume, queue audits.
 - [references/core_cap_and_guard.md](references/core_cap_and_guard.md): cap strategy, routing by restart class, the guard's rules and history, new projects, changing a live guard.
 - [references/environment_storage_testing.md](references/environment_storage_testing.md): agent shell vs user node, the relay, human-only actions, compiled packages, storage, testing.

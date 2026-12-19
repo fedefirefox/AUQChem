@@ -34,7 +34,7 @@ import sys
 import time
 
 from . import siteconf, util
-from .slurm import Shim, RUNNING
+from .slurm import Shim, RUNNING, strip_mem
 
 WAIT_OK = ("Dependency", "BeginTime", "JobArrayTaskLimit", "Priority", "Resources", "None", "")
 NOT_COMMITTED = ("Dependency", "BeginTime", "JobArrayTaskLimit")
@@ -45,7 +45,7 @@ DEAD = ("DependencyNeverSatisfied",)
 LIST_KEYS = ("FIRST", "KEEP", "CLEAR_AVOID")
 KNOWN = re.compile(r"^(ASSOCS|CAP_PCT|NIGHT_PCT|NIGHT_START|NIGHT_END|INTERVAL|MANAGED|MANAGED_DIRS|"
                    r"IGNORE_PREFIXES|TRAJ_SHARE|TRAJ_NAME|FIRST_FILE|KEEP_FILE|STALE_S|BLOCKED_GRACE_S|AVOID_S|"
-                   r"FULL_S|REQUEUE_OVERCAP|ROUTE_NONE_TO_PREEMPT|MAX_RELEASE|ALERT_FAILS|"
+                   r"FULL_S|REQUEUE_OVERCAP|ROUTE_NONE_TO_PREEMPT|MAX_RELEASE|ALERT_FAILS|WAIT_OK_EXTRA|"
                    r"(PCT|BASE|CAP|PREFER|PREFER_RESTART|BUDGET|CLASS_SHARE|PREEMPT_MODE|QOS|RESTART|PRIO)_.+)$")
 
 
@@ -325,11 +325,17 @@ def keep_active(line):
     return True
 
 
-def reason_class(reason):
+def reason_class(reason, extra_ok=(), features=""):
+    """dead | wait-ok | blocked | other. extra_ok = guard.conf WAIT_OK_EXTRA: reason prefixes that are a normal wait on
+    this site (Euler: 'ReqNodeNotAvail, UnavailableNodes:...' while a job just queues), never re-held or avoided.
+    They apply only to jobs that requested no constraints besides auqjob's own memory tags: the site's 'normal wait'
+    reading of ReqNodeNotAvail holds when the job did not ask for specific nodes (auqjob never sets --nodelist;
+    constraints are the remaining way)."""
     r = (reason or "").strip()
     if r in DEAD:
         return "dead"
-    if r in WAIT_OK:
+    plain = strip_mem(features) == ""           # auqjob's own memory tags (FEATURE_MEM_*) are not a request
+    if r in WAIT_OK or (plain and any(r.startswith(x) for x in extra_ok)):
         return "wait-ok"
     if BLOCKED.match(r):
         return "blocked"
@@ -417,11 +423,14 @@ def cycle(ctx, explain=None):
                 a, _, n = tok.rpartition(":")
                 budgets[(k[7:], a)] = int(n)
 
-    def canon(a):
-        return next((x for x in assocs if siteconf.assoc_matches(x, a)), a)
+    def canon(a, qos=None):
+        # one pool identity for routing, read-back and accounting: the most specific configured route of the job's
+        # key and observed QoS (siteconf.pool_route); an explicit '^normal' route matches observed-normal jobs
+        return siteconf.pool_route(assocs, a, qos) or a
 
     def pool_of(j, a=None):
-        a = canon(a or j["assoc"])
+        # a = a configured route being tried (it is its own pool); else the job's own pool from its key + QoS
+        a = a if (a and a in assocs) else (canon(a) if a else canon(j["assoc"], j.get("qos")))
         return (j["project"], a) if (j["project"], a) in budgets else ("", a)
 
     cap = {}
@@ -440,7 +449,7 @@ def cycle(ctx, explain=None):
     stale_s = c.f("STALE_S", 900)
     for i, t in list(st["released"].items()):
         j = pend[i]
-        rc = reason_class(j["reason"])
+        rc = reason_class(j["reason"], c.list("WAIT_OK_EXTRA"), j.get("features", ""))
         age = now - t
         why(i, "released %.0f s ago, pending reason %s (%s)" % (age, j["reason"], rc))
         if rc == "wait-ok":
@@ -450,7 +459,7 @@ def cycle(ctx, explain=None):
                 ctx.log("WARN", "dead", id=i, name=j["name"], deps=j["deps"], action="audit: cancel or rewire")
             st["dead"][i] = now
             continue
-        ca = canon(j["assoc"])
+        ca = canon(j["assoc"], j.get("qos"))
         if rc == "blocked" and re.match(r"^Assoc(Grp|Max)\w*Limit", j["reason"]) and age > blocked_grace:
             if ca not in st["full"]:
                 ctx.log("WARN", "assoc-full", assoc=ca, reason=j["reason"], pause_s=int(c.f("FULL_S", 1800)))
@@ -476,7 +485,8 @@ def cycle(ctx, explain=None):
             cls_use[(p, j["jprio"])] = cls_use.get((p, j["jprio"]), 0) + j["cpus"]
             if c.get("TRAJ_NAME") and j["name"].startswith(c["TRAJ_NAME"]):
                 cls_use[(p, "traj")] = cls_use.get((p, "traj"), 0) + j["cpus"]
-        elif j["id"] in st["released"] and reason_class(j["reason"]) != "dead" and j["reason"] not in NOT_COMMITTED:
+        elif j["id"] in st["released"] and reason_class(j["reason"], c.list("WAIT_OK_EXTRA"), j.get("features", "")) != "dead" and \
+                j["reason"] not in NOT_COMMITTED:
             comm[p] += j["cpus"]
             cls_use[(p, j["jprio"])] = cls_use.get((p, j["jprio"]), 0) + j["cpus"]
     first = [v.split()[0] for v in c.get("FIRST", []) if v.split()]
@@ -592,7 +602,7 @@ def cycle(ctx, explain=None):
                     cls_use.get((p, "traj"), 0) + j["cpus"] > share_traj * cap[p]:
                 why(j["id"], "%s: TRAJ_SHARE %.2f full" % (a, share_traj))
                 continue
-            if not siteconf.assoc_matches(a, j["assoc"]):
+            if not siteconf.assoc_matches(a, j["assoc"], j.get("qos")):
                 ok = ctx.shim.move(j, a, why="route", qos=c.get("QOS_%s" % a), extra=c)
                 if ok is False:
                     st["avoid"]["%s|%s" % (j["id"], a)] = now

@@ -49,6 +49,10 @@ select_directly
 3. Source `$SHARC/bin/sharcvars.sh` first. Its `SHARC` points at `…/bin`, unlike a project site.sh.
 4. Run the **patched** binary; ~1 s per step.
 5. Compare the Etot window (output.lis column 7), count the "Surface Hop" lines, and read `army_ants` and `phase_correction_algo` in `restart.ctrl`.
+6. **Against the shipped reference (`tests/RESULTS/LVC_overlap`) compare step 0 and the energy conservation only.** The
+   reference was made with `phase_correction_algo zhou2020`; with that line removed (step 2) the trajectory diverges
+   from the reference after the first hops, which is not a failure. [reported 18 Dec 2026 by a group site, ETH Euler,
+   whose build check uses exactly this pass rule]
 
 ## SHARC_LVC production: representation, launch, outputs [validated 2–4 Dec 2026, a 3d-metal complex, 76 SO states, 600 trajectories]
 - **Representation:** with weak SOC and exactly uncoupled degenerate manifolds use `surf mch` (diagonal-representation

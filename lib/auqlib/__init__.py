@@ -15,7 +15,7 @@ Scripts import it with
     from auqlib import molcas_h5
 Every module has a `selftest` (python -m auqlib.<module> selftest, or python <module>.py selftest).
 """
-__version__ = "1.5.3"
+__version__ = "1.6.0"
 HARTREE_EV = 27.211386245988
 BOHR_ANG = 0.529177210903
 AU_TIME_FS = 0.02418884326585747

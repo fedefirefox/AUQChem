@@ -6,8 +6,8 @@ abstract: >-
   simulations of ultrafast UV/X-ray experiments: workflow and gates, OpenMolcas, SHARC, MCTDH-type dynamics, X-ray
   spectroscopy, normal Auger spectra, UKRmol+, PySCF, cluster practice, worked case studies and an adversarial review.
 type: software
-version: 1.5.3
-date-released: 2026-12-17
+version: 1.6.0
+date-released: 2026-12-18
 license: Apache-2.0
 repository-code: "https://github.com/fedefirefox/AUQChem"
 authors:

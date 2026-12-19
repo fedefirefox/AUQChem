@@ -71,6 +71,16 @@ Slurm has no per-user limit inside a shared account. The guard enforces one from
     - the last good limit, kept in `limits_last_good.json`, is used and logged (`WARN limit-lookup-empty`);
     - with no known limit, the association is no pool that cycle, so nothing is released or requeued there.
   - test_guard `F22`: the mock reproduces the requeue on the old code, and it does not happen on the fixed one.
+- **A guard can die silently; a held submission then waits forever** [validated 18 Dec 2026, the predecessor guard].
+  - What happened: the loop's log stopped mid-stream on a Tuesday evening, with no stop line; the process was gone
+    (probably with its login-node session) and the pid file stale. Nothing failed: jobs submitted `--hold` would simply
+    never have been released. A pre-launch check found it 2.2 days later.
+  - Rule: read the guard's own status ("guard loop: running" and the heartbeat age; `auqjob status` for the job layer)
+    in the same script that submits held jobs, and restart it the documented way (`setsid nohup … run`, on a Slurm login
+    node) only when the status says it is not running. Capture the status output in a variable before testing it, so a
+    pipe error cannot read as "not running" and start a second guard.
+  - Watchers that diff `squeue` listings: a pending array task prints as `JOB_[i]` and the same task as `JOB_i` once it
+    runs; normalize the id first, or every start looks like a departure.
 
 ## Adding a new project under a running guard [mock 23 Nov 2026]
 The per-user cap covers *all* your projects, so a new project competes for the same budget.

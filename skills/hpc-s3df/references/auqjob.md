@@ -40,6 +40,18 @@ config/stages.ini ─> auqjob submit ─> shim ─> Slurm ─> auqjob guard (ser
 - `move(job, assoc)`: one `scontrol update JobId Partition Account QOS [Features without the memory tag]`, then
   `squeue -j` read-back of `%a|%P|%q`. A mismatch is `MOVE-NOT-APPLIED` and the guard does not release (a partial
   update returns 0 and changes nothing). `sbatch --test-only` does not validate QoS: the read-back is the real check.
+  Under `PARTITION_MODE=auto` the update sets only `Account=` (no `Partition=`, no `QOS=`; the scheduler derives them),
+  but a route that requires a QoS (`<base>^<qos>`) is still verified on the read-back: a job whose QoS did not become
+  `<qos>` is `MOVE-NOT-APPLIED` and stays held on that route; a bare route accepts the QoS the scheduler assigns. In
+  explicit mode a route without a partition is refused (`MOVE-FAILED`, and `submit` stops) instead of falling to the
+  site's default partition.
+- **Pool identity** (one rule for routing, read-back and accounting; `siteconf.pool_route`): a job counts in the most
+  specific configured route that matches its key and the QoS squeue shows, a `^qos` route before a bare one,
+  whatever the order in `ASSOCS`. A bare `<account>@<partition>` matches every QoS; `<base>^normal` matches
+  observed-normal jobs (keys drop `normal`) and excludes every other QoS; a job whose QoS is missing never counts as
+  normal for a `^qos` route (routing moves it, and the read-back must observe the QoS) but is still counted against a
+  route of its base. Before 1.6.0 an explicit `^normal` route lost its released jobs from the next cycle's accounting
+  (64 → 128 cores against a 64-core cap in a mock regression, `TestGuardQosIdentity`).
 - `cancel(id, name, states)`: scancel only if the queue shows this id with this name in PD/R; otherwise `skip`.
 
 ## 3. CLI
@@ -63,7 +75,12 @@ config/stages.ini ─> auqjob submit ─> shim ─> Slurm ─> auqjob guard (ser
 **site.conf** (`$AUQ_SITE_CONF` or `$AUQ_HOME/site.conf`; [template](../scripts/auqjob/templates/site.conf.example)):
 `SLURM_BIN`, `LOGIN_NODES`, `SSH_OPTS`, `PY`, `SLURM_MODE`, `RELAY_HINT`, `MAX_ARRAY_INDEX` (MaxArraySize - 1),
 `MAX_TIME_DEFAULT`, `MAX_TIME_<partition>`, `TIME_FACTOR` (1.5), `FEATURE_MEM_<partition>`, `DEFAULT_ASSOC`,
-`SCONTROL_ACCOUNT`/`SQUEUE_ACCOUNT` (`assoc` = accounts named `<account>@<partition>`), `QOS_<assoc>`,
+`SCONTROL_ACCOUNT`/`SQUEUE_ACCOUNT` (`assoc` = accounts named `<account>@<partition>`; `SQUEUE_ACCOUNT=share` for
+sites that show `-A <share>` as `<class>/<share>`, such as ETH Euler's `normal/es_x`: jobs are keyed by `<share>`;
+any other value is a config error), `PARTITION_MODE`
+(`explicit` default; `auto` on sites whose scheduler picks the partition from the wall time, such as ETH Euler: an
+association is then the bare `<account>`, sbatch gets no `-p`, the guard keeps one pool per account across partitions,
+moves set no `Partition=` and no `QOS=` (Euler refuses QOS updates; the QOS follows the account); `<account>@<partition>` still forces a partition), `QOS_<assoc>`,
 `PARTITION_<assoc>`, `SBATCH_ACCOUNT_<assoc>`, `PREEMPT_MODE_<assoc>` (cancel|requeue|suspend|off), `EXPORT_SCRUB`,
 `POLL_MAX_S` (270), `CMDNOW_EXPIRE_H` (24), `STALE_SNAPSHOT_H` (6).
 
@@ -77,10 +94,15 @@ throttle, export (`KEY=VAL`), begin, sbatch.
 **guard.conf** (`$AUQ_HOME/guard/guard.conf`; [template](../scripts/auqjob/templates/guard.conf.example)), validated
 every cycle: `ASSOCS`, `CAP_PCT`, `NIGHT_PCT`, `NIGHT_START`, `NIGHT_END`, `PCT_<assoc>`, `BASE_<assoc>` (`N` or
 `N until YYYY-MM-DD HH:MM then M`), `CAP_<assoc>` (absolute cores), `INTERVAL`, `MANAGED` (tag|dirs|both),
-`MANAGED_DIRS`, `IGNORE_PREFIXES`, `PREEMPT_MODE_<assoc>`, `QOS_<assoc>`, `PREFER_RESTART_<none|resume|rerun>`,
+`MANAGED_DIRS`, `IGNORE_PREFIXES`, `PREEMPT_MODE_<assoc>`, `QOS_<assoc>` (the QoS used when a job is *moved* there: a
+preference, not a constraint: a job already matching a bare route is released in place at its own QoS, and under
+`PARTITION_MODE=auto` it is not written at all; to require a QoS use a `^qos` route, verified on the read-back),
+`PREFER_RESTART_<none|resume|rerun>`,
 `PREFER_<name prefix>` (legacy override), `PREFER_default`, `BUDGET_<project>=<assoc>:<cores> ...`,
 `CLASS_SHARE_<prio>`, `TRAJ_SHARE` + `TRAJ_NAME` (legacy), `RESTART_<prefix>`/`PRIO_<prefix>` (untagged legacy jobs;
-default restart=none), `BLOCKED_GRACE_S` (120), `STALE_S` (900), `AVOID_S` (3600), `FULL_S` (1800),
+default restart=none), `BLOCKED_GRACE_S` (120), `WAIT_OK_EXTRA` (reason prefixes that are a normal wait on this site, never
+re-held or avoided; ETH Euler: `ReqNodeNotAvail`; only for jobs that requested no constraints besides auqjob's own memory
+tags: a job that asked for specific nodes keeps the default handling), `STALE_S` (900), `AVOID_S` (3600), `FULL_S` (1800),
 `REQUEUE_OVERCAP` (yes), `ROUTE_NONE_TO_PREEMPT` (no; logged when used), `MAX_RELEASE`, `ALERT_FAILS` (3),
 `FIRST_FILE`/`KEEP_FILE` (legacy id lists). Drop-ins `overrides.d/*.conf` (written by the CLI): `FIRST=<id>`,
 `KEEP=<id> [until <file> <text>]`, `CLEAR_AVOID=<id|*>`, or any key above (later files win). A legacy `core_cap.conf`

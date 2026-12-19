@@ -25,7 +25,9 @@ FEATURE_MEM_<partition-b>=MEM_SZE:480GB
 # Associations '<account>@<partition>[^<qos>]' (what `squeue -o %a` shows on sites with per-partition accounts):
 DEFAULT_ASSOC=<account>@<partition-a>
 SCONTROL_ACCOUNT=assoc                      # assoc: scontrol Account=<account>@<partition>; plain: Account=<account>
-SQUEUE_ACCOUNT=assoc
+# PARTITION_MODE=auto                       # sites whose scheduler picks the partition from the wall time (e.g. ETH
+#                                           # Euler): associations are bare accounts, no -p, one guard pool per account
+SQUEUE_ACCOUNT=assoc                        # plain: %a = <account>; share: %a = <class>/<share> (Euler) -> <share>
 # QOS_<account>@<partition>=preemptable     # QoS used when moving there (else '^qos' part, else sacctmgr)
 
 # Preemption: what happens to a running job there. Settle it with

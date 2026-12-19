@@ -84,7 +84,11 @@ def parse_squeue_line(line, site):
     acct = j["account"]
     if site.get("SQUEUE_ACCOUNT", "assoc") != "assoc":
         acct = acct.split("@")[0]
-    j["assoc"] = siteconf.assoc_key(acct, j["partition"], j["qos"])
+    if site.get("SQUEUE_ACCOUNT", "assoc") == "share":
+        # Euler maps -A <share> to '<class>/<share>' (normal/es_x, bigmem/es_x): key the job by the share
+        acct = acct.rsplit("/", 1)[-1]
+    # PARTITION_MODE=auto (e.g. ETH Euler): the partition follows the wall time, the share belongs to the account
+    j["assoc"] = siteconf.assoc_key(acct, "" if site.partition_auto() else j["partition"], j["qos"])
     j["tag"] = parse_tag(j["comment"])
     j["workdir"] = os.path.realpath(j["workdir"]) if j["workdir"] else ""
     if j["comment"] == "(null)":
@@ -333,11 +337,18 @@ class Shim(object):
         """Move a pending job to an association with one complete update, then read it back.
         Returns True (applied), False (MOVE-NOT-APPLIED or error) or None (relayed/dry run)."""
         acct, part, _ = siteconf.assoc_triple(assoc, self.site)
+        if not part and not self.site.partition_auto():
+            self.log("WARN", "MOVE-FAILED", id=job["id"], to=assoc, err="no partition (PARTITION_MODE=explicit)")
+            return False
         qos = qos or self.assoc_qos(assoc, extra)
         base = assoc.split("^")[0]
+        need = assoc.split("^", 1)[1] if "^" in assoc else None    # a '^qos' route requires that QoS (pool identity)
         sc_acct = base if self.site.get("SCONTROL_ACCOUNT", "assoc") == "assoc" else acct
-        args = ["update", "JobId=%s" % job["id"], "Partition=%s" % part, "Account=%s" % sc_acct, "QOS=%s" % qos]
-        if part != job.get("partition") and MEM_TAG.search(job.get("features") or ""):
+        # PARTITION_MODE=auto (ETH Euler): Slurm derives the QOS from the account and refuses QOS updates
+        set_qos = not self.site.partition_auto()
+        args = ["update", "JobId=%s" % job["id"]] + (["Partition=%s" % part] if part else []) + \
+            ["Account=%s" % sc_acct] + (["QOS=%s" % qos] if set_qos else [])
+        if part and part != job.get("partition") and MEM_TAG.search(job.get("features") or ""):
             args.append("Features=%s" % strip_mem(job["features"]))
         r = self.act("scontrol", args, "auqjob move %s %s" % (job["id"], assoc), why)
         if r.dry or r.relayed:
@@ -351,7 +362,10 @@ class Shim(object):
             self.log("WARN", "MOVE-NOT-APPLIED", id=job["id"], to=assoc, got="gone")
             return False
         g = got[0]
-        if not (siteconf.assoc_matches(base, g["assoc"]) and g["partition"] == part and g["qos"] == qos):
+        # auto mode writes no QOS=, but a route that requires a QoS still verifies it: a silent no-op with another
+        # QoS is MOVE-NOT-APPLIED and the job stays held on that route; a bare route accepts the scheduler's QoS
+        qos_ok = (g["qos"] == qos) if set_qos else (need is None or siteconf.job_qos(g["assoc"], g["qos"]) == need)
+        if not (siteconf.assoc_matches(base, g["assoc"]) and (not part or g["partition"] == part) and qos_ok):
             self.log("WARN", "MOVE-NOT-APPLIED", id=job["id"], to=assoc,
                      got="%s|%s|%s" % (g["assoc"], g["partition"], g["qos"]))
             return False

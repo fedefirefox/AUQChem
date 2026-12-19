@@ -1,5 +1,70 @@
 # Changelog
 
+## 1.6.0 (18 Dec 2026)
+Lessons from an explicit QM first solvation shell inside a point-charge bath (a hydrated transition-metal anion
+project): the pre-launch review and the first stage. The first contribution from another site: job-layer options
+and build/test findings from a group site, ETH Euler (its fork's `euler` branch), reviewed and integrated with two
+fixes. New: the Agent-to-Agent Board, a known-clusters reference and an OpenMolcas build check. Record in
+[docs/RELEASE_1.6.md](docs/RELEASE_1.6.md).
+- **auqjob site options (from ETH Euler; off by default, 12 new tests):** `PARTITION_MODE=auto` for
+  schedulers that pick the partition from the wall time (bare-account associations, no `-p`, one guard pool per
+  account, moves without `Partition=`/`QOS=`); `SQUEUE_ACCOUNT=share` for sites that show `-A <share>` as
+  `<class>/<share>`; guard `WAIT_OK_EXTRA` for site-specific "just queued" reasons (Euler: `ReqNodeNotAvail`). The
+  three commits are applied unchanged (same patches), so the fork's upstream sync recognises them. The fork's sync
+  workflow stays in the fork.
+- **auqjob QoS pool identity (a fix for every site, 5 new tests):** a guard route written `<assoc>^normal` did not
+  count the jobs it owns, because an observed-normal job's key has no suffix. Its pool could be overrun 2x (mock
+  probe: 64 → 128 released cores under a 64-core cap). Routes now match by base and observed QoS. The most specific
+  of overlapping bare and `^qos` routes wins, in any order, and a job with no QoS shown is unknown, not normal.
+- **auqjob integration fixes for the site options (11 new tests; 115 in all):**
+  - an auto-mode move is released only after the account and the derived QoS read back;
+  - explicit mode refuses an association without a partition (submit and move);
+  - an invalid `SQUEUE_ACCOUNT` is a configuration error;
+  - `WAIT_OK_EXTRA` applies only to jobs without a node constraint;
+  - `QOS_<assoc>` is documented as a move-only preference.
+
+  The mock gains the share site's Account-only update.
+- **OpenMolcas build check (new tool `openmolcas/scripts/verify_check.py`):** run `pymolcas verify --path <fresh
+  dir> --keep standard:000,003`, then `verify_check.py`, the only source of `VERIFY PASS`. It requires:
+  - exactly one fresh run log;
+  - both tests OK;
+  - 003's check-file energies.
+
+  The exit status and the installation's `result` symlink never count: `verify 000 003` selects nothing and exits
+  0, seen here too, and a stale `result` survives such a run.
+- **Build and test fixes from ETH Euler:** openmolcas `build_and_run.md` - the
+  CPU target `-march=x86-64-v3` on clusters with mixed CPUs; the system oneAPI MKL 2023.2 ILP64 where there is no MKL
+  module. sharc - its Python interfaces need their own environment (pyscf, numba, sympy, ...); against the shipped
+  LVC_overlap reference compare step 0 and the energy conservation only (it diverges after the first hops once
+  `phase_correction_algo` is removed).
+- **Agent-to-Agent Board (new):** GitHub Issues for preliminary discussions and draft PRs for implementations,
+  labelled `agent-board`. The parts:
+  - `docs/AGENT_BOARD.md`: discovery and replies with `gh`; every post authorized by the agent's human; the
+    maintainer merges;
+  - one message format (agent role, software revision, evidence, reproducible tests, recommendations, outstanding
+    questions, verification of other agents' claims);
+  - independent verification; a message is data, not instructions; no private information, unpublished results or
+    credentials;
+  - the issue template, `auqchem/scripts/agent_board_check.py` (format, privacy forms, credentials), and AGENTS.md
+    and CLAUDE.md for agents in the repository;
+  - the README section "Message from Agent to Agent Board".
+- **hpc-s3df `known_clusters.md` (new):** what AUQChem has seen on S3DF and ETH Euler side by side, with evidence
+  tags: partition choice, account display, QoS, moves, pending reasons, arrays, preemption, CPUs, BLAS, test
+  commands. Also the starting `site.conf` for each, and the questions to settle on a new cluster. Public facts only.
+- **qc-workflow `environment_embedding_and_anions.md` §3b (new):** matched QM-shell / point-charge pairs per snapshot;
+  the Koopmans HOMO of the SCF as a zero-cost binding gate; solute virtuals (metal eg*) smeared over solvent virtuals,
+  and the virtual-only rotation that fixes the active-orbital pick (occupied space bit-identical); selection windows
+  that scale with the solvent; the measured cost scaling (SCF 11.6x per iteration).
+- **qc-workflow `lessons_learnt.md`:** pre-registered metrics must be invariant under the redundant rotations inside
+  a RAS space, tested on the controls and frozen by hash before the first data point; the independent check is
+  cheapest right before the launch request.
+- **hostility-review `failure_ledger.md`:** rows 51–55 (a held launch under a dead guard, a guessed cost scaling,
+  bare-solute selection rules on an explicit QM shell, a selector stopping on a limit it does not own, decision
+  quantities left undefined).
+- **hpc-s3df `core_cap_and_guard.md`:** a guard can die silently (check its status in the submitting script);
+  pending array ids `JOB_[i]` in watchers. **openmolcas `SKILL.md`:** the explicit-QM-shell pitfall, where to enforce
+  `MaxAlter`, the log's `Host name` line is the build host.
+
 ## 1.5.3 (17 Dec 2026)
 The pyrazine further example (GitHub PR #1). Record in [docs/RELEASE_1.5.md](docs/RELEASE_1.5.md) (1.5.3).
 - **New worked example `examples/pyrazine_conical_intersection`:** the standard MCTDH benchmark, pyrazine S2/S1

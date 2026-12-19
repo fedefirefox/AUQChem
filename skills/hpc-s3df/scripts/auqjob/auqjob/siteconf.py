@@ -23,13 +23,18 @@ DEFAULTS = {
     "PY": "",
     "DEFAULT_ASSOC": "",
     "SCONTROL_ACCOUNT": "assoc",          # assoc: scontrol Account=<account>@<partition>; plain: Account=<account>
-    "SQUEUE_ACCOUNT": "assoc",            # assoc: squeue %a already shows <account>@<partition>; plain: %a = account
+    "SQUEUE_ACCOUNT": "assoc",            # assoc: squeue %a already shows <account>@<partition>; plain: %a = account;
+                                          # share: %a = <class>/<share> (ETH Euler: normal/es_x) -> <share>
     "CMDNOW_EXPIRE_H": "24",
     "SLURM_MODE": "",                     # force local|ssh|relay|mock (else detected)
     "TIME_FACTOR": "1.5",
     "STALE_SNAPSHOT_H": "6",
     "RELAY_HINT": "on a Slurm login node: cd <project>; ./commandNOW.sh",
+    "PARTITION_MODE": "explicit",         # explicit: '<account>@<partition>' pools; auto: the scheduler picks the
+                                          # partition (e.g. from the wall time) and pools are per account
 }
+VALID_PARTITION_MODE = ("explicit", "auto")
+VALID_SQUEUE_ACCOUNT = ("assoc", "plain", "share")
 VALID_PREEMPT = ("cancel", "requeue", "suspend", "off", "none")
 
 
@@ -83,6 +88,10 @@ class Site(object):
             v = self.get("PREEMPT_MODE_%s" % assoc.split("^")[0])
         return (v or "off").lower()
 
+    def partition_auto(self):
+        """PARTITION_MODE=auto: jobs are keyed by account only; sbatch gets -p only when an association names one."""
+        return (self.get("PARTITION_MODE", "explicit") or "explicit").lower() == "auto"
+
     def scrub(self):
         return self.list("EXPORT_SCRUB")
 
@@ -104,6 +113,12 @@ def load(path=None):
             site.errors.append("%s=%s: use one of %s" % (k, v, "|".join(VALID_PREEMPT)))
         if k.startswith("MAX_TIME_") and util.slurm_seconds(v) is None:
             site.errors.append("%s=%s: not a Slurm time" % (k, v))
+    if (site.values.get("PARTITION_MODE") or "explicit").lower() not in VALID_PARTITION_MODE:
+        site.errors.append("PARTITION_MODE=%s: use one of %s" % (site.values.get("PARTITION_MODE"),
+                                                                  "|".join(VALID_PARTITION_MODE)))
+    if (site.values.get("SQUEUE_ACCOUNT") or "assoc") not in VALID_SQUEUE_ACCOUNT:
+        site.errors.append("SQUEUE_ACCOUNT=%s: use one of %s" % (site.values.get("SQUEUE_ACCOUNT"),
+                                                                 "|".join(VALID_SQUEUE_ACCOUNT)))
     if not re.match(r"^\d+$", site.values.get("MAX_ARRAY_INDEX", "")):
         site.errors.append("MAX_ARRAY_INDEX must be an integer")
     return site
@@ -137,9 +152,43 @@ def assoc_key(account, partition, qos=None):
     return a
 
 
-def assoc_matches(configured, job_assoc):
-    """A configured association matches a job's normalized key; '^qos' is compared only when configured."""
+NO_QOS = ("", "(null)")
+
+
+def job_qos(job_assoc, qos=None):
+    """Effective QoS of a job: the '^qos' suffix of its key; else the QoS squeue showed (`qos`, 'normal' included);
+    else 'normal' when no observation is passed (assoc_key drops 'normal', so a key without suffix is normal); None
+    when the observation is missing ('' or '(null)'): unknown, which no QoS-specific route accepts."""
+    if "^" in job_assoc:
+        return job_assoc.split("^", 1)[1]
+    if qos is None:
+        return "normal"
+    q = qos.strip()
+    return None if q in NO_QOS else q
+
+
+def assoc_matches(configured, job_assoc, qos=None):
+    """A configured association matches a job's normalized key. A bare '<account>[@<partition>]' matches every QoS
+    of that base (wildcard); '<base>^<q>' matches only jobs whose effective QoS (job_qos) is q, so an explicit
+    '^normal' route accepts an observed-normal job (whose key has no suffix) and excludes any other or unknown QoS."""
     c = configured.strip()
-    if "^" in c:
-        return c == job_assoc
-    return c == job_assoc.split("^")[0]
+    if "^" not in c:
+        return c == job_assoc.split("^")[0]
+    base, q = c.split("^", 1)
+    return base == job_assoc.split("^")[0] and job_qos(job_assoc, qos) == q
+
+
+def pool_route(routes, job_assoc, qos=None):
+    """The configured route a job's cores count against: the most specific match (a QoS-specific route before a bare
+    one, then the configured order), so overlapping bare and '^qos' routes give disjoint pools. A job whose QoS is
+    unknown counts against the first route with its base (conservative: never left out of the accounting).
+    None if no configured route has its base."""
+    m = [r for r in routes if "^" in r and assoc_matches(r, job_assoc, qos)] or \
+        [r for r in routes if "^" not in r and assoc_matches(r, job_assoc, qos)]
+    if m:
+        return m[0]
+    if job_qos(job_assoc, qos) is None:
+        same = [r for r in routes if r.split("^")[0] == job_assoc.split("^")[0]]
+        if same:
+            return same[0]
+    return None

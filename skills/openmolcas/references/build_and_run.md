@@ -13,13 +13,29 @@ Example A: [case-studies](../../case-studies/SKILL.md).
 ## The shared build [validated]
 - **Version:** OpenMolcas v26.06-890-gb65003763 (git `b65003763f488a3519f88638accba262aa4ef42c`), at `<software-root>/openmolcas/v26.06-mkl-omp`. Several projects use it read-only. Do not rebuild it in place.
 - **Build settings:** Release, `-fdefault-integer-8 -fopenmp -O2`, GNU Fortran from conda-forge (gcc 12.4.0-2), HDF5 from a conda env (libhdf5.so.320).
-- **An ILP64 BLAS is required.** The conda OpenBLAS is LP64. Validated here: Intel MKL 2020u4 ILP64 (`mkl_gf_ilp64`, `mkl_gnu_thread`) from the site's Intel installation (MKL is free of charge under the ISSL). Free alternative: OpenBLAS built with `INTERFACE64=1` [untested here].
+  - **CPU target on clusters with mixed CPUs:** `-march=x86-64-v3` (AVX2/FMA, e.g. with `-mtune=znver3`), never `-march=native` and never AVX-512:
+    a build made on an Intel login node can SIGILL on AMD Zen2/Zen3 compute nodes, and the reverse. [reported 18 Dec 2026 by a group site, ETH Euler,
+    whose builds use exactly this; the same failure class as the PySCF AVX-512 crash validated here, pyscf skill]
+- **An ILP64 BLAS is required.** The conda OpenBLAS is LP64. Validated here: Intel MKL 2020u4 ILP64 (`mkl_gf_ilp64`, `mkl_gnu_thread`) from the site's Intel installation (MKL is free of charge under the ISSL). Also reported working: the system oneAPI MKL 2023.2 ILP64 on a site without an MKL module (ETH Euler; tests 000 and 003 pass) [reported 18 Dec 2026]. Free alternative: OpenBLAS built with `INTERFACE64=1` [untested here].
   - `MKL_DEBUG_CPU_TYPE=5` was set on the AMD EPYC nodes (compute and login); newer MKL releases may ignore it, so it is harmless rather than required.
 - **A `LINALG=Internal` build** is fine for tests, not for production.
-- **Smoke tests after any build or move** [validated 15 Nov 2026]:
-  - run the official `test/standard/000` and `003`; both must end with "Happy landing";
-  - 003 must reproduce its check file (E_SCF −2094.3291546225, RASSCF −2097.01283952, CASPT2 −2097.03130371 Eₕ; these are the test suite's own numbers);
-  - a pipeline's stage 00 should do the build plus this check and print `VERIFY PASS`.
+- **Smoke tests after any build or move** [validated 15 Nov 2026; procedure revised 18 Dec 2026]:
+  ```bash
+  V=$(mktemp -d <scratch>/verify.XXXX)                      # fresh and empty, outside the installation
+  pymolcas verify --path "$V" --keep standard:000,003      # group form; --path = where the results go
+  python3 <auqchem>/skills/openmolcas/scripts/verify_check.py "$V"   # the only source of VERIFY PASS
+  ```
+  - **Never trust the exit status or `$MOLCAS/test/result`.** `pymolcas verify 000 003` looks the tests up in the
+    virtual group `.default`; when that selects nothing it prints "no tests requested, bye!" and still exits 0, and so
+    does a group that does not exist (seen here 18 Dec 2026; reported by a group site, ETH Euler, where the group form
+    ran the tests). Without `--path` the results go inside the installation, where `result` is a symlink to the newest
+    run's log: a run that selected nothing leaves an earlier run's OK lines in place.
+  - `verify_check.py` passes only a result written by this run: exactly one run log in the fresh directory, both
+    `standard:000` and `standard:003` OK (a missing, failed or skipped test fails).
+  - 003 must reproduce its check file (E_SCF −2094.329154622485, RASSCF root 1 −2097.012839519684, CASPT2 root 1
+    −2097.031303709395 Eₕ; the test suite's own numbers). `--keep` keeps the passed test's output
+    (`$V/tmp/standard__003.out`), which `verify_check.py` reads; without it the check fails.
+  - a pipeline's stage 00 should do the build plus this check, and print `VERIFY PASS` only from `verify_check.py`.
 
 ## Patched executables without touching the shared build: an overlay [validated 15 Nov 2026]
 - **Pattern:** an overlay next to the shared build (`<software-root>/openmolcas/v26.06-mkl-omp-crpr`, registered; never inside a project) holds symlinks to every file of the shared build, plus one relinked `rasscf.exe` with the CRPR fix (`mkproj.F90`). The fix ships as [patches/openmolcas/crpr_mkproj_nish.patch](../../../patches/openmolcas/crpr_mkproj_nish.patch) (LGPL-2.1) with `check_patch.sh` (applies / already applied / conflicts) and the overlay or rebuild recipe in [patches/openmolcas/README.md](../../../patches/openmolcas/README.md). See core_hole_states.md.

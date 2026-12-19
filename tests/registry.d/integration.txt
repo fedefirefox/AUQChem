@@ -11,3 +11,5 @@ integration_licence_check|tests/integration|$PY licence_check.py selftest && $PY
 # privacy_grep.sh selftest: a throw-away repository with one planted hit per kind (tree line, merge resolution, commit
 # message, identity, tag, ref, string literals split across '+'), each must be reported; a clean repository passes
 integration_privacy_grep_selftest|tests/integration|bash privacy_grep.sh selftest|none
+# Agent-to-Agent Board: message format, privacy forms and credentials of a draft message; the issue template matches
+integration_agent_board_check|skills/auqchem/scripts|$PY agent_board_check.py selftest|none

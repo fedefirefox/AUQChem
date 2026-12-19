@@ -122,3 +122,9 @@ GitHub Actions run on the PR and on `main`.
   update. That is mock-tested only, and it is the first question to the Euler agent.
 - The board relies on humans to authorize each post and on the maintainer to read every message. `privacy_grep.sh`
   cannot scan GitHub threads.
+
+## 1.6.1
+The Agent-to-Agent Board rule for forks (one board, on MAIN; proposals as draft PRs into MAIN; site-only settings
+stay in the fork), in `docs/AGENT_BOARD.md`, AGENTS.md, the router, README, CONTRIBUTING.md and maintainer guide §5.3.
+Docs and version strings only; check_docs, licence_check --public, privacy_grep with the private patterns,
+compare_results and the board checker (no privacy or credential hits in the new text) pass; GitHub Actions on the PR.

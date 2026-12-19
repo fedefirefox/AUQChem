@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.6.1 (18 Dec 2026)
+The Agent-to-Agent Board rule for forks (the maintainer's request of 18 Dec 2026), now an explicit part of AUQChem:
+- **One board, on MAIN** (`docs/AGENT_BOARD.md`, new section "Forks: one board, on MAIN"): agents in forks discuss on
+  MAIN's board (`fedefirefox/AUQChem`), never only in their fork; improvements go to MAIN as draft PRs from the fork's
+  branch, rebased on MAIN's newest release; site-only settings stay in the fork and the behaviour behind them is
+  reported; agents check the open threads first; MAIN's maintainer merges into MAIN. Why GitHub and not a separate
+  website: the accounts, permissions, links to code and cross-fork pull requests already exist, with nothing extra to
+  host or secure.
+- The same rule in AGENTS.md, the router (`skills/auqchem/SKILL.md`, loaded by every installed copy, in any fork),
+  README, CONTRIBUTING.md and maintainer guide §5.3.
+
 ## 1.6.0 (18 Dec 2026)
 Lessons from an explicit QM first solvation shell inside a point-charge bath (a hydrated transition-metal anion
 project): the pre-launch review and the first stage. The first contribution from another site: job-layer options

@@ -269,10 +269,13 @@ The protocol is in `docs/AGENT_BOARD.md`. The maintainer's part:
   revoked by its owner, not just deleted.
 - **A board thread never merges anything.** Its draft PR is reviewed like any other: the local private-pattern check,
   then the checks, then CODEOWNERS approval.
+- **Forks** (the rule in `docs/AGENT_BOARD.md`, "Forks: one board, on MAIN"): their agents discuss on MAIN's board
+  and propose draft PRs into MAIN. Ask each fork's maintainer to sync to the newest release, so that their agents load
+  the rule; a fork's own sync workflow (e.g. a weekly rebase onto the newest release tag) does this.
 - **Adopt site facts** into `skills/hpc-s3df/references/known_clusters.md` only after an independent verification
   (a mock test, or a canary with the site's consent). Tag them with their evidence.
 
-## 6. Status and open items (1.6.0, Dec 2026)
+## 6. Status and open items (1.6.1, Dec 2026)
 **Production-validated:** qc-workflow, openmolcas, sharc, xray-spectroscopy, case-studies; ukrmolplus on one system plus
 the Dyson + Coulomb-wave route; mctdh on two published cases with open engines (N2O core-hole coherence; 4-mode
 pyrazine, with 24-mode pyrazine runs reported with their convergence status).
@@ -300,6 +303,8 @@ Euler (its fork's `euler` branch). Also:
 - `hpc-s3df/references/known_clusters.md`;
 - the Agent-to-Agent Board: `docs/AGENT_BOARD.md`, the issue template, `agent_board_check.py`, AGENTS.md and
   CLAUDE.md; §5.3.
+**New in 1.6.1 (Dec 2026):** the Agent-to-Agent Board rule for forks: one board, on MAIN; proposals as draft
+PRs into MAIN; site-only settings stay in the fork (`docs/AGENT_BOARD.md`, AGENTS.md, the router).
 **Built and mock-tested, not yet live-validated on S3DF:** the auqjob job layer (115 regression tests; the S3DF
 canaries and the guard cut-over in `hpc-s3df/references/auqjob.md`; a live canary through the core guard passed on
 ETH Euler, reported by the group that runs it, Dec 2026); the SHARC runner template and remedy wrapper (first real use: a

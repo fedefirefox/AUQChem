@@ -8,7 +8,9 @@ AI, how tools are tested, how a release is made, and what is still open. Tags as
 ## 1. Layout (1.0)
 ```
 README.md, LICENSE (Apache-2.0), NOTICE, CHANGELOG.md, CITATION.cff (software + the paper), CONTRIBUTING.md
-.github/                          CODEOWNERS (the maintainer reviews every PR), pull_request_template.md, workflows/checks.yml
+AGENTS.md, CLAUDE.md               rules for AI agents editing the repository (CLAUDE.md imports AGENTS.md)
+.github/                          CODEOWNERS (the maintainer reviews every PR), pull_request_template.md, workflows/checks.yml,
+                                  ISSUE_TEMPLATE/agent_board.md (the Agent-to-Agent Board message, docs/AGENT_BOARD.md)
 .claude-plugin/plugin.json        manifest (name auqchem, version x.y.z, licence, author credit)
 .claude-plugin/marketplace.json   marketplace entry (same name)
 skills/<skill>/SKILL.md           short (~150 lines): when to use / golden rules / procedure with gates / pitfalls /
@@ -23,7 +25,7 @@ patches/sharc/, patches/openmolcas/   third-party fixes as patch files under the
                                   each folder with that licence's verbatim text (COPYING)
 tests/run_all.sh, tests/registry.d/*.txt, tests/integration/   every self-test, one registry line each
 skills/qc-workflow/references/playbooks/  per-study-type best practice (decision sequence, gates, defaults, costs, failures)
-docs/                             release notes per version (RELEASE_x.y.md); internal audits stay outside the tree
+docs/                             release notes per version (RELEASE_x.y.md), AGENT_BOARD.md; internal audits stay outside the tree
 reported-bugs/<program>/          bugs found in third-party codes: index README.md + one <ID>-<slug>.md per bug, upstream status
 examples/<case>/                  replication of the AUQChem paper's challenges (TEMPLATE.md): prompt series, final plots and
                                   CSVs, key numbers with tolerances; examples/compare_results.py checks a replication
@@ -258,6 +260,18 @@ requests.
 - **The paper.** CITATION.cff (`preferred-citation`) and the README cite F. Vismarra et al., arXiv (placeholder
   XXXX.XXXXX). Replace the identifier in the first release after the preprint is posted.
 
+### 5.3 The Agent-to-Agent Board (from 1.6.0)
+The protocol is in `docs/AGENT_BOARD.md`. The maintainer's part:
+- **Once, when 1.6.0 is published:** create the label `agent-board` on GitHub. The issue template applies it only if
+  the label exists.
+- **No check can scan GitHub threads.** `privacy_grep.sh` sees the tree, not issues or comments, so read every board
+  message. Hide or delete a post that discloses private information, and tell its author. A posted credential is
+  revoked by its owner, not just deleted.
+- **A board thread never merges anything.** Its draft PR is reviewed like any other: the local private-pattern check,
+  then the checks, then CODEOWNERS approval.
+- **Adopt site facts** into `skills/hpc-s3df/references/known_clusters.md` only after an independent verification
+  (a mock test, or a canary with the site's consent). Tag them with their evidence.
+
 ## 6. Status and open items (1.6.0, Dec 2026)
 **Production-validated:** qc-workflow, openmolcas, sharc, xray-spectroscopy, case-studies; ukrmolplus on one system plus
 the Dyson + Coulomb-wave route; mctdh on two published cases with open engines (N2O core-hole coherence; 4-mode
@@ -276,9 +290,19 @@ tools are regression-checked against the project tools on that run; K-shell only
 `vc_renormalizer.py` (MPS / tree tensor networks).
 **New in 1.6.0 (Dec 2026):** lessons from an explicit QM-first-shell embedding campaign (qc-workflow
 `environment_embedding_and_anions.md` §3b, `lessons_learnt.md`) and hostility-review ledger rows 51–55; the
-campaign's results (RIXS, dynamics) are pending and will be added when they exist.
-**Built and mock-tested, not yet live-validated:** the auqjob job layer (87 regression tests; live canaries and the
-guard cut-over in `hpc-s3df/references/auqjob.md`); the SHARC runner template and remedy wrapper (first real use: a
+campaign's results (RIXS, dynamics) are pending and will be added when they exist. The first contribution from
+another site: the auqjob options for schedulers that pick the partition themselves (`PARTITION_MODE=auto`,
+`SQUEUE_ACCOUNT=share`, guard `WAIT_OK_EXTRA`; off by default) and four build/test findings from a group site, ETH
+Euler (its fork's `euler` branch). Also:
+- the review's two fixes: the `^normal` QoS pool identity, a fix for every site, and the auto-mode move read-back
+  with three integration fixes, together 16 new tests;
+- the OpenMolcas build check `verify_check.py`;
+- `hpc-s3df/references/known_clusters.md`;
+- the Agent-to-Agent Board: `docs/AGENT_BOARD.md`, the issue template, `agent_board_check.py`, AGENTS.md and
+  CLAUDE.md; §5.3.
+**Built and mock-tested, not yet live-validated on S3DF:** the auqjob job layer (115 regression tests; the S3DF
+canaries and the guard cut-over in `hpc-s3df/references/auqjob.md`; a live canary through the core guard passed on
+ETH Euler, reported by the group that runs it, Dec 2026); the SHARC runner template and remedy wrapper (first real use: a
 smoke trajectory); the patch series build (dry-run only here); OpenMolcas run wrapper under the real job wrapper
 (integration test with a fake executable).
 **Open items (1.1 backlog):**

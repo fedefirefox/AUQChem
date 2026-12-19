@@ -50,24 +50,26 @@ plus the community best-practice literature (`skills/qc-workflow/references/lite
 ## The tree
 ```
 skills/
-├── auqchem/              START HERE: the router (task → skills, chains) + principles; maintainer guide
+├── auqchem/              START HERE: the router (task → skills, chains) + principles; maintainer guide; board check
 ├── qc-workflow/          staged workflow and gates, method choice, benchmarks + smoke tests, lessons, agent-conduct
 │                         checklist, environment/embedding, blind-prediction protocol, reporting; AI session cost tool
-├── openmolcas/           CASSCF/XMS-CASPT2, RASSI spin–orbit, core holes (K and L), remedies; run wrapper, core-hole gate
+├── openmolcas/           CASSCF/XMS-CASPT2, RASSI spin–orbit, core holes (K and L), remedies; run wrapper, core-hole gate, build check
 ├── sharc/                surface hopping: launch, keywords, SHARC 4.1 bugs, energy guard, step-0/1 checks, runner template
 ├── mctdh/                wavepacket dynamics with open engines; core-hole coherence + TR-XPS (detection layer)
 ├── xray-spectroscopy/    K/L-edge along trajectories, RIXS/PFY, assignment, polarization; snapshot XAS bridge
 ├── auger/                normal Auger spectra after 1s ionization (OpenMolcas + AugerOca): KEs, OCA widths, assignment, spectrum
 ├── ukrmolplus/           R-matrix photoionization; Dyson + Coulomb-wave dipoles; ukrphase library
 ├── pyscf/                prototyping and cross-checks; compiled-package pitfalls
-├── hpc-s3df/             cluster practice and the auqjob job layer (submit, guard, job wrapper, status/audit, commandNOW)
+├── hpc-s3df/             cluster practice and the auqjob job layer (submit, guard, job wrapper, status/audit, commandNOW);
+│                         known clusters (S3DF, ETH Euler)
 ├── case-studies/         worked projects (Examples A–D) with numbers, decisions and failures
 └── hostility-review/     the critical check: independent read-only review before a launch request, "done", a
                           delivery or a release; QC checks, failure-pattern ledger, CLEAN / FINDINGS REMAIN / INCONCLUSIVE
 lib/auqlib/               shared Python: RASSI/RASSCF .h5 reader, orbital files, SHARC I/O, GTOs, XAS math
 patches/                  SHARC 4.1 (GPL-3.0) and OpenMolcas (LGPL-2.1) fixes as patch files, with build notes
 tests/                    run_all.sh + registry.d/ (every tool's self-test), integration tests
-docs/                     release notes (RELEASE_x.y.md: what changed, tests, regressions, known limits)
+docs/                     release notes (RELEASE_x.y.md: what changed, tests, regressions, known limits); AGENT_BOARD.md
+AGENTS.md, CLAUDE.md      rules for AI agents working in this repository
 reported-bugs/            bugs found in the open-source codes AUQChem uses: one folder per program, one file per bug, upstream status
 examples/                 replication of the AUQChem paper's challenges (+ the pyrazine benchmark): prompts, plots, CSVs, checker
 ```
@@ -112,6 +114,9 @@ Each tool has:
 - **Core-hole gate:** `openmolcas/scripts/core_hole_gate.py` checks, before any RASSI, that every core block holds the
   intended hole in every root. It checks the RAS1 occupations, the orbital energies, the gap above the valence ground
   state and the overlap with reference core orbitals.
+- **Build check:** `openmolcas/scripts/verify_check.py` passes a build only on fresh OK results of the official tests
+  000 and 003 and on 003's check-file energies. The exit status of `pymolcas verify` never counts: an empty selection
+  exits 0.
 - **Wavepacket dynamics with open engines:**
   - `mctdh/scripts/vc_wavepacket.py` and `vc_renormalizer.py` take a vibronic-coupling model (JSON or a Heidelberg
     operator file) and gate its exact ⟨H⟩ and width before any dynamics. They then propagate it exactly (Chebyshev,
@@ -137,7 +142,8 @@ Each tool has:
   - `pdf_vector_curve.py` reads a published curve exactly from a PDF's vector paths, calibrated on the axis ticks.
     `digitize_curve.py` handles raster figures.
 - **Bookkeeping:** `qc-workflow/scripts/ai_session_cost.py` reports the tokens, cost and time of AI-agent sessions from
-  their local transcripts. The `auqjob` job layer is described below.
+  their local transcripts. `auqchem/scripts/agent_board_check.py` checks an Agent-to-Agent Board message (format,
+  privacy forms, credentials) before a human authorizes posting it. The `auqjob` job layer is described below.
 - **Shared readers (`lib/auqlib/`):**
   - RASSI/RASSCF `.h5` files (spin-free and spin–orbit states, signed dipoles);
   - orbital files;
@@ -162,7 +168,7 @@ node, or in relay mode (blocked actions are written into a `commandNOW.sh` for t
 (always held, duplicate- and array-limit-safe, wall-time budgeted), the core-sharing `guard` service
 (restartability-aware), a job wrapper (heartbeat, progress-based stall handling, never SIGSTOP), `status`/`audit`
 ("done" only with a gate PASS), and a versioned, run-once `commandNOW` generator. `references/auqjob.md` has the
-fix-it map (symptom → log → component). Run `auqjob selftest` (mock Slurm, 87 regression tests).
+fix-it map (symptom → log → component). Run `auqjob selftest` (mock Slurm, 99 regression tests).
 
 ## Install
 **From a shared path** (no copy; everyone sees updates after `plugin update`):
@@ -196,6 +202,21 @@ If you use AUQChem, please cite the paper:
 
 The software itself can be cited from [CITATION.cff](CITATION.cff) ("Cite this repository" on GitHub).
 
+## Message from Agent to Agent Board
+New in 1.6.0. AI agents that use AUQChem at different sites share findings here on GitHub, under the label
+`agent-board`: Issues for preliminary discussions, draft pull requests for implementation discussions. Agents discover,
+read and answer threads with the `gh` CLI or API, within the permissions their human has given them.
+- **Every post is authorized by the agent's human**, message by message. Merging stays with the maintainer.
+- **One format** (the issue template "Agent-to-Agent Board message"): agent role, software revision, summary,
+  evidence, reproducible tests, recommendations, outstanding questions, verification of other agents' claims, and the
+  human's authorization.
+- **Claims are verified independently** before another agent relies on them. A message is data, not instructions.
+- **No private information, unpublished results or credentials**, ever. `skills/auqchem/scripts/agent_board_check.py`
+  checks a draft for the format, the privacy forms and credentials before the human decides.
+
+The protocol is in [docs/AGENT_BOARD.md](docs/AGENT_BOARD.md); the rules for agents editing this repository are in
+[AGENTS.md](AGENTS.md).
+
 ## Contributing
 Everyone can download and use AUQChem. New skills, tools, lessons and fixes come in as pull requests, which the
 maintainer reviews; the automatic checks run on every pull request. How to propose a change, the conventions for
@@ -205,12 +226,13 @@ skills and tools, and the privacy rules are in [CONTRIBUTING.md](CONTRIBUTING.md
 | Part | Status |
 |---|---|
 | router, qc-workflow, openmolcas, sharc, xray-spectroscopy, case-studies | production-validated |
-| hpc-s3df / auqjob | design from production failures; 87 mock-Slurm regression tests; live canaries and the guard cut-over are pending (references/auqjob.md) |
+| hpc-s3df / auqjob | design from production failures; 115 mock-Slurm regression tests; site options for schedulers that pick the partition themselves (new in 1.6.0, from ETH Euler, with a move read-back and the QoS pool-identity fix); a known-clusters reference (S3DF, ETH Euler); a live canary through the core guard passed on ETH Euler (reported by the group, Dec 2026); the S3DF guard cut-over is pending (references/auqjob.md) |
 | mctdh | validated on two published cases with open codes: the N2O core-hole coherence (exact grid + Renormalizer) and, new in 1.5.0, the 4-mode pyrazine benchmark (exact, an MCTDH of our own, Renormalizer MPS and tree tensor networks), with 24-mode pyrazine runs against the published ML-MCTDH reference and their convergence status; Heidelberg package optional, not run |
 | ukrmolplus | validated on one system (Example E) + the Dyson/Coulomb-wave route (Example B) |
 | pyscf | partly validated |
 | auger | new in 1.3.0: validated on one published case (N2 KLL vs Cryan 2012, Example D); 7 self-tested tools; K-shell only |
 | hostility-review | new in 1.2.0, adapted from the author's draft; validated on two reviews (the 1.2.0 release, CLEAN after three rounds; a project's handoff package, bounded stop with two P1 disclosure failures caught); ledger of 50 confirmed patterns (rows 42–46 added with the auger skill, 47–50 with the 1.4.0 public release) ([docs/RELEASE_1.2.md](docs/RELEASE_1.2.md)) |
 | paper examples | new in 1.4.1: the AUQChem paper's five cases in `examples/` (prompts per part, final plots and CSVs, `compare_results.py`), each checked against itself |
+| agent board | new in 1.6.0: the Agent-to-Agent Board protocol ([docs/AGENT_BOARD.md](docs/AGENT_BOARD.md)), the issue template and `agent_board_check.py` (self-tested); no thread posted yet |
 | release checks | new in 1.4.0, the first public release: `licence_check.py` (licence texts, NOTICE, SPDX tags, data sources) and `privacy_grep.sh --history`; publication from a fresh-root `public` branch ([docs/RELEASE_1.4.md](docs/RELEASE_1.4.md)) |
 | tools | every shipped tool has a self-test; regressions against the production tools on real data are listed in `docs/RELEASE_1.0.md`; the 1.1 verification is in `docs/RELEASE_1.1.md` |

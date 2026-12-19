@@ -5,7 +5,8 @@ description: Normal (non-resonant) Auger-Meitner electron spectra of molecules a
 # Auger–Meitner electron spectra of molecules (normal Auger after 1s ionization)
 
 Built from one project and validated on one published case (Dec 2026): N2 KLL against Cryan et al., *J. Phys. B* 45,
-055601 (2012) → [case-studies Example D](../case-studies/references/example_D_n2_kll_auger.md). Method detail:
+055601 (2012) → [case-studies Example D](../case-studies/references/example_D_n2_kll_auger.md); worked example with prompts and
+checks: [examples/n2_kll_auger](../../examples/n2_kll_auger/README.md). Method detail:
 [references/auger_spectra.md](references/auger_spectra.md); tools: [references/scripts_auger.md](references/scripts_auger.md).
 
 **Status tags:** [validated <date, case>], [literature], [general guidance], [pending].

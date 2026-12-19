@@ -1,0 +1,6 @@
+{
+  "case": "n2_kll_auger",
+  "curves": [
+    {"file": "results/n2_kll_spectrum.csv", "x": "KE_eV", "y": "I_unshifted", "metric": "pearson", "tol": 0.99, "prompt": "P2"}
+  ]
+}

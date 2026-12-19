@@ -1,0 +1,16 @@
+# Headline numbers of the N2 KLL normal Auger example (N 1s ionization, N2 2+ final states).
+# computed with AUQChem (auger skill: auger_mol.py, AugerOca with the McGuire table of PyPI auger-oca 2.0.0, auger_assign.py, auger_spectrum.py; MS-RASPT2(IPEA 0, imag 0.25)/ANO-RCC-VQZP, DKH2, localized N 1s hole). Date: 2026-12-19.
+# Column prompt: the part of PROMPTS.md that produces the number.
+name,value,unit,tol_abs,tol_rel,level_of_theory,figure,prompt
+IE_1s,409.572,eV,0.05,,"MS-RASPT2/ANO-RCC-VQZP, relaxed localized N 1s hole (G5: measured 409.98 eV)",text,P1
+gamma_total,94.6578,meV,,0.05,"OCA widths summed, McGuire table (lifetime 7.0 fs)",text,P1
+KE_X,367.086,eV,0.05,,"KE of the X 1Sg+ line, unshifted",fig_n2_kll_lines,P1
+KE_1Pu,364.522,eV,0.05,,"KE of the 1Pu line, unshifted",fig_n2_kll_lines,P1
+KE_1Sg2su,357.497,eV,0.05,,"KE of the 1Sg+ (2su)-2 line, unshifted",fig_n2_kll_lines,P1
+median_abs_dKE_robust,0.2365,eV,0.03,,median |KE - Cryan 2012| over the 4 lines both experiments agree on,fig_n2_kll_lines,P1
+rms_rel_all,0.21566,eV,0.03,,"RMS of KE relative to X vs Cryan 2012, all 9 lines",fig_n2_kll_lines,P1
+rms_rel_all_sorensen,0.769776,eV,0.05,,the same vs Sorensen 2008 (their older assignment),fig_n2_kll_lines,P1
+mean_signed_dKE,0.161256,eV,0.03,,mean KE - Cryan 2012 over the 9 lines (no shift applied),fig_n2_kll_lines,P1
+shift_robust,-0.12065,eV,0.03,,the one labelled shift (minus the mean error of the 4 robust lines),fig_n2_kll_spectrum,P2
+fwhm_vib_X,0.485137,eV,0.1,,"reflection-approximation FWHM of X 1Sg+, R +- 0.02 A",fig_n2_kll_spectrum,P2
+fwhm_vib_1Pu,1.3644,eV,0.1,,"reflection-approximation FWHM of 1Pu, R +- 0.02 A",fig_n2_kll_spectrum,P2

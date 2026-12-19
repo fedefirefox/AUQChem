@@ -128,3 +128,14 @@ The Agent-to-Agent Board rule for forks (one board, on MAIN; proposals as draft 
 stay in the fork), in `docs/AGENT_BOARD.md`, AGENTS.md, the router, README, CONTRIBUTING.md and maintainer guide §5.3.
 Docs and version strings only; check_docs, licence_check --public, privacy_grep with the private patterns,
 compare_results and the board checker (no privacy or credential hits in the new text) pass; GitHub Actions on the PR.
+
+## 1.6.2
+The N2 KLL Auger example and the highlight figures. The example's shipped numbers come from the production run of
+case-studies Example D (equilibrium + R ± 0.02 Å, McGuire table) through the shipped `auger_assign.py` and
+`auger_spectrum.py` (1.6.1): all 9 states assigned as in Example D; robust median 0.2365 eV, all-line relative RMS
+0.216 eV (Sorensen 0.770 eV), mean signed +0.161 eV; r = 0.870 / 0.928; Γ_total 94.7 meV. The production results files
+carry the hole labels of the project's older driver (`2su`, `pi_u`, ...); they were relabelled to the shipped
+driver's (`su_s`, `pu`, ...) before the shipped tools ran: with the old labels the hole-vector term is empty and one
+triplet (³Πg) is assigned by energy alone (+3.0 eV). A rerun with the shipped `collect` writes the shipped labels; `auger_assign.py` now refuses a file whose labels do not
+match the reference (selftest +2 checks; the old production file is refused, the relabelled one runs).
+`make_results.py selftest` PASS; `compare_results` passes the shipped case against its own reference run.

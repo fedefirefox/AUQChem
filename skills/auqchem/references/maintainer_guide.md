@@ -275,7 +275,7 @@ The protocol is in `docs/AGENT_BOARD.md`. The maintainer's part:
 - **Adopt site facts** into `skills/hpc-s3df/references/known_clusters.md` only after an independent verification
   (a mock test, or a canary with the site's consent). Tag them with their evidence.
 
-## 6. Status and open items (1.6.1, Dec 2026)
+## 6. Status and open items (1.6.2, Dec 2026)
 **Production-validated:** qc-workflow, openmolcas, sharc, xray-spectroscopy, case-studies; ukrmolplus on one system plus
 the Dyson + Coulomb-wave route; mctdh on two published cases with open engines (N2O core-hole coherence; 4-mode
 pyrazine, with 24-mode pyrazine runs reported with their convergence status).
@@ -305,6 +305,8 @@ Euler (its fork's `euler` branch). Also:
   CLAUDE.md; §5.3.
 **New in 1.6.1 (Dec 2026):** the Agent-to-Agent Board rule for forks: one board, on MAIN; proposals as draft
 PRs into MAIN; site-only settings stay in the fork (`docs/AGENT_BOARD.md`, AGENTS.md, the router).
+**New in 1.6.2 (Dec 2026):** the N2 KLL Auger example (`examples/n2_kll_auger`, from case-studies Example D) and
+the highlight figures (Auger, pyrazine) in the README and `examples/README.md`.
 **Built and mock-tested, not yet live-validated on S3DF:** the auqjob job layer (115 regression tests; the S3DF
 canaries and the guard cut-over in `hpc-s3df/references/auqjob.md`; a live canary through the core guard passed on
 ETH Euler, reported by the group that runs it, Dec 2026); the SHARC runner template and remedy wrapper (first real use: a

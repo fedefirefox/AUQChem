@@ -1,0 +1,13 @@
+# The 9 computed lines assigned (spin, irrep, hole vector) to the measured N2 KLL lines of Cryan et al., J. Phys. B 45, 055601 (2012), Table 1 (published values not repeated here).
+# computed with AUQChem (auger skill: auger_mol.py, AugerOca with the McGuire table of PyPI auger-oca 2.0.0, auger_assign.py, auger_spectrum.py; MS-RASPT2(IPEA 0, imag 0.25)/ANO-RCC-VQZP, DKH2, localized N 1s hole). Date: 2026-12-19.
+# Feeds fig_n2_kll_lines.
+state,mult,irrep,root,KE_calc_eV,gamma_meV,dominant_root_weight
+X1Sg+,singlet,a1,1,367.0861,4.7201,0.992
+3Su+,triplet,a1,1,365.6603,0.5616,0.993
+1Pu,singlet,b1,1,364.5224,15.8457,0.999
+3Pg,triplet,b1,2,363.2032,2.3301,0.997
+1Sg+(1pu-2),singlet,a1,3,362.774,8.1458,0.997
+1Dg,singlet,a2,1,362.7863,12.7418,0.999
+1Pg,singlet,b1,2,360.557,12.1404,0.998
+1Su+,singlet,a1,4,359.1655,7.8442,0.999
+1Sg+(2su-2),singlet,a1,5,357.4965,3.0028,0.984

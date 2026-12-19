@@ -16,7 +16,8 @@ Markdown that people can read directly:
 
 The content comes from production projects (Nov–Dec 2026). The skills describe them through worked examples that hold
 methods and lessons; `examples/` adds the replication of the AUQChem paper's four challenges, with prompt series, final
-plots and final CSVs, and one further benchmark example, pyrazine MCTDH ([examples/README.md](examples/README.md)).
+plots and final CSVs, and two further benchmark examples, pyrazine MCTDH and the N2 KLL Auger spectrum
+([examples/README.md](examples/README.md)).
 The worked examples:
 - **Example A:** core–valence transition dipoles at a fixed geometry;
 - **Example B:** a published core-hole-coherence + TR-XPS case reproduced with open codes;
@@ -25,6 +26,16 @@ The worked examples:
 - **Example E:** inner-shell photoionization dipoles with UKRmol+ (in `skills/ukrmolplus/references/`);
 
 plus the community best-practice literature (`skills/qc-workflow/references/literature.md`).
+
+## Highlights
+<img src="examples/n2_kll_auger/results/fig_n2_kll_spectrum.png" width="49%" alt="N2 KLL Auger spectrum"> <img src="examples/pyrazine_conical_intersection/results/fig_pyr4_engines.png" width="49%" alt="Pyrazine engines">
+
+- **Left: the N2 KLL Auger spectrum** after N 1s ionization, from first principles with nothing fitted. All 9 measured
+  lines are within −0.23 to +0.30 eV of the published positions (ticks), and the spectrum correlates with the
+  measured one at r = 0.87 ([examples/n2_kll_auger](examples/n2_kll_auger/README.md)).
+- **Right: the pyrazine S2/S1 conical intersection.** Four independent engines (an exact grid, AUQChem's own MCTDH,
+  an MPS and a tree tensor network) agree to 10⁻⁴ on the standard benchmark
+  ([examples/pyrazine_conical_intersection](examples/pyrazine_conical_intersection/README.md)).
 
 ## Principles
 1. **Free by default.** Every pipeline runs on free software. Restricted or commercial codes are optional and never needed for a step.
@@ -224,7 +235,7 @@ Everyone can download and use AUQChem. New skills, tools, lessons and fixes come
 maintainer reviews; the automatic checks run on every pull request. How to propose a change, the conventions for
 skills and tools, and the privacy rules are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
-## Status (1.6.1, 18 Dec 2026)
+## Status (1.6.2, 19 Dec 2026)
 | Part | Status |
 |---|---|
 | router, qc-workflow, openmolcas, sharc, xray-spectroscopy, case-studies | production-validated |
@@ -234,7 +245,7 @@ skills and tools, and the privacy rules are in [CONTRIBUTING.md](CONTRIBUTING.md
 | pyscf | partly validated |
 | auger | new in 1.3.0: validated on one published case (N2 KLL vs Cryan 2012, Example D); 7 self-tested tools; K-shell only |
 | hostility-review | new in 1.2.0, adapted from the author's draft; validated on two reviews (the 1.2.0 release, CLEAN after three rounds; a project's handoff package, bounded stop with two P1 disclosure failures caught); ledger of 50 confirmed patterns (rows 42–46 added with the auger skill, 47–50 with the 1.4.0 public release) ([docs/RELEASE_1.2.md](docs/RELEASE_1.2.md)) |
-| paper examples | new in 1.4.1: the AUQChem paper's five cases in `examples/` (prompts per part, final plots and CSVs, `compare_results.py`), each checked against itself |
+| paper examples | new in 1.4.1: the AUQChem paper's five cases in `examples/`, plus two further examples (pyrazine MCTDH, 1.5.0; N2 KLL Auger, 1.6.2) (prompts per part, final plots and CSVs, `compare_results.py`), each checked against itself |
 | agent board | new in 1.6.0 (the rule for forks in 1.6.1): the Agent-to-Agent Board protocol ([docs/AGENT_BOARD.md](docs/AGENT_BOARD.md)), the issue template and `agent_board_check.py` (self-tested); no thread posted yet |
 | release checks | new in 1.4.0, the first public release: `licence_check.py` (licence texts, NOTICE, SPDX tags, data sources) and `privacy_grep.sh --history`; publication from a fresh-root `public` branch ([docs/RELEASE_1.4.md](docs/RELEASE_1.4.md)) |
 | tools | every shipped tool has a self-test; regressions against the production tools on real data are listed in `docs/RELEASE_1.0.md`; the 1.1 verification is in `docs/RELEASE_1.1.md` |

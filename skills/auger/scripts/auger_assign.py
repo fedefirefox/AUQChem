@@ -23,8 +23,10 @@ Usage: auger_assign.py RESULTS REFCSV OUTDIR [--measured CSV | --no-reference RE
                        [--ref-state S] [--xlim LO HI]
        auger_assign.py selftest
 Outputs: OUTDIR/<tag>_assignment.csv, <tag>_scores.json, 11_<tag>_lines.{png,pdf}, 11_<tag>_lines_data.csv
+Refuses when a hole label of the reference never occurs in the results (another driver version or a typo would
+otherwise turn the assignment into an energy ranking).
 Tested 2026-12-11: selftest (Pi pair, Delta pair near-degenerate with a Sigma+, satellites, scores, the refusal and the
-stamp). Regression on the N2 KLL run of Example D: the same state -> root assignment as the project tool for all 9
+stamp). 2026-12-19: the label-gap refusal (older-driver labels). Regression on the N2 KLL run of Example D: the same state -> root assignment as the project tool for all 9
 states, KE and summed widths equal to rounding (5e-4), robust median 0.2365 eV identical; the relative RMS is 0.312 eV
 here (relative energies from the absolute values) vs 0.307 eV in the project tool (the paper's rounded Rel. column).
 Provenance: generalized from a project comparison script (N2 KLL vs Cryan et al. 2012).
@@ -53,6 +55,15 @@ def read_reference(path):
 def hdist(h, t):
     keys = set(h) | set(t)
     return float(sum(abs(h.get(k, 0.0) - t.get(k, 0.0)) for k in keys))
+
+
+def label_gap(lines, ref):
+    """Hole labels the reference targets use but no computed line has: with no shared label the L1 hole cost carries
+    no information and the assignment silently falls back to energy order (19 Dec 2026: a results file of an older
+    driver, labels 2su/pi_u, put the N2 3Pi_g line 3.0 eV off)."""
+    have = {k for ln in lines for k in ln.get('holes', {})}
+    want = {k for r in ref for k in r['holes']}
+    return sorted(want - have), sorted(have)
 
 
 def assign(lines, ref):
@@ -238,6 +249,14 @@ def selftest():
         rc = os.system(f'{sys.executable} {os.path.abspath(__file__)} {res} {ref} {td} --no-reference "selftest" '
                        f'--tag t > /dev/null 2>&1')
         check('--no-reference: runs and writes the stamped figure', rc == 0 and os.path.exists(os.path.join(td, '11_t_lines.png')))
+        old = [dict(ln, holes={{'sg_p': '3sg', 'su_s': '2su', 'pu': 'pi_u', 'pg': 'pi_g'}[k]: v for k, v in ln['holes'].items()})
+               for ln in lines]                                  # the labels of an older driver
+        json.dump(dict(lines=old), open(res, 'w'))
+        check('label_gap names the unmatched labels', label_gap(old, R)[0] == ['pu', 'sg_p', 'su_s'])
+        rc = os.system(f'{sys.executable} {os.path.abspath(__file__)} {res} {ref} {td} --no-reference "selftest" '
+                       f'--tag t2 > /dev/null 2>&1')
+        check('refuses when no reference hole label occurs in the results', rc != 0 and
+              not os.path.exists(os.path.join(td, 't2_assignment.csv')))
     print('SELFTEST', 'PASS' if ok else 'FAIL')
     return 0 if ok else 1
 
@@ -261,6 +280,11 @@ def main():
     os.makedirs(a.outdir, exist_ok=True)
     lines = json.load(open(a.results))['lines']
     ref = read_reference(a.reference)
+    gap, have = label_gap(lines, ref)
+    if gap:
+        sys.exit(f'REFUSE: the reference hole labels {gap} never occur in the computed hole vectors (labels there: '
+                 f'{have}). A results file of another driver version, or a typo in the reference: the assignment would '
+                 'fall back to energy order. Rerun auger_mol.py collect, or fix the reference labels.')
     asg = assign(lines, ref)
     rows, sc = score(lines, ref, asg, a.ref_state)
     sc.update(tag=a.tag, reference=os.path.basename(a.reference), measured=a.measured and os.path.basename(a.measured),

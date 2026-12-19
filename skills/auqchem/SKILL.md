@@ -58,7 +58,7 @@ This skill only routes. The knowledge lives in the skills it points to. Load the
 | AI cost, tokens, agent/human time of a project, cache-rewrite (polling) cost, project accounting | `qc-workflow` (`scripts/ai_session_cost.py`, method in project_layout.md; earlier ad-hoc reports used stale prices) | `hpc-s3df` (core-h from sacct / `run/*.end.json`) |
 | blind or retrospective prediction, sealed references, preregistration, freeze, unblinding, post-unblinding changes, ranking against published predictions, digitising published curves | `qc-workflow` (blind_prediction_protocol) | `case-studies` (Example C) |
 | UED / electron diffraction from trajectories, IAM, ΔsM, ΔPDF, dI/I | `qc-workflow` (extensions.md UED, lessons) | `case-studies` (Example C), `sharc` |
-| "replicate the … example", "replicate part P2 of …", a demo of the assistant on one of the AUQChem paper's challenges or on the pyrazine MCTDH benchmark | the paper examples and the pyrazine example: [examples/README.md](../../examples/README.md), then `examples/<case>/PROMPTS.md`; run the requested part(s) and compare with `results/` | the skills each part names |
+| "replicate the … example", "replicate part P2 of …", a demo of the assistant on one of the AUQChem paper's challenges or on the pyrazine MCTDH or N2 KLL Auger benchmark | the paper examples and the further examples (pyrazine, N2 KLL Auger): [examples/README.md](../../examples/README.md), then `examples/<case>/PROMPTS.md`; run the requested part(s) and compare with `results/` | the skills each part names |
 
 ## Common chains (load in this order, each when its step starts)
 - **Transient core-level absorption after a UV pump** (the full pipeline):

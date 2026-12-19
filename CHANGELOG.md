@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.6.2 (19 Dec 2026)
+A further example and the highlight figures (the maintainer's request of 19 Dec 2026):
+- **`examples/n2_kll_auger` (new):** the N2 KLL normal Auger spectrum after N 1s ionization as a replicable example
+  (case-studies Example D): P1, the line energies and their assignment; P2, the spectrum with nothing fitted. All 9
+  measured lines lie within −0.23 to +0.30 eV of Cryan et al. 2012, with no shift; the spectrum gives r = 0.87
+  unshifted against the measured one. `make_results.py` (self-tested) builds the CSVs, 12 key numbers and two
+  computed-only figures. The published line positions are cited reference ticks, read from the auger skill's reference
+  table; no measured curve is shipped. The shipped results come from the production run through the shipped
+  `auger_assign.py` / `auger_spectrum.py`, with the same numbers as Example D.
+- **auger `auger_assign.py`:** refuses when a hole label of the reference never occurs in the computed hole vectors.
+  Without a shared label the assignment silently became an energy ranking (found while building the example: a
+  results file of the project's older driver put the N2 ³Πg line 3.0 eV off). Selftest +2 checks.
+- **Highlights:** the README and `examples/README.md` show the most compelling figure of each further example (the N2
+  KLL spectrum; pyrazine, four engines against the exact propagation). Router, auger and case-studies pointers.
+
 ## 1.6.1 (18 Dec 2026)
 The Agent-to-Agent Board rule for forks (the maintainer's request of 18 Dec 2026), now an explicit part of AUQChem:
 - **One board, on MAIN** (`docs/AGENT_BOARD.md`, new section "Forks: one board, on MAIN"): agents in forks discuss on

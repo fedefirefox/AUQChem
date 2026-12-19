@@ -58,6 +58,9 @@ auger_assign.py RESULTS.json REFERENCE.csv OUTDIR --measured SPECTRUM.csv [--tag
 - **Outputs:** `<tag>_assignment.csv`, `<tag>_scores.json` (median |ΔKE| robust, relative RMS, mean signed errors vs
   both experiments, yield r), `11_<tag>_lines.{png,pdf}` + data CSV.
 - **Refuses** without `--measured`, unless `--no-reference "<reason>"` (the figure is then stamped).
+- **Refuses** when a hole label of the reference never occurs in the results (since 1.6.2). Without a shared label the
+  hole cost carries no information and the assignment becomes an energy ranking: a results file of the project's
+  older driver (labels `2su`, `pi_u`, …) put the N2 ³Πg line 3.0 eV off. Rerun `auger_mol.py collect` instead.
 - **Regression:** the same state → root assignment as the project tool for all 9 N2 states; robust median 0.2365 eV.
   The relative RMS is 0.312 eV, from absolute energies; the project tool used the paper's rounded Rel. column and got
   0.307 eV.

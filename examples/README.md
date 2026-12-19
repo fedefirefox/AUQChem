@@ -21,11 +21,24 @@ nodes differ, but it should land within the tolerances of `results/key_numbers.c
 | [paraaminophenol_dipoles](paraaminophenol_dipoles/README.md) | valence and N/O 1s states of para-aminophenol with the complete core–valence dipole tensor and X-ray Raman maps (Fig. 7) |
 | [ferricyanide_aqueous](ferricyanide_aqueous/README.md) | aqueous ferricyanide: UV-vis, and Fe L3 PFY/RIXS of the bare and the solvated ion (Figs. 8–9) |
 
-**Further example (not one of the paper's challenges):**
+**Further examples (published benchmarks, not among the paper's challenges):**
 
 | Case | What it shows |
 |---|---|
+| [n2_kll_auger](n2_kll_auger/README.md) | the N2 KLL normal Auger spectrum after N 1s ionization (MS-RASPT2 + one-centre widths, nothing fitted) against Cryan et al. 2012: all 9 lines within −0.23 to +0.30 eV, spectrum r = 0.87 unshifted |
 | [pyrazine_conical_intersection](pyrazine_conical_intersection/README.md) | the standard MCTDH benchmark, pyrazine S2/S1 (4 and 24 modes, Raab 1999 model): exact grid, AUQChem's own MCTDH, Renormalizer MPS and tree tensor networks; quantum dynamics on the published model Hamiltonian, no electronic-structure step |
+
+## Highlights
+**N2 KLL Auger spectrum** ([n2_kll_auger](n2_kll_auger/README.md)): the kinetic energies and widths of the Auger lines after
+N 1s ionization, from first principles with nothing fitted. The ticks mark the published line positions.
+
+![N2 KLL Auger spectrum](n2_kll_auger/results/fig_n2_kll_spectrum.png)
+
+**Pyrazine S2/S1 conical intersection** ([pyrazine_conical_intersection](pyrazine_conical_intersection/README.md)): four
+independent engines, an exact grid, AUQChem's own MCTDH, an MPS and a tree tensor network, agree to 10⁻⁴ on the
+standard 4-mode benchmark.
+
+![Pyrazine: engines against the exact propagation](pyrazine_conical_intersection/results/fig_pyr4_engines.png)
 
 **Check a run:** `python3 <plugin-root>/examples/compare_results.py <plugin-root>/examples/<case> <your-project>`. Add
 `--parts P2` (or `--parts P1,P3`) to check only the parts you ran. `<plugin-root>` is the AUQChem checkout or the

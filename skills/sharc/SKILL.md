@@ -67,6 +67,7 @@ Lessons from AUQChem's production trajectory campaigns (among them Example C, a 
 
 ## Standard procedure
 1. **Binary.** Build `$SHARC_X` with `patches/sharc/build_sharc_patched.sh` (or point to a patched build); source SHARC's own `bin/sharcvars.sh` (upstream file). Run the LVC recipe with the production keywords.
+   - SHARC 4.1's Python interfaces (its LVC and MOLCAS interfaces, …) import pyscf, numba, sympy and more: give them their own Python environment, and test pyscf on a compute node first (AVX-512 builds crash on Zen2/Zen3, pyscf skill). [reported 18 Dec 2026 by a group site, ETH Euler]
    - Gate: hops occur; `army_ants`/`phase_correction_algo` = 0; Etot window < 0.05 eV; reruns bit-identical.
 2. **Initial conditions.** Molden frequencies → `wigner.py` → single points at every geometry (from the FC orbitals) → UV spectrum → δ from a band-shape fit.
    - Gate: overlay plot inspected; δ physically sensible.

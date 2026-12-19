@@ -17,6 +17,7 @@ Status tags:
 | `run_molcas.sh` (+ `molcas_array.slurm`) | run one input robustly: private node-local WorkDir, explicit memory and threads, landing + outputs check, retry of retryable failures only | bash, OpenMolcas | [mock] + one real run + joint test with the real job wrapper, 23 Nov 2026 |
 | `xms_progress.py` | project when running XMS-CASPT2 runs finish, from `.status` + log timestamps; flags WILL-TIMEOUT against the wall limit | python3 | selftest + live runs, 27 Nov 2026 |
 | `core_hole_gate.py` | before RASSI: every core block holds the core hole in every root | h5py | [validated 23 Nov 2026] |
+| `verify_check.py` | build check: VERIFY PASS only on fresh OK results of standard:000,003 + the 003 energies | python3 | [test-model] 18 Dec 2026 |
 | `alter_min.py` | minimal ALTEr lists (at most 16 pairs) | — | [test-model] |
 | `inporb.py` | write a reordered INPORB with its TypeIndex (core partitions) | h5py | [test-model] |
 | `rasorb_index.py` | relabel the `#INDEX` of a C1 orbital file in place | numpy | [test-model] |
@@ -108,6 +109,31 @@ Exit 0 = PASS, 1 = FAIL.
 - The bad-SUPSYM rerun FAILS: RAS1 ε −0.01 Eh, gap 5.5–8.7 eV.
 - Same 18 failure reasons and the same numbers as the production gate.
 - The RAS1 occupation was 5.000 in the **bad** blocks too: the hole was in the wrong orbitals. Occupation alone does not catch this. Use the energy test or the identity test.
+
+## verify_check.py
+**Purpose:** the only source of `VERIFY PASS` after a build or move (build_and_run.md, smoke tests).
+
+**Usage:** `pymolcas verify --path "$V" --keep standard:000,003` into a fresh, empty `$V`, then `verify_check.py "$V"`
+(`--tests` for another list, `--no-energies` to skip the 003 energies). Exit 0 = PASS, 1 = FAIL, 2 = usage.
+
+**Checks:**
+- exactly one run log under `$V/log/`, whose `result` is a file, not a symlink;
+- every requested test is OK;
+- `$V/tmp/standard__003.out` reproduces the check-file E_SCF, RASSCF root 1 and CASPT2 root 1 within 1e-6 Eₕ.
+
+**Pitfall it closes:** `verify` exits 0 on an empty selection ("no tests requested, bye!"), and the default
+`$MOLCAS/test/result` symlink still shows the previous run's OK lines (sbin/verify of OpenMolcas b65003763).
+`--path` only moves the results; the tests are still read from the installation.
+
+**[test-model]** The selftest builds fixtures for:
+- fresh OK;
+- an empty selection;
+- a stale symlinked result;
+- a failed, a skipped and a missing test;
+- two runs in one directory;
+- the 003 energies reproduced, off by 5e-5 Eₕ, or not kept.
+
+The energy line formats were checked against production logs of the same build. The selftest runs no OpenMolcas.
 
 ## alter_min.py
 **Purpose:** `place_sets`, `place_ordered_block` and `alter_block` build minimal swap lists.

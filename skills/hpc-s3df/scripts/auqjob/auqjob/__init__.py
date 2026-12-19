@@ -9,7 +9,7 @@ several production campaigns (Nov 2026). Tested 2026-11-23: unittest suite again
 """
 import sys
 
-__version__ = "1.5.3"
+__version__ = "1.6.0"
 MIN_PY = (3, 8)
 
 

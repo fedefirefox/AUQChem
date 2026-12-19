@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.6.0 (18 Dec 2026)
+Lessons from an explicit QM first solvation shell inside a point-charge bath (a hydrated transition-metal anion
+project): the pre-launch review and the first stage. Record in [docs/RELEASE_1.6.md](docs/RELEASE_1.6.md).
+- **qc-workflow `environment_embedding_and_anions.md` §3b (new):** matched QM-shell / point-charge pairs per snapshot;
+  the Koopmans HOMO of the SCF as a zero-cost binding gate; solute virtuals (metal eg*) smeared over solvent virtuals,
+  and the virtual-only rotation that fixes the active-orbital pick (occupied space bit-identical); selection windows
+  that scale with the solvent; the measured cost scaling (SCF 11.6x per iteration).
+- **qc-workflow `lessons_learnt.md`:** pre-registered metrics must be invariant under the redundant rotations inside
+  a RAS space, tested on the controls and frozen by hash before the first data point; the independent check is
+  cheapest right before the launch request.
+- **hostility-review `failure_ledger.md`:** rows 51–55 (a held launch under a dead guard, a guessed cost scaling,
+  bare-solute selection rules on an explicit QM shell, a selector stopping on a limit it does not own, decision
+  quantities left undefined).
+- **hpc-s3df `core_cap_and_guard.md`:** a guard can die silently (check its status in the submitting script);
+  pending array ids `JOB_[i]` in watchers. **openmolcas `SKILL.md`:** the explicit-QM-shell pitfall, where to enforce
+  `MaxAlter`, the log's `Host name` line is the build host.
+
 ## 1.5.3 (17 Dec 2026)
 The pyrazine further example (GitHub PR #1). Record in [docs/RELEASE_1.5.md](docs/RELEASE_1.5.md) (1.5.3).
 - **New worked example `examples/pyrazine_conical_intersection`:** the standard MCTDH benchmark, pyrazine S2/S1

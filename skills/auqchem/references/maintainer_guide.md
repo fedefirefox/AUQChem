@@ -258,7 +258,7 @@ requests.
 - **The paper.** CITATION.cff (`preferred-citation`) and the README cite F. Vismarra et al., arXiv (placeholder
   XXXX.XXXXX). Replace the identifier in the first release after the preprint is posted.
 
-## 6. Status and open items (1.5.3, Dec 2026)
+## 6. Status and open items (1.6.0, Dec 2026)
 **Production-validated:** qc-workflow, openmolcas, sharc, xray-spectroscopy, case-studies; ukrmolplus on one system plus
 the Dyson + Coulomb-wave route; mctdh on two published cases with open engines (N2O core-hole coherence; 4-mode
 pyrazine, with 24-mode pyrazine runs reported with their convergence status).
@@ -274,6 +274,9 @@ tools are regression-checked against the project tools on that run; K-shell only
 **New in 1.5.0 (Dec 2026):** the pyrazine benchmark (`mctdh/references/benchmark_pyrazine.md`) and two tools,
 `vc_wavepacket.py` (operator parser, build gate, exact propagator, a multi-set MCTDH of our own) and
 `vc_renormalizer.py` (MPS / tree tensor networks).
+**New in 1.6.0 (Dec 2026):** lessons from an explicit QM-first-shell embedding campaign (qc-workflow
+`environment_embedding_and_anions.md` §3b, `lessons_learnt.md`) and hostility-review ledger rows 51–55; the
+campaign's results (RIXS, dynamics) are pending and will be added when they exist.
 **Built and mock-tested, not yet live-validated:** the auqjob job layer (87 regression tests; live canaries and the
 guard cut-over in `hpc-s3df/references/auqjob.md`); the SHARC runner template and remedy wrapper (first real use: a
 smoke trajectory); the patch series build (dry-run only here); OpenMolcas run wrapper under the real job wrapper

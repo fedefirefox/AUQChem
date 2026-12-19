@@ -1,4 +1,4 @@
-# AUQChem: Agentic Ultrafast Quantum Chemistry — 1.5
+# AUQChem: Agentic Ultrafast Quantum Chemistry — 1.6
 
 *Developed by Federico Vismarra, SLAC National Accelerator Laboratory, 2026. Copyright (c) 2026, The Board of Trustees
 of the Leland Stanford Junior University, through SLAC National Accelerator Laboratory (subject to receipt of any
@@ -201,7 +201,7 @@ Everyone can download and use AUQChem. New skills, tools, lessons and fixes come
 maintainer reviews; the automatic checks run on every pull request. How to propose a change, the conventions for
 skills and tools, and the privacy rules are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
-## Status (1.5.3, 17 Dec 2026)
+## Status (1.6.0, 18 Dec 2026)
 | Part | Status |
 |---|---|
 | router, qc-workflow, openmolcas, sharc, xray-spectroscopy, case-studies | production-validated |

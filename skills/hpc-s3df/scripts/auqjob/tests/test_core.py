@@ -52,6 +52,27 @@ class TestUtil(unittest.TestCase):
         self.assertFalse(siteconf.assoc_matches("acct@partA^preemptable", "acct@partA"))
         self.assertEqual(slurm.strip_mem("(OS_VER:9.6)&MEM_SZE:480GB"), "(OS_VER:9.6)")
 
+    def test_assoc_qos_identity(self):
+        # explicit '^normal' accepts an observed-normal job, whose key has no suffix (assoc_key drops 'normal')
+        self.assertTrue(siteconf.assoc_matches("acct@partA^normal", "acct@partA"))
+        self.assertTrue(siteconf.assoc_matches("acct@partA^normal", "acct@partA", "normal"))
+        self.assertFalse(siteconf.assoc_matches("acct@partA^normal", "acct@partA^urgent"))
+        self.assertFalse(siteconf.assoc_matches("acct@partA^normal", "acct@partA", "urgent"))
+        # a missing QoS is unknown, not normal: no QoS-specific route accepts it; the bare route still does
+        self.assertFalse(siteconf.assoc_matches("acct@partA^normal", "acct@partA", ""))
+        self.assertFalse(siteconf.assoc_matches("acct@partA^normal", "acct@partA", "(null)"))
+        self.assertTrue(siteconf.assoc_matches("acct@partA", "acct@partA", ""))
+        self.assertEqual(siteconf.job_qos("acct@partA"), "normal")
+        self.assertEqual(siteconf.job_qos("acct@partA", "urgent"), "urgent")
+        self.assertIsNone(siteconf.job_qos("acct@partA", ""))
+        # overlapping bare and QoS-specific routes: the most specific match, whatever the configured order
+        for routes in (["acct@partA", "acct@partA^urgent"], ["acct@partA^urgent", "acct@partA"]):
+            self.assertEqual(siteconf.pool_route(routes, "acct@partA^urgent"), "acct@partA^urgent")
+            self.assertEqual(siteconf.pool_route(routes, "acct@partA", "normal"), "acct@partA")
+        # unknown QoS: still counted against a route with its base (conservative); another base: no route
+        self.assertEqual(siteconf.pool_route(["acct@partA^normal"], "acct@partA", ""), "acct@partA^normal")
+        self.assertIsNone(siteconf.pool_route(["acct@partB"], "acct@partA"))
+
     def test_archive_name_never_overwrites(self):
         import tempfile
         d = tempfile.mkdtemp()

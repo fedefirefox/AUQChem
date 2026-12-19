@@ -419,11 +419,14 @@ def cycle(ctx, explain=None):
                 a, _, n = tok.rpartition(":")
                 budgets[(k[7:], a)] = int(n)
 
-    def canon(a):
-        return next((x for x in assocs if siteconf.assoc_matches(x, a)), a)
+    def canon(a, qos=None):
+        # one pool identity for routing, read-back and accounting: the most specific configured route of the job's
+        # key and observed QoS (siteconf.pool_route); an explicit '^normal' route matches observed-normal jobs
+        return siteconf.pool_route(assocs, a, qos) or a
 
     def pool_of(j, a=None):
-        a = canon(a or j["assoc"])
+        # a = a configured route being tried (it is its own pool); else the job's own pool from its key + QoS
+        a = a if (a and a in assocs) else (canon(a) if a else canon(j["assoc"], j.get("qos")))
         return (j["project"], a) if (j["project"], a) in budgets else ("", a)
 
     cap = {}
@@ -452,7 +455,7 @@ def cycle(ctx, explain=None):
                 ctx.log("WARN", "dead", id=i, name=j["name"], deps=j["deps"], action="audit: cancel or rewire")
             st["dead"][i] = now
             continue
-        ca = canon(j["assoc"])
+        ca = canon(j["assoc"], j.get("qos"))
         if rc == "blocked" and re.match(r"^Assoc(Grp|Max)\w*Limit", j["reason"]) and age > blocked_grace:
             if ca not in st["full"]:
                 ctx.log("WARN", "assoc-full", assoc=ca, reason=j["reason"], pause_s=int(c.f("FULL_S", 1800)))
@@ -595,7 +598,7 @@ def cycle(ctx, explain=None):
                     cls_use.get((p, "traj"), 0) + j["cpus"] > share_traj * cap[p]:
                 why(j["id"], "%s: TRAJ_SHARE %.2f full" % (a, share_traj))
                 continue
-            if not siteconf.assoc_matches(a, j["assoc"]):
+            if not siteconf.assoc_matches(a, j["assoc"], j.get("qos")):
                 ok = ctx.shim.move(j, a, why="route", qos=c.get("QOS_%s" % a), extra=c)
                 if ok is False:
                     st["avoid"]["%s|%s" % (j["id"], a)] = now

@@ -40,6 +40,13 @@ config/stages.ini ─> auqjob submit ─> shim ─> Slurm ─> auqjob guard (ser
 - `move(job, assoc)`: one `scontrol update JobId Partition Account QOS [Features without the memory tag]`, then
   `squeue -j` read-back of `%a|%P|%q`. A mismatch is `MOVE-NOT-APPLIED` and the guard does not release (a partial
   update returns 0 and changes nothing). `sbatch --test-only` does not validate QoS: the read-back is the real check.
+- **Pool identity** (one rule for routing, read-back and accounting; `siteconf.pool_route`): a job counts in the most
+  specific configured route that matches its key and the QoS squeue shows, a `^qos` route before a bare one,
+  whatever the order in `ASSOCS`. A bare `<account>@<partition>` matches every QoS; `<base>^normal` matches
+  observed-normal jobs (keys drop `normal`) and excludes every other QoS; a job whose QoS is missing never counts as
+  normal for a `^qos` route (routing moves it, and the read-back must observe the QoS) but is still counted against a
+  route of its base. Before 1.6.0 an explicit `^normal` route lost its released jobs from the next cycle's accounting
+  (64 → 128 cores against a 64-core cap in a mock regression, `TestGuardQosIdentity`).
 - `cancel(id, name, states)`: scancel only if the queue shows this id with this name in PD/R; otherwise `skip`.
 
 ## 3. CLI

@@ -148,9 +148,43 @@ def assoc_key(account, partition, qos=None):
     return a
 
 
-def assoc_matches(configured, job_assoc):
-    """A configured association matches a job's normalized key; '^qos' is compared only when configured."""
+NO_QOS = ("", "(null)")
+
+
+def job_qos(job_assoc, qos=None):
+    """Effective QoS of a job: the '^qos' suffix of its key; else the QoS squeue showed (`qos`, 'normal' included);
+    else 'normal' when no observation is passed (assoc_key drops 'normal', so a key without suffix is normal); None
+    when the observation is missing ('' or '(null)'): unknown, which no QoS-specific route accepts."""
+    if "^" in job_assoc:
+        return job_assoc.split("^", 1)[1]
+    if qos is None:
+        return "normal"
+    q = qos.strip()
+    return None if q in NO_QOS else q
+
+
+def assoc_matches(configured, job_assoc, qos=None):
+    """A configured association matches a job's normalized key. A bare '<account>[@<partition>]' matches every QoS
+    of that base (wildcard); '<base>^<q>' matches only jobs whose effective QoS (job_qos) is q, so an explicit
+    '^normal' route accepts an observed-normal job (whose key has no suffix) and excludes any other or unknown QoS."""
     c = configured.strip()
-    if "^" in c:
-        return c == job_assoc
-    return c == job_assoc.split("^")[0]
+    if "^" not in c:
+        return c == job_assoc.split("^")[0]
+    base, q = c.split("^", 1)
+    return base == job_assoc.split("^")[0] and job_qos(job_assoc, qos) == q
+
+
+def pool_route(routes, job_assoc, qos=None):
+    """The configured route a job's cores count against: the most specific match (a QoS-specific route before a bare
+    one, then the configured order), so overlapping bare and '^qos' routes give disjoint pools. A job whose QoS is
+    unknown counts against the first route with its base (conservative: never left out of the accounting).
+    None if no configured route has its base."""
+    m = [r for r in routes if "^" in r and assoc_matches(r, job_assoc, qos)] or \
+        [r for r in routes if "^" not in r and assoc_matches(r, job_assoc, qos)]
+    if m:
+        return m[0]
+    if job_qos(job_assoc, qos) is None:
+        same = [r for r in routes if r.split("^")[0] == job_assoc.split("^")[0]]
+        if same:
+            return same[0]
+    return None

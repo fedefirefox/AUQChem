@@ -134,6 +134,65 @@ class TestGuardRouting(GuardBase):
         self.assertEqual(self.job("6001")["state"], "RUNNING")               # no BadConstraints
 
 
+class TestGuardQosIdentity(GuardBase):
+    """An explicit '^normal' route lost its released jobs from the accounting in the next cycle (assoc_key drops
+    'normal', assoc_matches compared strings): 64 -> 128 cores against a 64-core cap. Released cores are counted from
+    the mock state, independently of the guard's report."""
+    guard_conf = "ASSOCS=acctA@partA^normal\nCAP_acctA@partA^normal=64\nMANAGED=both\nINTERVAL=1\n"
+
+    def released(self, qos=None):
+        return sum(j["cpus"] for j in self.mstate()["jobs"].values()
+                   if j["prio"] > 0 and j["state"] == "PENDING" and (qos is None or j["qos"] == qos))
+
+    def test_explicit_normal_route_keeps_its_released_jobs(self):
+        for i in range(8):
+            self.held("710%d" % i, r="none")                                # actual QoS normal
+        for _ in range(2):
+            rep = self.cycle()
+            self.assertEqual(self.released(), 64)
+            self.assertEqual(rep["pools"]["acctA@partA^normal"]["committed"], 64)
+
+    def test_explicit_normal_route_and_non_normal_jobs(self):
+        for i in range(8):
+            self.held("720%d" % i, r="none", qos="urgent")                  # incompatible with the route
+        for _ in range(2):
+            rep = self.cycle()
+            self.assertLessEqual(self.released(), 64)
+            self.assertEqual(self.released(), self.released("normal"))      # only after a verified move to normal
+            self.assertEqual(rep["pools"]["acctA@partA^normal"]["committed"], self.released())
+
+    def test_missing_qos_counted_conservatively(self):
+        self.add_job("7300", cpus=32, prio=1000, state="RUNNING", qos="", name="exa-val", comment=self.tag(r="none"))
+        for i in range(4):
+            self.held("731%d" % i, r="none")
+        for _ in range(2):
+            rep = self.cycle()
+            self.assertEqual(rep["pools"]["acctA@partA^normal"]["run"], 32)  # the job without a QoS still counts
+            self.assertEqual(self.released(), 32)
+
+
+class TestGuardOverlappingRoutes(GuardBase):
+    """A bare route and a QoS-specific route on the same base: each job counts in its most specific pool, whatever the
+    order in ASSOCS (before: the first match, so the bare pool was charged for '^urgent' jobs and the urgent pool
+    looked empty)."""
+    guard_conf = ("ASSOCS=acctA@partA acctA@partA^urgent\nCAP_acctA@partA=64\nCAP_acctA@partA^urgent=32\n"
+                  "MANAGED=both\nINTERVAL=1\n")
+
+    def test_overlapping_routes_give_disjoint_pools(self):
+        for i in range(2):
+            self.add_job("740%d" % i, cpus=16, prio=1000, state="RUNNING", qos="urgent", name="exa-val",
+                         comment=self.tag(r="none"))
+        for i in range(8):
+            self.held("741%d" % i, r="none")
+        for _ in range(2):
+            rep = self.cycle()
+            pend = [j for j in self.mstate()["jobs"].values() if j["prio"] > 0 and j["state"] == "PENDING"]
+            self.assertEqual(sum(j["cpus"] for j in pend if j["qos"] == "normal"), 64)
+            self.assertEqual(sum(j["cpus"] for j in pend if j["qos"] == "urgent"), 0)   # urgent pool full (32/32)
+            self.assertEqual(rep["pools"]["acctA@partA^urgent"]["run"], 32)
+            self.assertEqual(rep["pools"]["acctA@partA"]["run"], 0)
+
+
 class TestGuardOperator(GuardBase):
     def test_F13_first_keep_clear_avoid_via_drop_ins(self):
         write(os.path.join(self.gdir, "guard.conf"), self.guard_conf.replace("CAP_acctA@partA=64", "CAP_acctA@partA=16")

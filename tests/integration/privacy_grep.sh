@@ -109,6 +109,9 @@ if [[ -n ${AUQ_PRIVATE_PATTERNS:-} ]]; then
   tr -d '\r' < "$AUQ_PRIVATE_PATTERNS" | grep -v '^[[:space:]]*$' > "$PP"   # CRLF; a blank line would match all
   [[ -s $PP ]] || { echo "privacy grep: AUQ_PRIVATE_PATTERNS has no pattern lines"; exit 2; }
   err=$(grep -E -f "$PP" /dev/null 2>&1 >/dev/null); rc=$?           # 1 = valid (no match); 2 = invalid
+  # PCRE-only syntax such as (?i) matches nothing in ERE; GNU grep >= 3.8 warns about it, older greps (3.7 on
+  # Ubuntu 22.04 clusters) and ugrep accept it silently, so check for it here instead of relying on the warning
+  if [[ -z $err ]] && grep -q '(?' "$PP"; then err="PCRE-only group '(?' (not extended regex)"; fi
   if (( rc >= 2 )) || [[ -n $err ]]; then                           # a warning means a line that matches nothing
     echo "privacy grep: AUQ_PRIVATE_PATTERNS has an invalid or ineffective extended regex: ${err:-grep exit $rc}"
     exit 2

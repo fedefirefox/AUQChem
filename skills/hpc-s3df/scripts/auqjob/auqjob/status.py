@@ -5,7 +5,8 @@ sched  = squeue/sacct through the shim (snapshot in relay mode, with its age)
 run    = heartbeat age, progress i/n, end record (rc, reason) of the job wrapper (run/<key>.*)
 result = completion marker + science gate (PASS / FAIL / none-needed / no-gate / not-run)
 "Done" needs the marker AND a gate PASS (or `gate = none` in the manifest). Counts are written as
-"exited 0 = N, gate PASS = M, gate FAIL = F, no gate = K" (audit F16).
+"exited 0 = N, gate PASS = M, gate FAIL = F, gate not needed = G, no gate = K" (audit F16); every unit with a marker is
+in exactly one of the four gate counts.
 Flags: HUNG-AFTER-DONE, STALLED, HEARTBEAT-LOST, DUPLICATE, PREEMPTED-NOT-RESUBMITTED, RESUMABLE, FAILED, DEP-DEAD,
 SUPERSEDED, OLD-VERSION-LIVE, UNBUDGETED, WILL-TIMEOUT, GUARD-DOWN, CMDNOW-PENDING, CLAIM-MISMATCH, UNTRACKED.
 """
@@ -237,6 +238,7 @@ def collect(project_dir, site=None, shim=None, run_gates=True, write_cache=True)
              "marker": sum(1 for r in rows if r.get("marker")),
              "gate_pass": sum(1 for r in rows if r.get("gate") == "PASS"),
              "gate_fail": sum(1 for r in rows if r.get("gate") == "FAIL"),
+             "gate_none": sum(1 for r in rows if r.get("marker") and r.get("gate") == "none-needed"),
              "no_gate": sum(1 for r in rows if r.get("marker") and r.get("gate") in ("no-gate", "not-run")),
              "done": sum(1 for r in rows if r.get("done"))}
         submitted = {r["unit"] for r in rows}
@@ -319,9 +321,9 @@ def format_text(rep, all_units=False):
         L.append("  manifest: %s" % e)
     for s, c in rep["stages"].items():
         L.append("stage %-14s %3d units | running %d, pending %d | exited 0 = %d, marker = %d, gate PASS = %d, "
-                 "gate FAIL = %d, no gate = %d | DONE %d/%d%s" % (
+                 "gate FAIL = %d, gate not needed = %d, no gate = %d | DONE %d/%d%s" % (
                      s, c["units"], c["running"], c["pending"], c["exited0"], c["marker"], c["gate_pass"],
-                     c["gate_fail"], c["no_gate"], c["done"], c["units"],
+                     c["gate_fail"], c["gate_none"], c["no_gate"], c["done"], c["units"],
                      ("  | never submitted: %d" % len(c["missing"])) if c["missing"] else ""))
     rows = rep["rows"] if all_units or len(rep["rows"]) <= 40 else [r for r in rep["rows"] if r["flags"]]
     if rows:

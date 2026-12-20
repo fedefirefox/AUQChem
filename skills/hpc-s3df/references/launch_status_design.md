@@ -43,7 +43,7 @@ Status tags as in slurm_accounts_and_moves.md. Implementation: `auqjob` ([auqjob
 ## Status: three columns, flags, one Next: line [validated; auqjob mock 23 Nov 2026]
 - **sched** (squeue/sacct, or the snapshot with its age), **run** (heartbeat age, progress i/n, end record), and
   **result** (marker + gate PASS/FAIL) are separate. "Done" = marker AND gate PASS (or `gate = none`). Counts read
-  "exited 0 = N, gate PASS = M, gate FAIL = F, no gate = K"; an exit code or a fresh log is never "done".
+  "exited 0 = N, gate PASS = M, gate FAIL = F, gate not needed = G (`gate = none`), no gate = K"; an exit code or a fresh log is never "done".
   - A status that called jobs RUNNING because a lock was refreshed reported hung jobs as "wrapping up"; a "13 of 16
     done" counted landings of wrong-physics runs. Both are why the columns are separate.
 - **Flags with the exact action:** `HUNG-AFTER-DONE` (marker present, job still RUNNING past `grace_min`),

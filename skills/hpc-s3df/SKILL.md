@@ -67,10 +67,11 @@ before a cancel, never route around a refusal, never SIGSTOP.
    program from outside: a stopped process holds its cores and ignores TERM. [lesson: finished runs idle for a day]
 7. **Arrays: MaxArraySize is a site limit** (here 100: indices <= 99): `MAX_ARRAY_INDEX` in site.conf, submit chunks.
    Under the guard drop `%N` throttles: they only produce JobArrayTaskLimit (submit drops them; `--keep-throttle`). [validated 21 Nov]
-8. **The environment is not inherited**: submit scrubs `EXPORT_SCRUB` (MOLCAS_MEM, thread counts, PYTHONPATH...);
-   every `.slurm` sets its own values. An inherited small MOLCAS_MEM once made CASPT2 20-100x slower. [validated 22 Nov]
+8. **The environment is not inherited**: submit scrubs `EXPORT_SCRUB` (MOLCAS_MEM, thread counts, PYTHONPATH...), and
+   the job wrapper clears the same names again at job start (some sites set them in every job: Euler's
+   OMP_NUM_THREADS); every `.slurm` sets its own values. An inherited small MOLCAS_MEM once made CASPT2 20-100x slower. [validated 22 Nov]
 9. **"Done" means marker + gate PASS.** Status shows three columns (sched / run / result) and counts "exited 0 = N,
-   gate PASS = M, no gate = K"; never report "done" or "wrapping up" from exit codes or log freshness. [lesson]
+   gate PASS = M, gate FAIL = F, gate not needed = G, no gate = K"; never report "done" or "wrapping up" from exit codes or log freshness. [lesson]
 10. **One live commandNOW per project**, versioned, run-once, expiring, read-only; batch every user action of a
     check-in into one; it ends with a read-only snapshot. Verify "done" from `vN.done` and the ledger. [lesson]
 11. **Waits are bounded**: `auqjob wait ... --max 270` (the prompt cache lives ~5 min), or `auqjob watch` as a

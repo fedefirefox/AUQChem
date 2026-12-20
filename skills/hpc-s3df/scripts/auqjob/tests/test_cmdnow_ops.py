@@ -148,6 +148,29 @@ class TestOps(Base):
         self.assertEqual(ops.wait("file:%s:go" % os.path.join(self.tmp, "flag"), self.proj, self.site, self.shim(),
                                   max_s=2, poll=0.2), 0)
 
+    def test_wait_job_final_state_from_sacct(self):
+        """A finished job is not in squeue: wait reads its end from sacct (reported "gone" before, 19 Dec 2026)."""
+        w = lambda cond, mx=2: ops.wait(cond, self.proj, self.site, self.shim(), max_s=mx, poll=0.2)
+        self.add_job("700", state="COMPLETED")
+        self.assertEqual(w("job:700"), 0)
+        self.assertIn("job 700 finished: COMPLETED", self.out.getvalue())
+        self.assertEqual(w("job:700:COMPLETED"), 0)                          # was never met before
+        self.add_job("701", state="FAILED", exit_code=1)
+        t0 = time.time()
+        self.assertEqual(w("job:701:COMPLETED", mx=5), 2)                    # cannot be met: returns at once
+        self.assertLess(time.time() - t0, 2)
+        self.assertIn("finished: FAILED, not COMPLETED", self.out.getvalue())
+        self.add_job("702_0", state="COMPLETED")                             # arrays: every task must match
+        self.add_job("702_1", state="COMPLETED")
+        self.assertEqual(w("job:702:COMPLETED"), 0)
+        self.add_job("703_0", state="COMPLETED")
+        self.add_job("703_1", state="TIMEOUT")
+        self.assertEqual(w("job:703:COMPLETED"), 2)
+        self.add_job("704", state="RUNNING")                                 # still queued: the queue state counts
+        self.assertEqual(w("job:704:RUNNING"), 0)
+        self.assertEqual(w("job:704", mx=1), 1)
+        self.assertIn("job 704 still RUNNING", self.out.getvalue())
+
     def test_doctor_and_clean_environment(self):
         rc, out = self.cli("doctor")
         self.assertEqual(rc, 0, out)

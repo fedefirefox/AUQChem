@@ -20,8 +20,10 @@ Status tags as in slurm_accounts_and_moves.md. Placeholders: `<group-storage>` =
   runs. Conda envs in group storage are fine. NWChem 7.3.1 from conda-forge works the same way (unset
   `CONDA_ENVS_PATH`/`CONDA_ENVS_DIRS`, `CONDA_PKGS_DIRS=<software-root>/cache/conda-pkgs conda create -p
   <software-root>/envs/nwchem -c conda-forge nwchem`, `NWCHEM_BASIS_LIBRARY=$env/share/nwchem/libraries/`).
-- **Do not inherit the user's `PYTHONPATH`** or other shell values: `auqjob submit` scrubs `EXPORT_SCRUB`; stage
-  scripts set `PYTHONPATH=$PROJ/scripts PYTHONNOUSERSITE=1` and their own thread and memory values.
+- **Do not inherit the user's `PYTHONPATH`** or other shell values: `auqjob submit` scrubs `EXPORT_SCRUB`, and the job
+  wrapper clears the same names again at job start, because some sites set thread counts in every job (it logs what
+  it cleared). Stage scripts set `PYTHONPATH=$PROJ/scripts PYTHONNOUSERSITE=1` and their own thread and memory
+  values.
 - **Test a tool the way the user runs it:** `env -i HOME=$HOME PATH=/usr/bin:/bin $PY bin/auqjob status` (the self-test
   does this); also check that `readlink -f $PY` points into group storage.
 - **Users run on the login nodes,** often inside a conda `(base)`. The project Python is `$PY`.

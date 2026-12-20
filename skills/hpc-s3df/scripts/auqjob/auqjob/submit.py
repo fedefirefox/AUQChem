@@ -357,7 +357,8 @@ def _submit(project_dir, man, st, units, o, site, shim, log):
         if begin:
             args.append("--begin=%s" % begin)
         args += extra
-        args.append("--export=ALL,AUQ_ENV_FILE=%s,AUQ_JOB_SH=%s" % (envfile, util.JOB_SH))
+        # AUQ_SCRUB: the job wrapper clears these names again in the job (some sites set them in every job)
+        args.append("--export=ALL,AUQ_ENV_FILE=%s,AUQ_JOB_SH=%s,AUQ_SCRUB=%s" % (envfile, util.JOB_SH, ":".join(scrub)))
         args.append(st.path(st.script))
         if st.args:
             args += st.args.replace("{unit}", chunk[0] if not st.is_array() else "").split()

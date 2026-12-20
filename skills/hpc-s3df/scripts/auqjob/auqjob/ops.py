@@ -200,8 +200,18 @@ def snapshot(project_dir=None, site=None, shim=None, quiet=False):
 
 
 # ------------------------------------------------------------------------------------------------ wait / watch
+# sacct states of a job that is not finished yet (it can have left squeue a moment before sacct shows the end)
+NOT_FINAL = ("PENDING", "RUNNING", "REQUEUED", "REQUEUE_HOLD", "REQUEUE_FED", "RESIZING", "SUSPENDED", "COMPLETING",
+             "CONFIGURING", "SIGNALING", "STAGE_OUT", "STOPPED")
+
+
+def final_states(shim, jid):
+    """sacct states of a job that left the queue: the job itself, or every task of an array ([] = no record)."""
+    return [d["State"] for k, d in shim.sacct(jobs=[jid]).items() if k == jid or k.startswith(jid + "_")]
+
+
 def condition(cond, project_dir, site, shim):
-    """(met?, text)."""
+    """(met?, text); met = None when the condition can no longer be met (a job ended in another state)."""
     kind, _, rest = cond.partition(":")
     if kind == "file":
         path, _, text = rest.partition(":")
@@ -214,11 +224,25 @@ def condition(cond, project_dir, site, shim):
         return True, "%s exists" % path
     if kind == "job":
         jid, _, want = rest.partition(":")
+        want = want.upper()
         q = [j for j in shim.squeue(jobs=[jid]) if j["id"] == jid or j["array_id"] == jid]
-        if want:
-            ok = any(j["state"] == want.upper() for j in q)
-            return ok, "job %s states %s" % (jid, ",".join(sorted({j["state"] for j in q})) or "gone")
-        return not q, "job %s %s" % (jid, "gone from the queue" if not q else "still %s" % q[0]["state"])
+        if q:
+            states = sorted({j["state"] for j in q})
+            if want:
+                return want in states, "job %s states %s" % (jid, ",".join(states))
+            return False, "job %s still %s" % (jid, ",".join(states))
+        # not in the queue any more: sacct holds how it ended (a COMPLETED job is never in squeue)
+        fin = final_states(shim, jid)
+        txt = ",".join(sorted(set(fin)))
+        if not fin:
+            if not want:
+                return True, "job %s left the queue (no sacct record of its end)" % jid
+            return False, "job %s left the queue; no sacct record of its end yet" % jid
+        if any(s in NOT_FINAL for s in fin):
+            return False, "job %s left the queue; sacct still shows %s" % (jid, txt)
+        if not want or all(s == want for s in fin):
+            return True, "job %s finished: %s" % (jid, txt)
+        return None, "job %s finished: %s, not %s" % (jid, txt, want)
     if kind == "stage":
         name, _, want = rest.partition(":")
         rep = status_mod.collect(project_dir, site, shim)
@@ -263,6 +287,9 @@ def wait(cond, project_dir=None, site=None, shim=None, max_s=270, poll=None, all
         if ok:
             print("met: %s (after %.0f s)" % (text, time.time() - t0))
             return 0
+        if ok is None:
+            print("cannot be met: %s (after %.0f s)" % (text, time.time() - t0))
+            return 2
         if time.time() - t0 + poll > max_s:
             print("not yet: %s (waited %.0f s). %s" % (text, time.time() - t0,
                                                        "Run `auqjob watch %s` in the background, or check again later"

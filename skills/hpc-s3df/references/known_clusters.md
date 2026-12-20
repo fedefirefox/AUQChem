@@ -39,6 +39,7 @@ consent, a canary on the cluster.
 | Array limit | MaxArraySize 100 → `MAX_ARRAY_INDEX=99` | [not reported] |
 | Preemption | the facility preemptable pool cancels (`PREEMPTED`, never requeued) → `PREEMPT_MODE_<assoc>=cancel` | [not reported] |
 | Slurm client | not on every login node: ssh or relay mode | [not reported] |
+| Job environment | thread counts are unset in a job unless the stage sets them (submit scrubs `EXPORT_SCRUB`) | sets `OMP_NUM_THREADS` = the allocated cores in every job [reported 19 Dec 2026 by the site]; the job wrapper clears it again (`AUQ_SCRUB`, logged), the stage sets its own; mock test `test_jobwrapper.py` |
 | CPUs | AMD EPYC 7713 (Zen3, no AVX-512) on milano; torino nodes are faster for XMS-CASPT2 steps | mixed Intel and AMD Zen2/Zen3 |
 | Build target | conda `microarch-level=4` builds (AVX-512) raise SIGILL; never `-march=native` | `-march=x86-64-v3` (AVX2/FMA, `-mtune=znver3`), never native or AVX-512 |
 | OpenMolcas ILP64 BLAS | Intel MKL 2020u4 ILP64 from the site's Intel installation | the system oneAPI MKL 2023.2 ILP64 (no MKL module) |

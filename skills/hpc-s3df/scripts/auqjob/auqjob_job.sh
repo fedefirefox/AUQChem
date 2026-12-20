@@ -25,6 +25,20 @@
 # Exit codes: 0 done | 3 missing input | 4 deterministic failure (failed again after the retries) | 75 retryable.
 # Tested 2026-11-23: auqjob/tests/test_jobwrapper.py (fake programs: hang after the marker, stall, crash, USR1).
 
+# The environment is not inherited: submit scrubs EXPORT_SCRUB from the exported shell, and the same names
+# (AUQ_SCRUB, ':'-separated) are cleared here again, because some sites set them in every job (ETH Euler:
+# OMP_NUM_THREADS = the allocated cores). The stage's own `export =` values (the env file, sourced next) and the
+# values the stage script sets after this file are kept. auq_begin logs what was cleared.
+AUQ_SCRUBBED=""
+_auq_s=${AUQ_SCRUB:-}                # callers may source this file under `set -u` (run_trajectory.slurm does)
+for _auq_v in ${_auq_s//:/ }; do
+  if [[ $_auq_v =~ ^[A-Za-z_][A-Za-z0-9_]*$ && -n ${!_auq_v+x} ]]; then
+    AUQ_SCRUBBED+="${AUQ_SCRUBBED:+ }$_auq_v=${!_auq_v}"
+    unset "$_auq_v"
+  fi
+done
+unset _auq_v _auq_s
+
 if [[ -n ${AUQ_ENV_FILE:-} && -f ${AUQ_ENV_FILE} ]]; then
   # shellcheck disable=SC1090
   source "$AUQ_ENV_FILE"
@@ -68,6 +82,9 @@ auq_begin() {
   mv -f "$AUQ_RUN_DIR/$AUQ_KEY.json.new" "$AUQ_RUN_DIR/$AUQ_KEY.json"
   auq_log "begin stage=${AUQ_STAGE:-?} host=$(hostname) restart=${AUQ_RESTART:-none} limit=${tl:-?}"
   auq_log "env MOLCAS_MEM=${MOLCAS_MEM:-unset} MOLCAS_THREADS=${MOLCAS_THREADS:-unset} OMP_NUM_THREADS=${OMP_NUM_THREADS:-unset} MKL_NUM_THREADS=${MKL_NUM_THREADS:-unset} PYTHONPATH=${PYTHONPATH:-unset}"
+  if [[ -n ${AUQ_SCRUBBED:-} ]]; then
+    auq_log "cleared from the job environment (EXPORT_SCRUB, set by the site; the stage sets its own): $AUQ_SCRUBBED"
+  fi
   local hb="$AUQ_RUN_DIR/$AUQ_KEY.hb" me=$$ every=${AUQ_HB_S:-60}
   # heartbeat: a plain loop tied to this shell (kill -0 $me); it has no signal powers over the job
   ( trap - USR1 TERM EXIT; while kill -0 "$me" 2>/dev/null; do touch "$hb"; sleep "$every"; done ) &

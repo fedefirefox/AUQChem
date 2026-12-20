@@ -1,5 +1,24 @@
 # Changelog
 
+## Unreleased
+Fixes from a report by a user on ETH Euler (19 Dec 2026):
+- **Self-tests inside a Slurm batch job** (GitHub PR #5 by @hjwoerner):
+  - `sharc_runner_mock` no longer takes the job's `SLURM_SUBMIT_DIR` as its project directory;
+  - `privacy_grep.sh` rejects PCRE-only `(?` patterns in `AUQ_PRIVATE_PATTERNS`, which grep 3.7 (Ubuntu 22.04)
+    accepted silently, so its self-test passes there.
+- **`auqjob wait job:<id>[:<STATE>]`:** a job that has left the queue is no longer reported as "gone". Its final state
+  is read from sacct (every task of an array), so `job:<id>:COMPLETED` can be met. A job that ended in another state
+  returns at once with exit 2 ("cannot be met") instead of waiting out `--max`. Test
+  `test_wait_job_final_state_from_sacct`.
+- **`auqjob status` counts:** units of a stage with `gate = none` now count as "gate not needed = G". Every unit with a
+  marker is in exactly one gate count (PASS, FAIL, not needed, no gate); before, they were DONE but in none of them.
+  Test `test_gate_none_counts_add_up`.
+- **Job environment:** the job wrapper clears the `EXPORT_SCRUB` names again at job start (`AUQ_SCRUB`, passed by
+  submit) and logs what it cleared. Some sites set them in every job: Euler sets `OMP_NUM_THREADS` to the allocated
+  cores. The stage's `export =` values and the stage script's own settings are kept; jobs submitted before this change
+  are unaffected. Test `test_site_set_thread_counts_cleared_in_the_job`; known_clusters.md gains a "Job environment"
+  row.
+
 ## 1.6.2 (19 Dec 2026)
 A further example and the highlight figures (the maintainer's request of 19 Dec 2026):
 - **`examples/n2_kll_auger` (new):** the N2 KLL normal Auger spectrum after N 1s ionization as a replicable example

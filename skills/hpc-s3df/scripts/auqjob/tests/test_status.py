@@ -53,6 +53,18 @@ class TestStatusColumns(StatusBase):
         self.assertEqual(rc, 0, out)
         self.assertEqual(json.loads(out)["stages"]["val"]["done"], 1)
 
+    def test_gate_none_counts_add_up(self):
+        """`gate = none`: the unit is DONE and counted as "gate not needed" (it was in no gate count, 19 Dec 2026)."""
+        j = self.submit("orb")[0]["job_id"]                                  # stage orb: gate = none
+        self.ctl("finish", j)
+        self.orb_done()
+        rep = self.rep()
+        c = rep["stages"]["orb"]
+        self.assertEqual((c["marker"], c["gate_pass"], c["gate_fail"], c["gate_none"], c["no_gate"], c["done"]),
+                         (1, 0, 0, 1, 0, 1))
+        self.assertEqual(c["gate_pass"] + c["gate_fail"] + c["gate_none"] + c["no_gate"], c["marker"])
+        self.assertIn("gate not needed = 1, no gate = 0 | DONE 1/1", status.format_text(rep))
+
     def test_F5_hung_after_done_and_stalled(self):
         self.orb_done()
         j = self.submit("val")[0]["job_id"]

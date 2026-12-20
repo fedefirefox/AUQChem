@@ -132,6 +132,7 @@ class TestSubmit(Base):
         self.assertNotIn("MOLCAS_MEM", env)
         self.assertNotIn("OMP_NUM_THREADS", env)
         self.assertIn("AUQ_ENV_FILE", env)
+        self.assertIn("OMP_NUM_THREADS", env["AUQ_SCRUB"].split(":"))       # cleared again inside the job
         text = open(rec["env_file"]).read()
         self.assertIn("AUQ_STAGE=orb", text)
 

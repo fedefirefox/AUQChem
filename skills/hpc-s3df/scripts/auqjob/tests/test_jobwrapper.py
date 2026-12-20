@@ -58,6 +58,31 @@ class TestJobWrapper(Base):
         except (OSError, ValueError):
             return False
 
+    def test_site_set_thread_counts_cleared_in_the_job(self):
+        """A site that sets OMP_NUM_THREADS in every job (ETH Euler) must not leak it into the stage (19 Dec 2026);
+        the stage's own `export =` values (env file) are kept, and jobs without AUQ_SCRUB are unchanged."""
+        envf = write(os.path.join(self.tmp, "stage.env"), "export MKL_NUM_THREADS=3\n")
+        show = 'echo "SEEN OMP=${OMP_NUM_THREADS:-unset} MEM=${MOLCAS_MEM:-unset} MKL=${MKL_NUM_THREADS:-unset}"'
+        site = {"OMP_NUM_THREADS": 48, "MOLCAS_MEM": 8000, "AUQ_ENV_FILE": envf}
+        rc, out = self.run_job(show, AUQ_SCRUB="MOLCAS_MEM:OMP_NUM_THREADS:MKL_NUM_THREADS", **site)
+        self.assertEqual(rc, 0, out)
+        self.assertIn("SEEN OMP=unset MEM=unset MKL=3", out)
+        self.assertIn("cleared from the job environment", out)
+        self.assertIn("OMP_NUM_THREADS=48", out)
+        rc, out = self.run_job(show, **site)                                 # submitted before AUQ_SCRUB existed
+        self.assertEqual(rc, 0, out)
+        self.assertIn("SEEN OMP=48 MEM=8000 MKL=3", out)
+        self.assertNotIn("cleared from the job environment", out)
+        for scrub in (None, "OMP_NUM_THREADS"):                             # sourced under set -u (run_trajectory.slurm)
+            e = dict(os.environ, AUQ_JOB_SH=JOB_SH, OMP_NUM_THREADS="48")
+            e.pop("AUQ_SCRUB", None)
+            if scrub:
+                e["AUQ_SCRUB"] = scrub
+            p = subprocess.run(["bash", "-c", 'set -euo pipefail; source "$AUQ_JOB_SH"; echo "OK ${OMP_NUM_THREADS:-unset}"'],
+                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT, universal_newlines=True, env=e, timeout=30)
+            self.assertEqual(p.returncode, 0, p.stdout)
+            self.assertIn("OK %s" % ("unset" if scrub else "48"), p.stdout)
+
     def test_F5_hang_after_marker_ended_as_done(self):
         pidf = os.path.join(self.tmp, "prog.pid")
         cmd = "echo $$ > %s; mkdir -p work; echo 'Happy landing' > work/out.log; sleep 300" % pidf

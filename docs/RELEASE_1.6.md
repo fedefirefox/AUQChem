@@ -139,3 +139,24 @@ driver's (`su_s`, `pu`, ...) before the shipped tools ran: with the old labels t
 triplet (³Πg) is assigned by energy alone (+3.0 eV). A rerun with the shipped `collect` writes the shipped labels; `auger_assign.py` now refuses a file whose labels do not
 match the reference (selftest +2 checks; the old production file is refused, the relabelled one runs).
 `make_results.py selftest` PASS; `compare_results` passes the shipped case against its own reference run.
+
+## 1.6.3
+Fixes from a report by a user on ETH Euler (19 Dec 2026). Each one is reproduced first, then fixed, with a regression
+test:
+- **Slurm batch-job self-tests** (PR #5 by @hjwoerner, squash-merged): `sharc_runner_mock` failed inside a job and
+  passed after the fix (reproduced here in a job); the grep-3.7 part of the privacy self-test was not reproducible on
+  S3DF (grep 3.11).
+- **`auqjob wait`:** the final state comes from sacct. The new test fails on 1.6.2 with "met: job 700 gone from the
+  queue".
+- **`auqjob status`:** `gate = none` units are counted as "gate not needed". The new test fails on 1.6.2 (no such
+  count).
+- **The job environment:** `EXPORT_SCRUB` names are cleared again in the job. A first version broke scripts that
+  source the wrapper under `set -u` (`run_trajectory.slurm`); `run_all` caught it, and the fix and a `set -u` test
+  followed.
+
+**Checks:**
+- `auqjob selftest`: 118 passed.
+- `run_all`: 68 passed, 1 failed, 4 skipped. The failure is `ukr_dyson_coulomb_test`, killed without output by the
+  2 GB memory limit of the testing session's job; it fails the same way on 1.6.2 there.
+- check_docs, licence_check --public, privacy_grep with the private patterns, and compare_results (7 cases).
+

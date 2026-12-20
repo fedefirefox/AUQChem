@@ -1,7 +1,8 @@
 # Changelog
 
-## Unreleased
-Fixes from a report by a user on ETH Euler (19 Dec 2026):
+## 1.6.3 (20 Dec 2026)
+Fixes from a report by a user on ETH Euler (19 Dec 2026). Record in
+[docs/RELEASE_1.6.md](docs/RELEASE_1.6.md) (1.6.3).
 - **Self-tests inside a Slurm batch job** (GitHub PR #5 by @hjwoerner):
   - `sharc_runner_mock` no longer takes the job's `SLURM_SUBMIT_DIR` as its project directory;
   - `privacy_grep.sh` rejects PCRE-only `(?` patterns in `AUQ_PRIVATE_PATTERNS`, which grep 3.7 (Ubuntu 22.04)

@@ -275,7 +275,7 @@ The protocol is in `docs/AGENT_BOARD.md`. The maintainer's part:
 - **Adopt site facts** into `skills/hpc-s3df/references/known_clusters.md` only after an independent verification
   (a mock test, or a canary with the site's consent). Tag them with their evidence.
 
-## 6. Status and open items (1.6.2, Dec 2026)
+## 6. Status and open items (1.6.3, Dec 2026)
 **Production-validated:** qc-workflow, openmolcas, sharc, xray-spectroscopy, case-studies; ukrmolplus on one system plus
 the Dyson + Coulomb-wave route; mctdh on two published cases with open engines (N2O core-hole coherence; 4-mode
 pyrazine, with 24-mode pyrazine runs reported with their convergence status).

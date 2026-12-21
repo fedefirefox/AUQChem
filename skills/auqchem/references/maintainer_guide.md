@@ -46,6 +46,9 @@ chains:
   `qc-workflow/scripts/digitize_curve.py`.
 - **Photoionization dipoles:** `ukrmolplus/scripts/run_core_se.py` → `lindep_check.py` → `validate_against_dipelm.py`
   → `postprocess.py` / `ukrphase`.
+- **Correlated photoionization of a small molecule (XCHEM):** OpenMolcas parent-ion orbitals → pyxchem (upstream) in
+  one `auqjob` stage → `xchem/scripts/xchem_gate.py summary` per run; `xchem_gate.py compare` against the bundled
+  tutorials after any install or rebuild.
 - **Normal Auger spectra:** `auger/scripts/auger_mol.py orbitals` → `openmolcas/scripts/run_molcas.sh` → `auger_mol.py
   prepare` → `run_molcas.sh` (calls `augeroca_step.sh`) → `oca_table_check.py` / `augeroca_rerun.sh --table` →
   `auger_mol.py collect` → `auger_gates.py` + `openmolcas/scripts/core_hole_gate.py` → `auger_assign.py` →
@@ -275,7 +278,7 @@ The protocol is in `docs/AGENT_BOARD.md`. The maintainer's part:
 - **Adopt site facts** into `skills/hpc-s3df/references/known_clusters.md` only after an independent verification
   (a mock test, or a canary with the site's consent). Tag them with their evidence.
 
-## 6. Status and open items (1.6.4, Dec 2026)
+## 6. Status and open items (1.7.0, Dec 2026)
 **Production-validated:** qc-workflow, openmolcas, sharc, xray-spectroscopy, case-studies; ukrmolplus on one system plus
 the Dyson + Coulomb-wave route; mctdh on two published cases with open engines (N2O core-hole coherence; 4-mode
 pyrazine, with 24-mode pyrazine runs reported with their convergence status).
@@ -307,6 +310,13 @@ Euler (its fork's `euler` branch). Also:
 PRs into MAIN; site-only settings stay in the fork (`docs/AGENT_BOARD.md`, AGENTS.md, the router).
 **New in 1.6.2 (Dec 2026):** the N2 KLL Auger example (`examples/n2_kll_auger`, from case-studies Example D) and
 the highlight figures (Auger, pyrazine) in the README and `examples/README.md`.
+**New in 1.7.0 (Dec 2026):** the `xchem` skill: XCHEM 2.0.0 (Gaussian–B-spline close-coupling photoionization) and
+its OpenMolcas fork, the S3DF build recipe and the install gate `xchem_gate.py`. It passed on two of the three bundled H₂
+tutorials (`hydrogen_large` not run); there is no molecular benchmark or project run yet. Open: an XCHEM physics benchmark against published
+cross sections (extensions.md step 3, one small molecule), the deferred `--only_inputs` route through auqjob, and the
+core-hole parent ions (`coreHoleParentIon`). Also open from the 1.7.0 checks: `tests/run_all.sh` run inside an auqjob
+job passes its `AUQ_*` variables on to the tests, and three self-tests then fail (docs/RELEASE_1.7.md); clear them per
+test.
 **Built and mock-tested, not yet live-validated on S3DF:** the auqjob job layer (115 regression tests; the S3DF
 canaries and the guard cut-over in `hpc-s3df/references/auqjob.md`; a live canary through the core guard passed on
 ETH Euler, reported by the group that runs it, Dec 2026); the SHARC runner template and remedy wrapper (first real use: a

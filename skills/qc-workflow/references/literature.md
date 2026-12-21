@@ -7,6 +7,7 @@ A curated list for planning, running and judging simulations of ultrafast experi
 - Books were checked against Crossref/OpenAlex and the publisher page; software against the developers' own citation page; the preprint against arXiv.
 - Long author lists are shortened to the first six authors, "et al." and the last author.
 - An entry was left out if it could not be verified (see the end of the file).
+- Later additions were checked the same way on the day they were added (I14–I21, the XCHEM papers: 20 Dec 2026).
 
 **Codes:** S = start here, D = nonadiabatic dynamics, H = SHARC, E = electronic structure, X = core-excited states, P = X-ray/attosecond probes of dynamics, B = density and bonding analysis, I = photoionization and scattering, Y = PySCF, Q = quantum (wavepacket) dynamics, F = FAIR data and reproducibility.
 
@@ -225,6 +226,22 @@ More MCTDH/vibronic-model papers (core-hole lifetimes, RIXS, diabatization, conv
   *Why:* molecular-frame (coincidence) measurement of core-hole localization; the interference shows only in the molecular frame.
 - **[I11]** H. D. Cohen, U. Fano, "Interference in the Photo-Ionization of Molecules," *Phys. Rev.* **150**, 30–33 (1966). [doi:10.1103/PhysRev.150.30](https://doi.org/10.1103/PhysRev.150.30)
   *Why:* two-centre interference of electrons emitted from different atoms, which sets the visibility of core-hole coherences in angle-integrated XPS.
+- **[I14]** C. Marante, L. Argenti, F. Martín, "Hybrid Gaussian–B-spline basis for the electronic continuum: Photoionization of atomic hydrogen," *Phys. Rev. A* **90**, 012506 (2014). [doi:10.1103/PhysRevA.90.012506](https://doi.org/10.1103/PhysRevA.90.012506)
+  *Why:* the GABS basis XCHEM is built on (monocentric Gaussians + B-splines) and its accuracy for the continuum.
+- **[I15]** C. Marante, M. Klinker, I. Corral, J. González-Vázquez, L. Argenti, F. Martín, "Hybrid-Basis Close-Coupling Interface to Quantum Chemistry Packages for the Treatment of Ionization Problems," *J. Chem. Theory Comput.* **13**, 499–514 (2017). [doi:10.1021/acs.jctc.6b00907](https://doi.org/10.1021/acs.jctc.6b00907)
+  *Why:* the XCHEM method paper: close coupling with quantum-chemistry parent ions, the augmented states, the integrals; the reference to cite for the code.
+- **[I16]** C. Marante, M. Klinker, T. Kjellsson, E. Lindroth, J. González-Vázquez, L. Argenti, F. Martín, "Photoionization using the xchem approach: Total and partial cross sections of Ne and resonance parameters above the 2s²2p⁵ threshold," *Phys. Rev. A* **96**, 022507 (2017). [doi:10.1103/PhysRevA.96.022507](https://doi.org/10.1103/PhysRevA.96.022507)
+  *Why:* the validation of XCHEM against an independent atomic method: total and partial cross sections and resonance parameters.
+- **[I17]** M. Klinker, C. Marante, L. Argenti, J. González-Vázquez, F. Martín, "Electron Correlation in the Ionization Continuum of Molecules: Photoionization of N₂ in the Vicinity of the Hopfield Series of Autoionizing States," *J. Phys. Chem. Lett.* **9**, 756–762 (2018). [doi:10.1021/acs.jpclett.7b03220](https://doi.org/10.1021/acs.jpclett.7b03220)
+  *Why:* the first molecular XCHEM application: autoionizing series that need correlated, coupled channels.
+- **[I18]** M. Klinker, C. Marante, L. Argenti, J. González-Vázquez, F. Martín, "Partial cross sections and interfering resonances in photoionization of molecular nitrogen," *Phys. Rev. A* **98**, 033413 (2018). [doi:10.1103/PhysRevA.98.033413](https://doi.org/10.1103/PhysRevA.98.033413)
+  *Why:* ion-resolved cross sections and interfering resonances: what the close-coupling channels buy over single-channel models.
+- **[I19]** V. J. Borràs, J. González-Vázquez, L. Argenti, F. Martín, "Molecular-Frame Photoelectron Angular Distributions of CO in the Vicinity of Feshbach Resonances: An XCHEM Approach," *J. Chem. Theory Comput.* **17**, 6330–6339 (2021). [doi:10.1021/acs.jctc.1c00480](https://doi.org/10.1021/acs.jctc.1c00480)
+  *Why:* MFPADs from XCHEM near resonances; the method behind the `&mfpad` module.
+- **[I20]** P. Fernández-Milán, V. J. Borràs, J. González-Vázquez, F. Martín, "Photoionization of the water molecule with XCHEM," *J. Chem. Phys.* **158**, 134305 (2023). [doi:10.1063/5.0139738](https://doi.org/10.1063/5.0139738)
+  *Why:* XCHEM on a polyatomic molecule: the size of system it handles, the settings and the comparison with measurement.
+- **[I21]** V. J. Borràs, J. González-Vázquez, L. Argenti, F. Martín, "Attosecond photoionization delays in the vicinity of molecular Feshbach resonances," *Sci. Adv.* **9**, eade3855 (2023). [doi:10.1126/sciadv.ade3855](https://doi.org/10.1126/sciadv.ade3855)
+  *Why:* photoionization (RABBITT-type) delays near resonances from XCHEM: the attosecond observable it was built for.
 
 ## 8. PySCF (Y)
 

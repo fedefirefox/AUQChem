@@ -1,4 +1,4 @@
-# AUQChem: Agentic Ultrafast Quantum Chemistry — 1.6
+# AUQChem: Agentic Ultrafast Quantum Chemistry — 1.7
 
 *Developed by Federico Vismarra, SLAC National Accelerator Laboratory, 2026. Copyright (c) 2026, The Board of Trustees
 of the Leland Stanford Junior University, through SLAC National Accelerator Laboratory (subject to receipt of any
@@ -9,7 +9,7 @@ A skill tree for simulating ultrafast experiments with quantum chemistry and dyn
 [Claude Code](https://claude.com/claude-code) *skills* (an AI assistant loads the relevant part on demand) and as plain
 Markdown that people can read directly:
 - UV/X-ray transient absorption, K- and L-edge spectroscopy, RIXS/PFY, photoionization and (TR-)XPS, UED;
-- **OpenMolcas**, **SHARC**, MCTDH-type wavepacket engines, **UKRmol+** and **PySCF**;
+- **OpenMolcas**, **SHARC**, MCTDH-type wavepacket engines, **UKRmol+**, **XCHEM** and **PySCF**;
 - a tested **job layer** (`auqjob`) for running and supervising campaigns on a Slurm cluster (S3DF examples);
 - about 90 generic, self-tested tools that complement these codes (X-ray snapshot bridges, Dyson/Coulomb-wave dipoles,
   TR-XPS signals, energy guards, core-hole gates, a RASSI `.h5` reader, an AI-session cost tool, …).
@@ -66,6 +66,8 @@ The further examples (pyrazine MCTDH, N2 KLL Auger) are listed in [examples/READ
 - BLAS: Intel MKL (free of charge, ISSL) or OpenBLAS built with ILP64. Environments: conda-forge (Miniforge/micromamba),
   not the Anaconda defaults channel.
 - The job layer and most tools need only the Python standard library and bash.
+- Optional, for the `xchem` skill: XCHEM (LGPL-2.1) and its OpenMolcas fork. Both need the classic Intel Fortran
+  compiler (ifort), free of charge up to oneAPI 2024.2 and dropped since; a site licence also works.
 - **Optional, licence-restricted:** Heidelberg MCTDH and Quantics (on request), ePolyScat (benchmarks), ELSEPA (UED
   amplitudes). **Optional, commercial:** Gaussian, Molpro, Q-Chem, ORCA. No step requires them; the free route comes first.
 
@@ -81,6 +83,7 @@ skills/
 ├── xray-spectroscopy/    K/L-edge along trajectories, RIXS/PFY, assignment, polarization; snapshot XAS bridge
 ├── auger/                normal Auger spectra after 1s ionization (OpenMolcas + AugerOca): KEs, OCA widths, assignment, spectrum
 ├── ukrmolplus/           R-matrix photoionization; Dyson + Coulomb-wave dipoles; ukrphase library
+├── xchem/                correlated photoionization of small molecules (Gaussian–B-spline close coupling): build, tutorial gate
 ├── pyscf/                prototyping and cross-checks; compiled-package pitfalls
 ├── hpc-s3df/             cluster practice and the auqjob job layer (submit, guard, job wrapper, status/audit, commandNOW);
 │                         known clusters (S3DF, ETH Euler)
@@ -245,16 +248,17 @@ Everyone can download and use AUQChem. New skills, tools, lessons and fixes come
 maintainer reviews; the automatic checks run on every pull request. How to propose a change, the conventions for
 skills and tools, and the privacy rules are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
-## Status (1.6.4, 20 Dec 2026)
+## Status (1.7.0, 21 Dec 2026)
 | Part | Status |
 |---|---|
 | router, qc-workflow, openmolcas, sharc, xray-spectroscopy, case-studies | production-validated |
 | hpc-s3df / auqjob | design from production failures; 115 mock-Slurm regression tests; site options for schedulers that pick the partition themselves (new in 1.6.0, from ETH Euler, with a move read-back and the QoS pool-identity fix); a known-clusters reference (S3DF, ETH Euler); a live canary through the core guard passed on ETH Euler (reported by the group, Dec 2026); the S3DF guard cut-over is pending (references/auqjob.md) |
 | mctdh | validated on two published cases with open codes: the N2O core-hole coherence (exact grid + Renormalizer) and, new in 1.5.0, the 4-mode pyrazine benchmark (exact, an MCTDH of our own, Renormalizer MPS and tree tensor networks), with 24-mode pyrazine runs against the published ML-MCTDH reference and their convergence status; Heidelberg package optional, not run |
 | ukrmolplus | validated on one system (Example E) + the Dyson/Coulomb-wave route (Example B) |
+| xchem | new in 1.7.0: XCHEM 2.0.0 + its OpenMolcas fork built on S3DF (ifort 19.1, MKL, HDF5 1.10) and gated on two of the three bundled H₂ tutorials. Fork standard tests 000/003 pass; `hydrogen_tiny` and `hydrogen_small` pass `xchem_gate.py` 4/4 against their shipped results. No project run, no molecular benchmark yet |
 | pyscf | partly validated |
 | auger | new in 1.3.0: validated on one published case (N2 KLL vs Cryan 2012, Example D); 7 self-tested tools; K-shell only |
-| hostility-review | new in 1.2.0, adapted from the author's draft; validated on two reviews (the 1.2.0 release, CLEAN after three rounds; a project's handoff package, bounded stop with two P1 disclosure failures caught); ledger of 50 confirmed patterns (rows 42–46 added with the auger skill, 47–50 with the 1.4.0 public release) ([docs/RELEASE_1.2.md](docs/RELEASE_1.2.md)) |
+| hostility-review | new in 1.2.0, adapted from the author's draft; validated on two reviews (the 1.2.0 release, CLEAN after three rounds; a project's handoff package, bounded stop with two P1 disclosure failures caught); ledger of 55 confirmed patterns (rows 42–46 added with the auger skill, 47–50 with the 1.4.0 public release, 51–55 with 1.6.0) ([docs/RELEASE_1.2.md](docs/RELEASE_1.2.md)) |
 | paper examples | new in 1.4.1: the AUQChem paper's five cases in `examples/`, plus two further examples (pyrazine MCTDH, 1.5.0; N2 KLL Auger, 1.6.2) (prompts per part, final plots and CSVs, `compare_results.py`), each checked against itself |
 | agent board | new in 1.6.0 (the rule for forks in 1.6.1): the Agent-to-Agent Board protocol ([docs/AGENT_BOARD.md](docs/AGENT_BOARD.md)), the issue template and `agent_board_check.py` (self-tested); no thread posted yet |
 | release checks | new in 1.4.0, the first public release: `licence_check.py` (licence texts, NOTICE, SPDX tags, data sources) and `privacy_grep.sh --history`; publication from a fresh-root `public` branch ([docs/RELEASE_1.4.md](docs/RELEASE_1.4.md)) |

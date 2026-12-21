@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.6.4 (20 Dec 2026)
+The paper is on arXiv; the highlights show the paper's results (the maintainer's requests of 20 Dec 2026). Record in
+[docs/RELEASE_1.6.md](docs/RELEASE_1.6.md) (1.6.4).
+- **Citing:** F. Vismarra et al., "Agentic ultrafast quantum chemistry on high-performance computing clusters",
+  [arXiv:2612.30509](https://arxiv.org/abs/2612.30509) (2026). This replaces the placeholder in CITATION.cff
+  (`preferred-citation`, with the arXiv DOI 10.48550/arXiv.2612.30509), the README, examples/README.md and the
+  maintainer guide.
+- **Highlights:** three simple figures from the paper's examples in the README and examples/README.md:
+  - the N2O TR-XPS core-hole beats;
+  - the molecular-frame C 1s photoemission of cyclohexane;
+  - the Fe L3 RIXS of aqueous ferricyanide.
+
+  The further examples (pyrazine, N2 KLL Auger) stay in the examples table; the Auger spectrum is to get its own
+  figure later.
+
 ## 1.6.3 (20 Dec 2026)
 Fixes from a report by a user on ETH Euler (19 Dec 2026). Record in
 [docs/RELEASE_1.6.md](docs/RELEASE_1.6.md) (1.6.3).

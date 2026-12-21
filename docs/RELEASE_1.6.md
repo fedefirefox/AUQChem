@@ -160,3 +160,13 @@ test:
   2 GB memory limit of the testing session's job; it fails the same way on 1.6.2 there.
 - check_docs, licence_check --public, privacy_grep with the private patterns, and compare_results (7 cases).
 
+## 1.6.4
+- **Citing:** arXiv:2612.30509 replaces the placeholder (CITATION.cff with the arXiv DOI, the README,
+  examples/README.md, the maintainer guide). The arXiv page could not be reached from the release machine (connection
+  refused); the identifier is the maintainer's, and the title is the paper's as before.
+- **Highlights:** three figures from the paper's examples (N2O TR-XPS beats, cyclohexane C 1s molecular-frame
+  photoemission, aqueous ferricyanide Fe L3 RIXS), with captions taken from the examples' own READMEs and figure
+  labels.
+- **Checks:** check_docs (links and images), licence_check --public, privacy_grep with the private patterns,
+  compare_results.
+

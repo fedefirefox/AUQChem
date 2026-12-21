@@ -6,7 +6,7 @@ abstract: >-
   simulations of ultrafast UV/X-ray experiments: workflow and gates, OpenMolcas, SHARC, MCTDH-type dynamics, X-ray
   spectroscopy, normal Auger spectra, UKRmol+, PySCF, cluster practice, worked case studies and an adversarial review.
 type: software
-version: 1.6.3
+version: 1.6.4
 date-released: 2026-12-20
 license: Apache-2.0
 repository-code: "https://github.com/fedefirefox/AUQChem"
@@ -31,5 +31,6 @@ preferred-citation:
     - name: "et al."
   year: 2026
   journal: "arXiv"
-  url: "https://arxiv.org/abs/XXXX.XXXXX"
-  notes: "arXiv preprint. The identifier XXXX.XXXXX is a placeholder until the preprint is posted."
+  url: "https://arxiv.org/abs/2612.30509"
+  doi: "10.48550/arXiv.2612.30509"
+  notes: "arXiv preprint arXiv:2612.30509."

@@ -257,8 +257,8 @@ requests.
   - then retire the local `public` branch. §5.1 items 6–9 describe the earlier model and are not used again.
 - **A release** is a PR that bumps the versions (§5), the CHANGELOG and the release notes. After the merge, tag
   `vX.Y.Z` on `main`, push the tag, and update the plugin from the local clone.
-- **The paper.** CITATION.cff (`preferred-citation`) and the README cite F. Vismarra et al., arXiv (placeholder
-  XXXX.XXXXX). Replace the identifier in the first release after the preprint is posted.
+- **The paper.** CITATION.cff (`preferred-citation`, with the arXiv DOI), the README and examples/README.md cite
+  F. Vismarra et al., arXiv:2612.30509 (2026). Add the journal reference there when the paper is published.
 
 ### 5.3 The Agent-to-Agent Board (from 1.6.0)
 The protocol is in `docs/AGENT_BOARD.md`. The maintainer's part:
@@ -275,7 +275,7 @@ The protocol is in `docs/AGENT_BOARD.md`. The maintainer's part:
 - **Adopt site facts** into `skills/hpc-s3df/references/known_clusters.md` only after an independent verification
   (a mock test, or a canary with the site's consent). Tag them with their evidence.
 
-## 6. Status and open items (1.6.3, Dec 2026)
+## 6. Status and open items (1.6.4, Dec 2026)
 **Production-validated:** qc-workflow, openmolcas, sharc, xray-spectroscopy, case-studies; ukrmolplus on one system plus
 the Dyson + Coulomb-wave route; mctdh on two published cases with open engines (N2O core-hole coherence; 4-mode
 pyrazine, with 24-mode pyrazine runs reported with their convergence status).

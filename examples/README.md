@@ -29,16 +29,23 @@ nodes differ, but it should land within the tolerances of `results/key_numbers.c
 | [pyrazine_conical_intersection](pyrazine_conical_intersection/README.md) | the standard MCTDH benchmark, pyrazine S2/S1 (4 and 24 modes, Raab 1999 model): exact grid, AUQChem's own MCTDH, Renormalizer MPS and tree tensor networks; quantum dynamics on the published model Hamiltonian, no electronic-structure step |
 
 ## Highlights
-**N2 KLL Auger spectrum** ([n2_kll_auger](n2_kll_auger/README.md)): the kinetic energies and widths of the Auger lines after
-N 1s ionization, from first principles with nothing fitted. The ticks mark the published line positions.
+Three results of the AUQChem paper:
 
-![N2 KLL Auger spectrum](n2_kll_auger/results/fig_n2_kll_spectrum.png)
+**Attosecond core-hole coherence in N₂O** ([n2o_core_hole_coherence](n2o_core_hole_coherence/README.md)): one
+attosecond pulse excites two N 1s → π\* states together; their time-resolved XPS signal beats with a period of about
+1.1 fs.
 
-**Pyrazine S2/S1 conical intersection** ([pyrazine_conical_intersection](pyrazine_conical_intersection/README.md)): four
-independent engines, an exact grid, AUQChem's own MCTDH, an MPS and a tree tensor network, agree to 10⁻⁴ on the
-standard 4-mode benchmark.
+![N2O core-hole coherence: time-resolved XPS beats](n2o_core_hole_coherence/results/fig_trxps.png)
 
-![Pyrazine: engines against the exact propagation](pyrazine_conical_intersection/results/fig_pyr4_engines.png)
+**C 1s photoemission from one carbon of cyclohexane** ([photoionization_dipoles_ukrmol](photoionization_dipoles_ukrmol/README.md)):
+the molecular-frame amplitude at 2, 5 and 10 eV, computed with UKRmol+.
+
+![Cyclohexane C 1s molecular-frame photoemission](photoionization_dipoles_ukrmol/results/fig6efg_cyclohexane_C1_mf.png)
+
+**Ferricyanide in water, seen by Fe L₃ RIXS** ([ferricyanide_aqueous](ferricyanide_aqueous/README.md)): the RIXS map of
+the solvated ion and what the water changes against a dry control.
+
+![Fe L3 RIXS of aqueous ferricyanide](ferricyanide_aqueous/results/p3_solvated_vs_dry.png)
 
 **Check a run:** `python3 <plugin-root>/examples/compare_results.py <plugin-root>/examples/<case> <your-project>`. Add
 `--parts P2` (or `--parts P1,P3`) to check only the parts you ran. `<plugin-root>` is the AUQChem checkout or the
@@ -55,7 +62,6 @@ thousands of core-hours on a cluster. To measure what your own run cost, ask: "w
 measured that way.
 
 **Cite the paper** when you use these examples: F. Vismarra et al., "Agentic ultrafast quantum chemistry on
-high-performance computing clusters", [arXiv:XXXX.XXXXX](https://arxiv.org/abs/XXXX.XXXXX) (2026)
-(placeholder until the preprint is posted).
+high-performance computing clusters", [arXiv:2612.30509](https://arxiv.org/abs/2612.30509) (2026).
 
 How the folders are built: [TEMPLATE.md](TEMPLATE.md).

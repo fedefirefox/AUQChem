@@ -28,14 +28,25 @@ The worked examples:
 plus the community best-practice literature (`skills/qc-workflow/references/literature.md`).
 
 ## Highlights
-<img src="examples/n2_kll_auger/results/fig_n2_kll_spectrum.png" width="49%" alt="N2 KLL Auger spectrum"> <img src="examples/pyrazine_conical_intersection/results/fig_pyr4_engines.png" width="49%" alt="Pyrazine engines">
+Three results of the AUQChem paper, each reproducible from a series of prompts in [examples/](examples/README.md):
 
-- **Left: the N2 KLL Auger spectrum** after N 1s ionization, from first principles with nothing fitted. All 9 measured
-  lines are within −0.23 to +0.30 eV of the published positions (ticks), and the spectrum correlates with the
-  measured one at r = 0.87 ([examples/n2_kll_auger](examples/n2_kll_auger/README.md)).
-- **Right: the pyrazine S2/S1 conical intersection.** Four independent engines (an exact grid, AUQChem's own MCTDH,
-  an MPS and a tree tensor network) agree to 10⁻⁴ on the standard benchmark
-  ([examples/pyrazine_conical_intersection](examples/pyrazine_conical_intersection/README.md)).
+<img src="examples/n2o_core_hole_coherence/results/fig_trxps.png" width="100%" alt="N2O core-hole coherence: time-resolved XPS beats">
+
+**Attosecond core-hole coherence in N₂O.** One attosecond pulse excites two N 1s → π\* states together. Their
+time-resolved XPS signal (molecular frame, fixed nuclei) beats with a period of about 1.1 fs
+([n2o_core_hole_coherence](examples/n2o_core_hole_coherence/README.md)).
+
+<img src="examples/photoionization_dipoles_ukrmol/results/fig6efg_cyclohexane_C1_mf.png" width="100%" alt="Cyclohexane C 1s molecular-frame photoemission">
+
+**C 1s photoemission from one carbon of cyclohexane.** The molecular-frame amplitude at 2, 5 and 10 eV, computed with
+the open R-matrix suite UKRmol+ ([photoionization_dipoles_ukrmol](examples/photoionization_dipoles_ukrmol/README.md)).
+
+<img src="examples/ferricyanide_aqueous/results/p3_solvated_vs_dry.png" width="100%" alt="Fe L3 RIXS of aqueous ferricyanide">
+
+**Ferricyanide in water, seen by Fe L₃ RIXS.** The RIXS map of the solvated ion and what the water changes against a
+dry control (XMS-RASPT2 in point-charge water) ([ferricyanide_aqueous](examples/ferricyanide_aqueous/README.md)).
+
+The further examples (pyrazine MCTDH, N2 KLL Auger) are listed in [examples/README.md](examples/README.md).
 
 ## Principles
 1. **Free by default.** Every pipeline runs on free software. Restricted or commercial codes are optional and never needed for a step.
@@ -208,8 +219,7 @@ UKRmol+ binaries are skipped by default; ENV = the installed compiled package ca
 If you use AUQChem, please cite the paper:
 
 > F. Vismarra et al., "Agentic ultrafast quantum chemistry on high-performance computing clusters",
-> [arXiv:XXXX.XXXXX](https://arxiv.org/abs/XXXX.XXXXX) (2026). *(Placeholder: the arXiv identifier is added when the
-> preprint is posted.)*
+> [arXiv:2612.30509](https://arxiv.org/abs/2612.30509) (2026).
 
 The software itself can be cited from [CITATION.cff](CITATION.cff) ("Cite this repository" on GitHub).
 
@@ -235,7 +245,7 @@ Everyone can download and use AUQChem. New skills, tools, lessons and fixes come
 maintainer reviews; the automatic checks run on every pull request. How to propose a change, the conventions for
 skills and tools, and the privacy rules are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
-## Status (1.6.3, 20 Dec 2026)
+## Status (1.6.4, 20 Dec 2026)
 | Part | Status |
 |---|---|
 | router, qc-workflow, openmolcas, sharc, xray-spectroscopy, case-studies | production-validated |

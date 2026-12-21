@@ -4,7 +4,8 @@
 Hamiltonian by the published Heidelberg rules, or the published pyrazine trees of Vendrell & Meyer 2011. AUQChem mctdh
 skill; rules, sources and lessons: references/ml_mctdh.md.
 
-Automatic tree (rules quoted in references/ml_mctdh.md §3, after Vendrell & Meyer 2011):
+Automatic tree (rules quoted in references/ml_mctdh.md §5, after Vendrell & Meyer 2011; the numbers 90 %, the grid
+cap, maxmodes and the clustering are our own choices):
   * system-bath separation at the top: "system" = the modes carrying a fraction sys_frac of the band width of the
     initial state (kappa^2 of the initial state + lambda^2 of the interstate couplings), "bath" = the rest;
   * bottom layer: combine strongly coupled modes (|beta| intrastate + |mu| interstate bilinears) into combined modes,
@@ -18,7 +19,7 @@ Automatic tree (rules quoted in references/ml_mctdh.md §3, after Vendrell & Mey
 Published pyrazine trees: VM Fig. 9 and Table I (ML-1 ... ML-8, 24-mode Raab model; the HO-DVR grids of Larsson &
   Tannor 2017 Table I); the coefficient counts reproduce Table I exactly (selftest).
 
-    python ml_autotree.py selftest                                               (~10 s)
+    python ml_autotree.py selftest                                               (~7 s)
     python ml_autotree.py model.json --nprim ... --out tree.json [--n0 4 --cap 6000 --maxmodes 4 --branch 3]
     python ml_autotree.py pyrazine-vm2011 --rung 8 --out ML-8.json           (modes named as in the pyr24+ operator)
 Tested 21 Dec 2026: selftest PASS (synthetic 6-mode model: every coordinate once, caps, system modes, coupled modes
@@ -45,9 +46,11 @@ def couplings(m: VCModel):
         o = {}
         for i, p in ops:
             o[i] = o.get(i, 0) + p
+        if b > k:                                    # each Hermitian pair once (terms are stored both ways)
+            continue
         if len(o) == 1:
             (i, p), = o.items()
-            if p == 1 and ((b == k == s0) or b != k):
+            if p == 1 and ((b == k == s0) or b < k):
                 w[i] += c * c
         elif len(o) == 2 and all(p == 1 for p in o.values()):
             i, j = sorted(o)
@@ -102,7 +105,7 @@ def build(m: VCModel, nprim, n0=4, cap=6000, maxmodes=4, branch=3, sys_frac=0.9,
     sys_tree = cluster(groups[0])
     bath_tree = cluster(groups[1]) if groups[1] else None
     if el_with_coupling:
-        sys_el = {"n": int(min(n0, 2 * sys_tree["n"])), "children": [sys_tree, "el"]}
+        sys_el = {"n": int(min(n0, m.nstates * sys_tree["n"])), "children": [sys_tree, "el"]}
         tree = {"n": 1, "children": [sys_el] + ([bath_tree] if bath_tree else [])}
     else:
         vib = {"n": m.nstates, "children": [sys_tree] + ([bath_tree] if bath_tree else [])}

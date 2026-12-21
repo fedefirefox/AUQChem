@@ -1,56 +1,71 @@
 # ML-MCTDH with open code: the Heidelberg scheme rebuilt from the literature
 
-`scripts/ml_mctdh.py` is a multilayer MCTDH (ML-MCTDH) written from the published equations, for vibronic-coupling
-models (the model JSON of `vc_wavepacket.py`). `scripts/ml_autotree.py` builds trees: automatically from the
-Hamiltonian, or the published pyrazine trees of Vendrell & Meyer 2011. No Heidelberg code is used. The scheme below is
-reconstructed from papers and the public Quantics documentation (the Heidelberg documentation site was unreachable when
-this was written).
-Tags: [validated 21 Dec 2026] = checked here against an exact or published reference; [run 21 Dec 2026] = run here, with
-its status; [literature] = published; [documentation] = Quantics documentation (inherited from the Heidelberg package).
+`scripts/ml_mctdh.py` is a multilayer MCTDH (ML-MCTDH) for vibronic-coupling models (the model JSON of
+`vc_wavepacket.py`). `scripts/ml_autotree.py` builds trees: automatically from the Hamiltonian, or the published pyrazine
+trees of Vendrell & Meyer 2011. No Heidelberg code is used. The scheme below is reconstructed from papers and the
+public Quantics documentation, which inherited the Heidelberg input and integrators; the Heidelberg documentation site
+was unreachable when this was written.
+Tags as in SKILL.md: [validated <date, case>], [literature], [general guidance] (our judgement or the program
+documentation, untested here). Page numbers "p." refer to the arXiv version of Vendrell & Meyer (arXiv:1012.4625).
 
 ## 1. What the engine does
 - **Ansatz:** a tree. Leaves are physical coordinates: HO-DVR modes and the electronic coordinate `el`. Every node z holds
   A_z[a_1 … a_k, j] over its children's SPFs (or a leaf's primitive functions); the root has one function.
 - **Single-set:** the electronic states are one more coordinate, as in the published ML runs ("In ML-MCTDH, a multi-set
-  formulation would be extremely cumbersome … the electronic DOF is hence just another coordinate", Vendrell & Meyer
-  2011 p. 22). [literature]
-- **Equations of motion** (constraint g = 0; Wang & Thoss 2003, Manthe 2008, Vendrell & Meyer 2011):
+  formulation would be extremely cumbersome … the electronic DOF is hence just another coordinate", p. 22). [literature]
+- **Equations of motion** as given by Vendrell & Meyer (§II), written in the single-hole notation of the pyTTN paper
+  (Lindoy et al. 2025, §II); the multilayer formulation itself is Wang & Thoss 2003 and Manthe 2008 (cited, not
+  consulted here):
   - root: i ħ Ȧ = Σ_r (⊗_c h_r^c) A;
   - node z: i ħ Ȧ_z = (1 − P_z) Σ_r [(⊗_c h_r^c) A_z] (ρ_z⁻¹ M_r^z)ᵀ, with P_z = A_z A_z⁺;
   - h_r^z bottom-up, mean fields M_r^z and densities ρ_z top-down; ρ regularized as ρ + ε e^(−ρ/ε), ε = 10⁻⁸ (the
     documented default; the value used by Vendrell & Meyer is not stated);
   - terms acting only inside a subtree enter it with coefficient 1, terms acting only outside are projected out.
-- **Speed:** the right-hand side caches operator signatures. A term looks the same inside a node's subtree as many
-  others (e.g. every q₁₉ᵦ term at the (19b, 18b) node), so h and the applied tensor are computed once per distinct inner
-  form and the mean fields once per distinct outer form; diagonal DVR operators are applied by broadcasting. On 24-mode
-  pyrazine one right-hand side of the ML-8 tree takes about 0.4–0.5 s on one core, equal to the term-by-term version
-  to 10⁻¹⁶. [run 21 Dec 2026]
+- **Initial state:** a Hartree product. Unoccupied SPFs: HO eigenfunctions for single modes, which is what the
+  documented x-multiplication + Gram–Schmidt gives for an HO ground state [general guidance]; for combined modes and
+  upper layers the lowest-excitation products of the children's SPFs. That second choice is ours: the Heidelberg one is
+  not documented.
+- **Speed:** the right-hand side caches operator signatures. Many terms look the same inside a node's subtree (e.g.
+  every q₁₉ᵦ term at the (19b, 18b) node), so h and the applied tensor are computed once per distinct inner form and
+  the mean fields once per distinct outer form; diagonal DVR operators are applied by broadcasting. The cached right-hand
+  side equals the term-by-term one to 10⁻¹⁶ on the 24-mode ML-1 and ML-2 trees. [validated 21 Dec 2026, 24-mode pyrazine]
 - **Integrator:** variable mean field (VMF), as in the published ML runs (accuracy 10⁻⁷; 10⁻⁵ for ML-1) [literature].
   Here DOP853 is stepped directly and the outputs come from its dense output, so only the current state is in memory.
-  Do not let a solver store every output state: at ML-8 size, 301 outputs × 8 MB ≈ 2.5 GB for 150 fs. The
-  Heidelberg VMF default is ABM order 6 [documentation]; LSODA's Adams method needed more right-hand sides than DOP853
-  on 24-mode ML-1 (4134 vs 2885 over 20 fs). [run 21 Dec 2026]
-- **Restart:** a checkpoint every 10 fs and `--resume`; resumed = uninterrupted to 10⁻⁹ (4-mode test). Use it on
-  preemptable queues, where preemption cancels a job. [validated 21 Dec 2026]
+  Do not let a solver store every output state: at ML-8 size, 301 outputs × 8 MB ≈ 2.5 GB for 150 fs. The Heidelberg
+  VMF default is ABM order 6 [general guidance, documentation]. `--method adams` is LSODA (Adams, switching to BDF with a
+  dense Jacobian when it detects stiffness: small trees only); on 24-mode ML-1 it needed 4134 right-hand sides over
+  20 fs against 2885 for DOP853. [validated 21 Dec 2026, 24-mode pyrazine ML-1]
+- **Restart:** a checkpoint every 10 fs and `--resume`; the checkpoint records model, grid, tree, ε, dt and integrator,
+  and a resume of another run is refused. Resumed = uninterrupted to 10⁻⁹ (4-mode test). Use it on preemptable queues,
+  where preemption cancels a job. [validated 21 Dec 2026, 4-mode pyrazine]
 - **Observables:** diabatic populations, energy, a(t) and a(2t) = ⟨Ψ*(t)|Ψ(t)⟩ (bilinear tree contraction without
   conjugation, for real initial states), natural populations of every node, basis-edge populations of every mode, and
   the a(t)-vs-a(2t) self-consistency.
 
-## 2. Validation [validated 21 Dec 2026, 4-mode pyrazine; exact = vc_wavepacket.Exact]
-- **Full-SPF limit = exact:** 2-layer and 3-layer trees reproduce the exact propagation to 4 × 10⁻¹⁰ in P_S2 and
-  1 × 10⁻¹⁰ in a(t), norm and energy to 10⁻¹⁰. Run this first: it tests the equations separately from truncation.
-- **Truncated trees converge monotonically** (basis 32 × 32 × 24 × 20, 0–120 fs; tree root[el, (10a,6a), (1,9a)]):
-  SPFs (8,6) / (16,10) / (24,16) / (32,20) give max |ΔP_S2| 3.8 × 10⁻² / 8.0 × 10⁻³ / 2.3 × 10⁻³ / 6.9 × 10⁻⁴; the
-  smallest natural population (5 × 10⁻³ … 2 × 10⁻⁵) tracks the error at 7–45× below it.
+## 2. Validation
+- **Full-SPF limit = exact** (vc_wavepacket.Exact): 2-layer and 3-layer trees reproduce the exact propagation to
+  4 × 10⁻¹⁰ in P_S2 and 1 × 10⁻¹⁰ in a(t), norm and energy to 10⁻¹⁰. With complete nodes the projectors vanish, so this
+  tests the leaf operators, the root and the overlaps, not the mean fields. [validated 21 Dec 2026, 4-mode pyrazine]
+- **Dirac–Frenkel on truncated trees:** the engine's time derivative, mapped to the full space, leaves a residual
+  orthogonal to the tree's tangent space (selftest: ≤ 1.2 × 10⁻¹¹ relative, el inside a node, one-child nodes, a leaf
+  under the root; an independent audit check on six truncated trees: ≤ 4 × 10⁻¹¹). This tests the mean fields, the
+  densities and the projectors. In the same audit, re-shaped trees spanning the same manifold agreed to 5 × 10⁻¹¹ over
+  20 fs.
+  [validated 21 Dec 2026, synthetic model and 4-mode pyrazine]
+- **Truncated trees converge monotonically** (basis 32 × 32 × 24 × 20, 0–120 fs, ε = 10⁻¹⁰, rtol 10⁻⁸; tree
+  root[el, (10a,6a), (1,9a)]): SPFs (8,6) / (16,10) / (24,16) / (32,20) give max |ΔP_S2| 3.8 × 10⁻² / 8.0 × 10⁻³ /
+  2.3 × 10⁻³ / 6.9 × 10⁻⁴; the smallest natural population (5 × 10⁻³ … 2 × 10⁻⁵) tracks the error at 7–45× below it.
+  [validated 21 Dec 2026, 4-mode pyrazine]
 - **Single-set costs more than multi-set at few modes:** the multi-set single-layer MCTDH of `vc_wavepacket.py`
-  reaches 4.6 × 10⁻⁵ with 16 k coefficients in 2 min, the single-set (32,20) tree 6.9 × 10⁻⁴ with 44 k in 12 min. For
-  2–6 modes prefer `vc_wavepacket.py mctdh`; ML-MCTDH pays off for many modes.
+  (SPFs (12,12,8,6), 16 k coefficients) reaches 9 × 10⁻⁵ in 2.4 min with ε = 10⁻⁸ (4.6 × 10⁻⁵ with ε = 10⁻¹⁰), the
+  single-set (32,20) tree 6.9 × 10⁻⁴ with 44 k coefficients in 12 min. For 2–6 modes prefer `vc_wavepacket.py mctdh`;
+  ML-MCTDH pays off for many modes. [validated 21 Dec 2026, 4-mode pyrazine]
 
 ## 3. The pyrazine trees of Vendrell & Meyer 2011 [literature; coefficient counts validated 21 Dec 2026]
-- **Model:** the 24-mode Raab 1999 model as the Heidelberg operator file (benchmark_pyrazine.md §1). HO-DVR grids of
-  Larsson & Tannor 2017 Table I (the same DVR as Vendrell & Meyer), modes combined at the bottom as
-  Q1 (10a, 6a), Q2 (1, 9a, 8a), Q3 (2, 6b, 8b), Q4 (4, 5, 3), Q5 (16a, 12, 13), Q6 (19b, 18b), Q7 (18a, 14, 19a, 17a),
-  Q8 (20b, 16b, 11, 7b).
+- **Model:** the 24-mode Raab 1999 model; here the Heidelberg operator file of benchmark_pyrazine.md §1 (that it is
+  identical to what Vendrell & Meyer ran is not stated). HO-DVR grids of Larsson & Tannor 2017 Table I (the same DVR as
+  Vendrell & Meyer), modes combined at the bottom as Q1 (10a, 6a), Q2 (1, 9a, 8a), Q3 (2, 6b, 8b), Q4 (4, 5, 3),
+  Q5 (16a, 12, 13), Q6 (19b, 18b), Q7 (18a, 14, 19a, 17a), Q8 (20b, 16b, 11, 7b).
 - **Tree (Fig. 9):** top node → [vibrational node (2 SPFs), el node (2 SPFs, the 2 states)]; vibrational node →
   [system {10a, 6a, 1, 9a, 8a} (N1), bath (N1)]; system → [Q1 (N2), Q2 (N2)]; bath → [B1 (N3), B2 (N3)];
   B1 → [Q3, Q4, Q5 (N4 each)]; B2 → [Q6, Q7, Q8 (N5 each, different per branch)]. ML-1 has a sixth layer below B2.
@@ -61,21 +76,23 @@ its status; [literature] = published; [documentation] = Quantics documentation (
   ML-8 [32,32,21,12,(17,12,14)] 512 560, 1123:38 h. A later re-run of ML-8 with the Heidelberg package 8.5.6.1 took
   36 h for 80 fs (Larsson & Tannor 2017).
 - `ml_autotree.py pyrazine-vm2011 --rung k` writes these trees; its selftest reproduces all eight coefficient counts.
-- **Unstated in the paper:** ε, the exact VMF integrator, re-orthonormalization, how unoccupied SPFs above the bottom
-  layer are built, the output interval, the spectrum damping and prefactor. Bottom-layer unoccupied SPFs by
-  x-multiplication + Gram–Schmidt, which for an HO ground state gives the HO eigenfunctions used here [documentation].
+- **Not stated in the paper:** ε; the exact VMF integrator, its order and initial step; re-orthonormalization; how
+  unoccupied SPFs of combined modes and upper layers are built; the output interval; the spectrum damping, prefactor
+  and shift; the HO-DVR parameters of the 24 modes; the initial state and operator file actually used.
 
-## 4. 24-mode pyrazine with the published trees [run 21 Dec 2026, this engine, one core]
-- **ML-1** (22 444 coefficients): 10 181 right-hand sides for 150 fs. Against the digitized published curves
-  (Vendrell & Meyer Fig. 10b, 20–70 fs): 0.049 from their ML-1, 0.039 from their ML-8 (their ML-1 is 0.033 from ML-8).
-  ML-1 is too crude a rung to test an implementation: with 2 SPFs per node its result is set by the unstated choice of
-  the initial unoccupied SPFs.
-- **ML-2** (206 660 coefficients): 33 818 right-hand sides, 36 min, norm to 3 × 10⁻⁷, energy to 6 × 10⁻⁶ eV. Against
-  their ML-2: 0.015 at most over 20–70 fs (peak |a| 0.078). At about half of the sampled times the two agree within
-  0.0015 (0.0318 vs 0.0316 at 20 fs, 0.0155 vs 0.0145 at 50 fs); near 35 and 60 fs they differ by 0.006–0.010. Both
-  ML-2 runs miss the same 55-fs shoulder of ML-8; our ML-2 is 0.040 from ML-8, theirs 0.034. The same rung reproduces
-  the same characteristic error, not the same numbers.
-- **The near-converged rungs ML-7 and ML-8** are the decisive comparison (details stop mattering when the result
+## 4. 24-mode pyrazine with the published trees [validated 21 Dec 2026, 24-mode pyrazine, this engine, one core]
+- **ML-1** (22 444 coefficients): 10 181 right-hand sides for 150 fs, norm to 1.9 × 10⁻⁵, energy to 5 × 10⁻⁵ eV,
+  self-consistency 0.053. Against the digitized published curves (Vendrell & Meyer Fig. 10b, 20–70 fs): 0.049 from
+  their ML-1, 0.039 from their ML-8 (their ML-1 is 0.033 from ML-8). ML-1 is too crude a rung to test an
+  implementation: with 2 SPFs per node its result can hinge on details the paper does not give (the initial unoccupied
+  SPFs, ε, and the accuracy: they ran ML-1 at 10⁻⁵, we at 10⁻⁷). Which of them matters is not tested.
+- **ML-2** (206 660 coefficients): 33 818 right-hand sides, 36 min, norm to 3 × 10⁻⁷, energy to 6 × 10⁻⁶ eV,
+  self-consistency 0.031 (at 60 fs, inside the window). Against their ML-2: 0.015 at most over 20–70 fs (peak |a|
+  0.078); within 0.0015 at 55 % of the times on a 5-fs grid (31 % of the 99 digitized points), e.g. 0.0318 vs 0.0316
+  at 20 fs and 0.0155 vs 0.0145 at 50 fs; near 35 and 60 fs they differ by 0.006–0.010. Both ML-2 runs miss the same
+  55-fs shoulder of ML-8; our ML-2 is 0.040 from ML-8, theirs 0.034. The same rung reproduces the same characteristic
+  error, not the same numbers; the run's own self-consistency (0.031) is larger than the agreement.
+- **The near-converged rungs ML-7 and ML-8** are the decisive comparison (details should stop mattering when the result
   converges; Larsson & Tannor's re-run of ML-8 agrees with Vendrell & Meyer's to 0.003 / 0.007 over 20–70 / 70–150 fs).
   They have not been run with this engine yet.
 
@@ -87,22 +104,29 @@ Rules [literature, Vendrell & Meyer 2011 unless stated]:
   higher layers" (p. 16);
 - keep correlated coordinates close in the tree (p. 21); separate system and bath at the top (p. 13); "group the
   electronic DOF with the coordinates that control the non-adiabatic coupling" (p. 23);
-- the redundancy bound n_k² ≤ Π n_l over a node's neighbours [documentation];
-- automatic SPF growth during a run when a natural population exceeds a threshold ("dynamicWF"; Mendive-Tapia & Meyer,
-  J. Chem. Phys. 153, 234114 (2020), as cited in the Quantics documentation) [documentation].
-What the scripts do:
-- `ml_autotree.py` builds the tree from the Hamiltonian: system = the modes carrying 90 % of the initial state's band
-  width (κ² + λ²), bottom groups by bilinear coupling strength within a grid cap, upper layers by agglomerative
-  clustering, el at the top (or with the system node). On 24-mode pyrazine it picks system {10a, 6a, 1} and two of the
-  published groups, (10a, 6a) and (19b, 18b), without being told. [run 21 Dec 2026]
-- `ml_mctdh.py auto` grows a node by one SPF per decade by which its smallest natural population exceeds the threshold,
-  bounded by the node's rank bound and a total-coefficient cap, and continues from the identical state (growth is
-  exact: norm, energy and populations unchanged to 10⁻¹⁶).
-- **Lesson: grow as a probe, then propagate the grown tree from t = 0.** On 4-mode pyrazine (0–30 fs) adaptive growth
-  from (4,3) SPFs reached 3.9 × 10⁻⁴ (threshold 10⁻⁶; final (34,23)), while the same final tree from t = 0 gave
-  2.0 × 10⁻⁵, 20× better; with threshold 10⁻⁴, 2.6 × 10⁻² vs 7.1 × 10⁻⁴. Correlation missed before a node grows is not
-  recovered later. Check every integrator step, not only at outputs, and add several SPFs at once when the population
-  is far above the threshold. [validated 21 Dec 2026]
+- the redundancy bound n_k² ≤ Π n_l over a node's neighbours [general guidance, documentation];
+- the Heidelberg dynamicWF option grows SPFs during a run when a natural population exceeds a threshold
+  (Mendive-Tapia & Meyer 2020; the documentation describes stopping and extending by one SPF) [general guidance,
+  documentation].
+What the scripts automate, and with which of our own choices:
+- `ml_autotree.py`: the tree from the Hamiltonian. Our numbers: system = the modes carrying 90 % of the initial state's
+  band width (κ² + λ², each Hermitian pair once); bottom groups by mean bilinear coupling within a 6000-point grid cap
+  and 4 modes; upper layers by agglomerative clustering, ≤ 3 children; el at the top (or with the system node). On
+  24-mode pyrazine it picks system {10a, 6a, 1} and two of the published groups, (10a, 6a) and (19b, 18b), but puts
+  9a and 8a (system modes in the published tree) into the bath. [validated 21 Dec 2026, 24-mode pyrazine]
+- `ml_mctdh.py auto`: inspired by dynamicWF, not the same rule. After every integrator step a node whose smallest
+  natural population exceeds the threshold gets one SPF per decade above it, built from (1 − P) H φ of its most
+  populated SPF; bounded by completeness, by the rank its siblings allow (siblings that bound it grow first, e.g. the
+  root's two children) and by a total-coefficient cap. Growth is exact: norm, energy and populations unchanged to
+  10⁻¹⁶. [validated 21 Dec 2026, synthetic model]
+- **Still manual:** the primitive grids (`--nprim`), the threshold, the SPF cap and the coefficient cap; a convergence
+  ladder over these is still needed. An automatic 24-mode result (probe + production) does not exist yet.
+- **Lesson: grow as a probe, then propagate the grown tree from t = 0.** 4-mode pyrazine, basis 12 × 12 × 8 × 8,
+  0–30 fs, start (4,3) SPFs (4.9 × 10⁻² fixed): adaptive growth reached 3.6 × 10⁻⁴ (threshold 10⁻⁶, final (34,23)) and
+  3.0 × 10⁻² (10⁻⁴, final (19,11)), while the same final trees from t = 0 gave 1.9 × 10⁻⁵ and 7.7 × 10⁻⁴. Correlation
+  missed before a node grows is not recovered later. [validated 21 Dec 2026, 4-mode pyrazine] Checking at every step
+  and adding several SPFs when the population is far above the threshold are design choices, not tested against the
+  alternatives. [general guidance]
 
 ## 6. Commands
 ```
@@ -113,17 +137,24 @@ python ml_mctdh.py auto model.json --nprim ... --tree auto.json --tf 60 --thr 1e
 python ml_mctdh.py model.json --nprim ... --tree probe_tree.json --tf 150 --dt 0.5 --rtol 1e-7 --atol 1e-9 --out run
 python ml_autotree.py pyrazine-vm2011 --rung 8 --out ML-8.json                    # the published tree
 ```
-Measured on one core (24-mode pyrazine): one right-hand side 0.023 s (ML-1), ~0.06 s (ML-2), ~0.4 s (ML-8 tree);
-ML-2 ran 150 fs in 36 min. [run 21 Dec 2026]
+Cost on one core (24-mode pyrazine): ML-2 ran 150 fs in 36 min (0.064 s per right-hand side, outputs included); one
+right-hand side of the ML-1 / ML-8 tree took 0.023 / 0.4 s on a lightly loaded core and 2–4× longer on a busy shared
+node. [validated 21 Dec 2026, 24-mode pyrazine]
 
 ## 7. References
 - O. Vendrell, H.-D. Meyer, "Multilayer multiconfiguration time-dependent Hartree method: Implementation and
   applications to a Henon–Heiles Hamiltonian and to pyrazine," *J. Chem. Phys.* **134**, 044135 (2011).
   [doi:10.1063/1.3535541](https://doi.org/10.1063/1.3535541)
+- L. P. Lindoy, D. Rodrigo-Albert, Y. Rath, I. Rungger, "pyTTN: An open-source toolbox for open and closed system
+  quantum dynamics simulations using tree tensor networks," *J. Chem. Phys.* **163**, 202501 (2025).
+  [doi:10.1063/5.0301775](https://doi.org/10.1063/5.0301775)
 - H. Wang, M. Thoss, "Multilayer formulation of the multiconfiguration time-dependent Hartree theory," *J. Chem. Phys.*
   **119**, 1289–1299 (2003). [doi:10.1063/1.1580111](https://doi.org/10.1063/1.1580111)
 - U. Manthe, "A multilayer multiconfigurational time-dependent Hartree approach for quantum dynamics on general
   potential energy surfaces," *J. Chem. Phys.* **128**, 164116 (2008). [doi:10.1063/1.2902982](https://doi.org/10.1063/1.2902982)
+- D. Mendive-Tapia, H.-D. Meyer, "Regularizing the MCTDH equations of motion through an optimal choice on-the-fly
+  (i.e., spawning) of unoccupied single-particle functions," *J. Chem. Phys.* **153**, 234114 (2020).
+  [doi:10.1063/5.0035581](https://doi.org/10.1063/5.0035581)
 - M. H. Beck, A. Jäckle, G. A. Worth, H.-D. Meyer, *Phys. Rep.* **324**, 1–105 (2000).
   [doi:10.1016/S0370-1573(99)00047-2](https://doi.org/10.1016/S0370-1573%2899%2900047-2)
 - H. R. Larsson, D. J. Tannor, *J. Chem. Phys.* **147**, 044103 (2017). [doi:10.1063/1.4993219](https://doi.org/10.1063/1.4993219)

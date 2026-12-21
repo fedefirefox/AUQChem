@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-"""Multilayer MCTDH (ML-MCTDH) written from the published equations (Wang & Thoss 2003; Manthe 2008; Vendrell & Meyer
-2011; Beck et al. 2000 for the MCTDH limit) for vibronic-coupling models (the model JSON of vc_wavepacket.py).
-AUQChem mctdh skill; the Heidelberg scheme, the trees and the lessons: references/ml_mctdh.md.
+"""Multilayer MCTDH (ML-MCTDH) for vibronic-coupling models (the model JSON of vc_wavepacket.py), written from the
+equations as given by Vendrell & Meyer 2011 (§II; arXiv:1012.4625) in the single-hole notation of the pyTTN paper
+(Lindoy et al. 2025, §II). The multilayer formulation itself is Wang & Thoss 2003 and Manthe 2008 (cited, not consulted
+here). AUQChem mctdh skill; the Heidelberg scheme, the trees and the lessons: references/ml_mctdh.md.
 
 Wavefunction: a tree. Leaves are physical coordinates (HO-DVR modes and the electronic coordinate "el", single-set as
 in the published ML runs). Every node z holds A_z[a_1, ..., a_k, j] (a_c: SPFs of child c or primitive functions of a
@@ -13,21 +14,28 @@ Equations of motion (g = 0), hbar in eV fs:
   h_r^z = A_z^+ (x_c h_r^c) A_z (bottom-up), M_r^z = <G_i|h_r^out|G_j>, rho_z = <G_i|G_j> (top-down),
   rho regularized as rho + eps exp(-rho/eps). Terms only inside z enter with coefficient 1; terms only outside z are
   projected out. The right-hand side caches operator signatures per node (terms identical inside / outside a subtree).
+Initial state: a Hartree product (HO ground states, the initial electronic state). Unoccupied SPFs: HO eigenfunctions
+  for single modes (what the Heidelberg x-multiplication + Gram-Schmidt gives for an HO ground state); for combined
+  modes and upper layers the lowest-excitation products of the children's SPFs (our choice: the Heidelberg one is not
+  documented).
 Integrator: variable mean field (VMF), DOP853 stepped directly with dense output (only the current state in memory),
-  checkpoint every 10 fs and --resume. Automatic SPF growth (the Heidelberg dynamicWF rule, Mendive-Tapia & Meyer
-  2020): `auto` grows a node whose smallest natural population exceeds --thr; use it as a probe, then run the grown
-  tree from t = 0 (growth cannot recover correlation lost before it).
+  checkpoint every 10 fs and --resume (refused if the checkpoint belongs to another model, grid, tree, dt or
+  integrator). "adams" is LSODA (Adams, switching to BDF with a dense Jacobian when it detects stiffness: small trees
+  only). Automatic SPF growth (`auto`), inspired by the Heidelberg dynamicWF option (Mendive-Tapia & Meyer 2020): a node
+  whose smallest natural population exceeds --thr grows; use it as a probe, then run the grown tree from t = 0 (growth
+  cannot recover correlation lost before it).
 Observables: diabatic populations, energy, a(t) = <Psi(0)|Psi(t)>, a(2t) = <Psi*(t)|Psi(t)>, natural populations per
   node, basis-edge populations per mode, the a(t)-vs-a(2t) self-consistency.
 
-    python ml_mctdh.py selftest                                                   (~30 s, numpy + scipy)
+    python ml_mctdh.py selftest                                                   (~11 s, numpy + scipy)
     python ml_mctdh.py model.json --nprim ... --tree tree.json --tf 150 --dt 0.5 --rtol 1e-7 --atol 1e-9 --out X [--resume]
     python ml_mctdh.py auto model.json --nprim ... --tree start.json --tf 60 --thr 1e-5 --nmax 32 --max-coef N --out P
 Tree JSON: a leaf is a coordinate name; a node is {"n": nspf, "children": [...]}; the root has n = 1
   (ml_autotree.py builds one from the Hamiltonian, or writes the published pyrazine trees).
 Tested 21 Dec 2026: selftest PASS (synthetic 2-mode model: full-SPF limit = exact for 2- and 3-layer trees; cached RHS
-  = term-by-term RHS; SPF growth leaves the state unchanged; resume = uninterrupted; adaptive run grows and conserves
-  norm and energy). On 4-mode pyrazine: full-SPF limit = exact to 4e-10; truncated trees converge monotonically;
+  = term-by-term RHS; Dirac-Frenkel residual of truncated trees orthogonal to the tangent space; SPF growth leaves the
+  state unchanged; the root's two node children grow; resume = uninterrupted, and refused for another dt; adaptive run
+  conserves norm and energy). On 4-mode pyrazine: full-SPF limit = exact to 4e-10; truncated trees converge monotonically;
   24-mode pyrazine with the published ML-1 / ML-2 trees: references/ml_mctdh.md.
 Provenance: written for an open-code pyrazine ML-MCTDH reproduction (the published Heidelberg scheme, no Heidelberg code).
 """
@@ -486,6 +494,15 @@ class MLMCTDH:
                     out[c] = float(np.real(np.diag(T.conj() @ r @ T.T))[-top:].sum())
         return out
 
+    def run_identity(self, dt, rtol, atol, method):
+        """What a checkpoint must match to be resumed: model (hash of omega and terms), grid, tree, eps, dt, integrator."""
+        import hashlib
+        h = hashlib.sha256(json.dumps([list(map(float, self.m.omega)), self.m.init_state,
+                                       sorted((float(c), int(b), int(k), [list(map(int, o)) for o in ops])
+                                              for c, b, k, ops in self.m.terms)]).encode()).hexdigest()[:16]
+        return dict(model=h, nprim=list(map(int, self.nprim)), tree=self.spec, eps=self.eps, dt=float(dt),
+                    rtol=rtol, atol=atol, method=method)
+
     # --- propagation (VMF, all coefficients together)
     def run(self, tf, dt, rtol=1e-8, atol=1e-10, method="DOP853", checkpoint=None, checkpoint_fs=10.0, resume=False):
         """VMF propagation. method: an explicit Runge-Kutta of solve_ivp (DOP853, RK45) or "adams" (LSODA's variable-
@@ -521,16 +538,30 @@ class MLMCTDH:
             out["norm"].append(self.overlap(A, A).real)
 
         tstart, ystart, k = 0.0, y0, 1
+        ident = self.run_identity(dt, rtol, atol, method)
         if resume and checkpoint and os.path.exists(checkpoint):
             ck = np.load(checkpoint, allow_pickle=False)
+            old = json.loads(str(ck["identity"])) if "identity" in ck.files else {}
+            bad = sorted(kk for kk in ident if old.get(kk) != ident[kk])
+            if bad:
+                raise SystemExit(f"resume refused: the checkpoint {checkpoint} belongs to another run (differs in "
+                                 f"{', '.join(bad)}); remove it or rerun with the same settings")
             for kk in keys:
                 out[kk] = list(ck[kk])
             k, tstart, ystart = len(out["P"]), float(ck["t_state"]), ck["y_state"]
             self.nfev = int(ck["nfev"])
+            if k > len(t_eval):
+                raise SystemExit(f"resume refused: the checkpoint already reaches {tstart:.2f} fs > tf = {t_eval[-1]} fs")
         else:
             record(y0)
         Solver = {"DOP853": DOP853, "RK45": RK45, "adams": LSODA}[method]
         xs = ystart if cplx else np.concatenate([ystart.real, ystart.imag])
+        if k == len(t_eval):                                  # the checkpoint already covers the window
+            out = {kk: np.array(v) for kk, v in out.items()}
+            out["t"] = t_eval
+            self.final = self.unpack(ystart)
+            return out, dict(ncoef=self.ncoef, nterms=self.nt, nfev=self.nfev, wall_s=time.time() - t0, eps=self.eps,
+                             rtol=rtol, atol=atol, method=method, resumed_from_fs=tstart)
         solver = Solver(f, tstart, xs, t_eval[-1], rtol=rtol, atol=atol)
         last_ck = tstart
         while k < len(t_eval):
@@ -544,7 +575,7 @@ class MLMCTDH:
             if checkpoint and (solver.t - last_ck >= checkpoint_fs or k == len(t_eval)):
                 tmp = checkpoint + ".tmp.npz"
                 np.savez(tmp, t_state=solver.t, y_state=to_y(solver.y), nfev=self.nfev, t=t_eval[:k],
-                         **{kk: np.array(out[kk]) for kk in keys})
+                         identity=np.array(json.dumps(ident, sort_keys=True)), **{kk: np.array(out[kk]) for kk in keys})
                 os.replace(tmp, checkpoint)
                 last_ck = solver.t
         out = {kk: np.array(v) for kk, v in out.items()}
@@ -611,21 +642,53 @@ def grow_spf(eng, A, z, rng=None):
     return new, B
 
 
+def _parent_axis(eng, z):
+    p = eng.tree.nodes[z]["parent"]
+    return p, [i for i, (k, c) in enumerate(eng.tree.nodes[p]["children"]) if k == "node" and c == z][0]
+
+
+def comp_bound(eng, z):
+    """n_z cannot exceed the product of its children's dimensions (the node is then complete)."""
+    return int(np.prod(eng.shapes[z][:-1]))
+
+
+def sib_bound(eng, z):
+    """The rank of rho_z is at most n_parent * prod(sibling dimensions): SPFs beyond it stay unoccupied."""
+    p, ax = _parent_axis(eng, z)
+    return int(np.prod([d for i, d in enumerate(eng.shapes[p][:-1]) if i != ax])) * eng.tree.nodes[p]["n"]
+
+
 def growth_bound(eng, z):
-    """Largest useful n_z: the rank of rho_z is at most min(prod(children dims), n_parent * prod(sibling dims))."""
-    tr = eng.tree
-    p = tr.nodes[z]["parent"]
-    ax = [i for i, (k, c) in enumerate(tr.nodes[p]["children"]) if k == "node" and c == z][0]
-    sib = int(np.prod([d for i, d in enumerate(eng.shapes[p][:-1]) if i != ax])) * tr.nodes[p]["n"]
-    return min(int(np.prod(eng.shapes[z][:-1])), sib)
+    """Largest useful n_z: min(comp_bound, sib_bound)."""
+    return min(comp_bound(eng, z), sib_bound(eng, z))
+
+
+def node_inc(eng, z):
+    """Coefficients added by one more SPF at z: a column of A_z and a slice of the parent tensor."""
+    p, ax = _parent_axis(eng, z)
+    return int(np.prod(eng.shapes[z][:-1])) + int(np.prod(eng.shapes[p])) // eng.shapes[p][ax]
+
+
+def _grow_both(eng, A, A0, z):
+    """One more SPF at z for the propagated state A and, with a zero parent slice, for the reference state A0."""
+    p, ax = _parent_axis(eng, z)
+    new, A = grow_spf(eng, A, z)
+    A0 = [a.copy() for a in A0]
+    A0[z] = np.concatenate([A0[z], A[z][..., -1:]], axis=-1)        # unoccupied in A0: any column
+    pad = list(A0[p].shape)
+    pad[ax] = 1
+    A0[p] = np.concatenate([A0[p], np.zeros(pad, complex)], axis=ax)
+    return new, A, A0
 
 
 def run_adaptive(model, nprim, spec, tf, dt, thr=1e-5, nmax=64, rtol=1e-7, atol=1e-9, eps=1e-8, log=print,
                  max_coef=None):
-    """VMF propagation with automatic SPF growth (the rule of Mendive-Tapia & Meyer 2020 / Heidelberg dynamicWF, as
-    quoted in reference_data/ML_MCTDH_SCHEME.md section 9): at every output time, a node whose smallest natural
-    population exceeds thr gets one more SPF (bounded by nmax and growth_bound), and the propagation continues from the
-    identical state. max_coef caps the total number of coefficients (memory). Returns (out, meta, engine): the
+    """VMF propagation with automatic SPF growth, inspired by the Heidelberg dynamicWF option (Mendive-Tapia & Meyer
+    2020; references/ml_mctdh.md §5) but not the same rule: after every integrator step, a node whose smallest natural
+    population exceeds thr gets one SPF per decade above thr, built from (1 - P) H phi of its most populated SPF
+    (grow_spf), bounded by nmax, by completeness and by the rank its siblings allow; when the siblings bound it (the
+    root's two children always bound each other), the smallest sibling grows first. max_coef caps the total number of
+    coefficients (memory). The propagation continues from the identical state. Returns (out, meta, engine): the
     observables as in MLMCTDH.run, the growth events and the final tree (meta["final_tree"]), which the production
     run then uses from t = 0 (growth during a run cannot recover correlation lost before it)."""
     from scipy.integrate import DOP853
@@ -668,33 +731,39 @@ def run_adaptive(model, nprim, spec, tf, dt, thr=1e-5, nmax=64, rtol=1e-7, atol=
                 break
             A, t = eng.unpack(solver.y), solver.t                # growth check after every step
             npz = eng.natpops(A)
-            cand = [z for z, v in npz.items()
-                    if v[-1] > thr and eng.tree.nodes[z]["n"] < min(nmax, growth_bound(eng, z))]
+            cand = [z for z, v in npz.items() if v[-1] > thr and eng.tree.nodes[z]["n"] < min(nmax, comp_bound(eng, z))]
             for z in cand:
                 n_old = eng.tree.nodes[z]["n"]
                 nadd = max(1, int(np.floor(np.log10(npz[z][-1] / thr))) + 1)     # one per decade above thr
-                nadd = min(nadd, min(nmax, growth_bound(eng, z)) - n_old)
-                if max_coef:                                     # coefficients added per SPF at z (z and parent)
-                    p0 = eng.tree.nodes[z]["parent"]
-                    ax0 = [i for i, (kk, c) in enumerate(eng.tree.nodes[p0]["children"]) if kk == "node" and c == z][0]
-                    inc = int(np.prod(eng.shapes[z][:-1])) + int(np.prod(eng.shapes[p0])) // eng.shapes[p0][ax0]
-                    nadd = min(nadd, max(0, (max_coef - eng.ncoef) // inc))
-                    if nadd == 0:
-                        continue
+                added = 0
                 for _ in range(nadd):
-                    p = eng.tree.nodes[z]["parent"]
-                    ax = [i for i, (kk, c) in enumerate(eng.tree.nodes[p]["children"]) if kk == "node" and c == z][0]
-                    new, A = grow_spf(eng, A, z)
-                    A0 = [a.copy() for a in A0]                  # the reference state gets the same shapes
-                    A0[z] = np.concatenate([A0[z], A[z][..., -1:]], axis=-1)   # unoccupied: any column
-                    pad = list(A0[p].shape)
-                    pad[ax] = 1
-                    A0[p] = np.concatenate([A0[p], np.zeros(pad, complex)], axis=ax)
-                    eng = new
-                events.append(dict(t_fs=float(t), node=int(z), n_from=n_old, n_to=n_old + nadd,
-                                   natpop=float(npz[z][-1])))
-                log(f"t = {t:.2f} fs: node {z} {n_old} -> {n_old + nadd} SPFs (smallest NP {npz[z][-1]:.1e})")
-                grown = True
+                    nz = eng.tree.nodes[z]["n"]
+                    if nz + 1 > min(nmax, comp_bound(eng, z)):
+                        break
+                    if nz + 1 > sib_bound(eng, z):               # siblings bound z (e.g. the root's two children):
+                        s_ = [c for k2, c in eng.tree.nodes[eng.tree.nodes[z]["parent"]]["children"]
+                              if k2 == "node" and c != z and eng.tree.nodes[c]["n"] < min(nmax, comp_bound(eng, c))]
+                        if not s_:
+                            break
+                        c = min(s_, key=lambda x: eng.tree.nodes[x]["n"])        # grow the smallest sibling first
+                        if max_coef and eng.ncoef + node_inc(eng, c) > max_coef:
+                            break
+                        ns = eng.tree.nodes[c]["n"]
+                        eng, A, A0 = _grow_both(eng, A, A0, c)
+                        events.append(dict(t_fs=float(t), node=int(c), n_from=ns, n_to=ns + 1, natpop=None,
+                                           reason=f"bound of node {z}"))
+                        log(f"t = {t:.2f} fs: node {c} {ns} -> {ns + 1} SPFs (so that node {z} can grow)")
+                        if nz + 1 > sib_bound(eng, z):
+                            break
+                    if max_coef and eng.ncoef + node_inc(eng, z) > max_coef:
+                        break
+                    eng, A, A0 = _grow_both(eng, A, A0, z)
+                    added += 1
+                if added:
+                    events.append(dict(t_fs=float(t), node=int(z), n_from=n_old, n_to=n_old + added,
+                                       natpop=float(npz[z][-1])))
+                    log(f"t = {t:.2f} fs: node {z} {n_old} -> {n_old + added} SPFs (smallest NP {npz[z][-1]:.1e})")
+                    grown = True
     out = {kk: np.array(v) for kk, v in out.items() if kk != "natmin_by_time"} | {"natmin_by_time": out["natmin_by_time"]}
     out["t"] = t_eval
     meta = dict(ncoef_final=eng.ncoef, nfev=eng.nfev, wall_s=time.time() - t0w, thr=thr, nmax=nmax, rtol=rtol,
@@ -758,15 +827,82 @@ def selftest():
     check("run_adaptive: SPFs grown (events > 0 -> 0 means FAIL)", 0.0 if meta["events"] else 1.0, 0.5)
     check("run_adaptive: norm conserved", np.abs(o["norm"] - 1).max(), 1e-6)
     check("run_adaptive: energy conserved (eV)", float(np.ptp(o["E"])), 1e-6)
+    # Dirac-Frenkel on truncated trees: the residual dPsi/dt - H Psi/(i hbar) of the engine's right-hand side, mapped to
+    # the full space, must be orthogonal to the tangent space of the tree (this exercises mean fields, densities and
+    # projectors, which the full-SPF tests above do not)
+    mt, npt = VCModel.from_op(TEST_OP, 1), (6, 5)
+    ext = Exact(mt, npt)
+    trunc = {"el inside a node, one-child nodes": {"n": 1, "children": [{"n": 4, "children": [{"n": 3, "children": ["t"]}, "el"]},
+                                                                       {"n": 3, "children": [{"n": 3, "children": ["c"]}]}]},
+             "leaf under the root": {"n": 1, "children": ["el", {"n": 3, "children": ["t"]}, {"n": 2, "children": ["c"]}]}}
+    for tag, tr in trunc.items():
+        e = MLMCTDH(mt, npt, tr)
+        A = e.initial()
+        for z in range(len(A)):
+            X = A[z] + 0.5 * (rng.standard_normal(A[z].shape) + 1j * rng.standard_normal(A[z].shape))
+            A[z] = X / np.linalg.norm(X) if z == 0 else np.linalg.qr(X.reshape(-1, e.tree.nodes[z]["n"]))[0].reshape(A[z].shape)
+        psi = _full_psi(e, A)
+        dA = e.deriv(A)
+        dpsi = sum(_full_psi(e, [dA[w] if w == z else A[w] for w in range(len(A))]) for z in range(len(A)))
+        target = ext.H(psi) * (-1j / HBAR)
+        Tcols = []
+        for z in range(len(A)):
+            for idx in range(A[z].size):
+                E = np.zeros(A[z].size, complex)
+                E[idx] = 1
+                Tcols.append(_full_psi(e, [E.reshape(A[z].shape) if w == z else A[w] for w in range(len(A))]).ravel())
+        Tm = np.array(Tcols).T
+        res = np.abs(Tm.conj().T @ (dpsi - target).ravel()).max() / np.abs(Tm.conj().T @ target.ravel()).max()
+        check(f"Dirac-Frenkel residual on a truncated tree ({tag}), relative", res, 1e-9)
+    # growth when the root has two node children (they bound each other's rank): both must grow
+    o, meta, _ = run_adaptive(m, nprim, {"n": 1, "children": [{"n": 2, "children": [{"n": 2, "children": ["t"]}, "el"]},
+                                                            {"n": 2, "children": ["c"]}]},
+                              2.0, 0.5, thr=1e-8, nmax=10, rtol=1e-9, atol=1e-11, log=lambda s: None)
+    grown = {ev["node"] for ev in meta["events"]}
+    check(f"run_adaptive: the root's two node children both grow (nodes grown {sorted(grown)})",
+          0.0 if {1, 3} <= grown else 1.0, 0.5)
+    # resume refuses a checkpoint of another run (here: another time step)
+    with tempfile.TemporaryDirectory() as td:
+        ck = os.path.join(td, "ck.npz")
+        MLMCTDH(m, nprim, small).run(2.0, 0.5, rtol=1e-9, atol=1e-11, checkpoint=ck, checkpoint_fs=1.0)
+        try:
+            MLMCTDH(m, nprim, small).run(4.0, 0.25, rtol=1e-9, atol=1e-11, checkpoint=ck, resume=True)
+            refused = False
+        except SystemExit as err:
+            refused = "dt" in str(err)
+        check("resume refuses a checkpoint with another dt", 0.0 if refused else 1.0, 0.5)
     print(f"selftest {'PASS' if ok else 'FAIL'}")
     return 0 if ok else 1
 
 
+def _full_psi(eng, A):
+    """The full wavefunction (states, modes...) of a tree state, by direct contraction (for tests)."""
+    tr = eng.tree
+
+    def rec(z):
+        cur, labels, k = A[z], [], 0
+        for kind, c in tr.nodes[z]["children"]:
+            if kind == "leaf":
+                labels.append(c)
+                k += 1
+            else:
+                sub, sl = rec(c)
+                cur = np.tensordot(cur, sub, axes=([k], [sub.ndim - 1]))
+                nn = sub.ndim - 1
+                cur = np.moveaxis(cur, list(range(cur.ndim - nn, cur.ndim)), list(range(k, k + nn)))
+                labels += sl
+                k += nn
+        return cur, labels
+    T, lab = rec(0)
+    order = ["el"] + list(eng.m.modes)
+    return np.moveaxis(T, [lab.index(o) for o in order], list(range(len(order))))[..., 0]
+
+
 def main_auto(argv):
-    """mlmctdh.py auto model.json --nprim ... --tree start.json --tf 50 --thr 1e-5 --nmax 32 --max-coef 250000 --out X
+    """ml_mctdh.py auto model.json --nprim ... --tree start.json --tf 50 --thr 1e-5 --nmax 32 --max-coef 250000 --out X
     -> X.npz, X.json (events, final tree) and X_tree.json (the grown tree, for the production run from t = 0)."""
     import argparse
-    ap = argparse.ArgumentParser(prog="mlmctdh.py auto")
+    ap = argparse.ArgumentParser(prog="ml_mctdh.py auto")
     ap.add_argument("model")
     ap.add_argument("--nprim", type=int, nargs="+", required=True)
     ap.add_argument("--tree", required=True)
@@ -817,7 +953,7 @@ def main():
     np.savez(a.out + ".npz", **out)
     meta.update(model=a.model, nprim=list(nprim), tree=json.load(open(a.tree)), tf=a.tf, dt=a.dt,
                 natpop_min={str(z): float(v[-1]) for z, v in eng.natpops(eng.final).items()},
-                natpop_min_max_over_time={str(z + 1): float(v) for z, v in enumerate(out["natmin"].max(axis=0))},
+                natpop_ratio_max_over_time={str(z + 1): float(v) for z, v in enumerate(out["natmin"].max(axis=0))},
                 edge_top2_final=eng.edge_populations(eng.final),
                 self_consistency_absa_direct_vs_a2t=float(np.abs(np.abs(out["C"][::2]) -      # a(t_2j) vs a(2 t_j)
                                                                  np.abs(out["C2"][:len(out["C"][::2])])).max())

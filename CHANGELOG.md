@@ -4,13 +4,15 @@
 - **mctdh: an ML-MCTDH engine of our own** (`scripts/ml_mctdh.py`), the Heidelberg scheme rebuilt from the
   literature and the public Quantics documentation (no Heidelberg code): single-set multilayer MCTDH with the electronic
   states as a coordinate, VMF, regularized densities; operator-signature caching, streaming outputs, checkpoint/resume,
-  natural populations per node, automatic SPF growth by the published rule. Validated on 4-mode pyrazine (full-SPF
-  limit = exact to 4e-10; truncated trees converge monotonically).
+  natural populations per node, automatic SPF growth inspired by the Heidelberg dynamicWF option. Validated on 4-mode
+  pyrazine (full-SPF limit = exact to 4e-10; truncated trees converge monotonically) and by a Dirac-Frenkel check on
+  truncated trees (selftest).
 - **mctdh: `scripts/ml_autotree.py`**: trees from the Hamiltonian by the published rules, and the published pyrazine
   trees ML-1 … ML-8 of Vendrell & Meyer 2011 (coefficient counts = their Table I).
 - **mctdh: `references/ml_mctdh.md`**: the scheme with its sources and unstated details, the published trees and costs,
   the validation, 24-mode ML-1/ML-2 against the published runs, and the lesson that automatic growth is a probe (grow,
-  then propagate the grown tree from t = 0). SKILL.md: scripts 8-9, a pitfall, the status line.
+  then propagate the grown tree from t = 0). SKILL.md: scripts item 8 (both scripts), the status line, the references
+  entry; scripts_mctdh.md; two registry lines.
 
 ## 1.7.0 (21 Dec 2026)
 A new code in the tree, XCHEM (the maintainer's requests of 20–21 Dec 2026). Record in

@@ -495,7 +495,8 @@ class MLMCTDH:
         return out
 
     def run_identity(self, dt, rtol, atol, method):
-        """What a checkpoint must match to be resumed: model (hash of omega and terms), grid, tree, eps, dt, integrator."""
+        """What a checkpoint must match to be resumed: model (hash of omega, initial state and terms; not the mode names),
+        grid, tree, eps, dt, integrator. A model that differs only in its mode names would be accepted."""
         import hashlib
         h = hashlib.sha256(json.dumps([list(map(float, self.m.omega)), self.m.init_state,
                                        sorted((float(c), int(b), int(k), [list(map(int, o)) for o in ops])
@@ -552,6 +553,7 @@ class MLMCTDH:
             for kk in keys:
                 out[kk] = list(ck[kk])
             k, tstart, ystart = len(out["P"]), float(ck["t_state"]), ck["y_state"]
+            last["y"] = ck["y_last_out"] if "y_last_out" in ck.files else ystart    # a checkpoint may come before an output
             self.nfev = int(ck["nfev"])
             if k > len(t_eval):
                 raise SystemExit(f"resume refused: the checkpoint already reaches {tstart:.2f} fs > tf = {t_eval[-1]} fs")

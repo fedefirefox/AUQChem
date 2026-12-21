@@ -36,7 +36,8 @@ documentation, untested here). Page numbers "p." refer to the arXiv version of V
   dense Jacobian when it detects stiffness: small trees only); on 24-mode ML-1 it needed 4134 right-hand sides over
   20 fs against 2885 for DOP853. [validated 21 Dec 2026, 24-mode pyrazine ML-1]
 - **Restart:** a checkpoint every 10 fs and `--resume`; the checkpoint records model (coefficients, frequencies, initial
-  state; not the mode names), grid, tree, ε, dt and integrator, and a resume of another run is refused. Resumed = uninterrupted to 10⁻⁹ (4-mode test). Use it on preemptable queues,
+  state), grid, tree, ε, dt and integrator, and a resume of another run is refused; a model that differs only in its
+  mode names is not detected. Resumed = uninterrupted to 10⁻⁹ (4-mode test). Use it on preemptable queues,
   where preemption cancels a job. [validated 21 Dec 2026, 4-mode pyrazine]
 - **Observables:** diabatic populations, energy, a(t) and a(2t) = ⟨Ψ*(t)|Ψ(t)⟩ (bilinear tree contraction without
   conjugation, for real initial states), natural populations of every node, basis-edge populations of every mode, and

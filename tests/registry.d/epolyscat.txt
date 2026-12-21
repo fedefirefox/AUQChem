@@ -1,0 +1,4 @@
+# ePolyScat tools (skills/epolyscat): name|workdir|command|needs
+epolyscat_parse_selftest|skills/epolyscat/scripts|$PY eps_parse.py selftest|numpy
+epolyscat_inputs_selftest|skills/epolyscat/scripts|$PY eps_inputs.py selftest|none
+epolyscat_build_selftest|skills/epolyscat/scripts|bash build_epolyscat.sh selftest|none

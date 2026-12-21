@@ -84,3 +84,4 @@ Usage, environment (`UKRMOL_BIN`, `UKRMOL_MPIRUN`), `model.json`, conventions an
 - [hpc-s3df](../hpc-s3df/SKILL.md): accounts, Slurm, storage, status scripts.
 - [openmolcas](../openmolcas/SKILL.md): correlated bound and core-excited states (below-edge resonances, relaxed holes).
 - [xray-spectroscopy](../xray-spectroscopy/SKILL.md): core-level observables and assignments.
+- [epolyscat](../epolyscat/SKILL.md): the ePolyScat side of the benchmarks (build, inputs, DumpIdy reader, gate B).

@@ -84,6 +84,7 @@ skills/
 ├── auger/                normal Auger spectra after 1s ionization (OpenMolcas + AugerOca): KEs, OCA widths, assignment, spectrum
 ├── ukrmolplus/           R-matrix photoionization; Dyson + Coulomb-wave dipoles; ukrphase library
 ├── xchem/                correlated photoionization of small molecules (Gaussian–B-spline close coupling): build, tutorial gate
+├── epolyscat/            optional (licensed) ePolyScat: rebuild + patches, inputs per orbital, completion gate, σ/β/dipole reader
 ├── pyscf/                prototyping and cross-checks; compiled-package pitfalls
 ├── hpc-s3df/             cluster practice and the auqjob job layer (submit, guard, job wrapper, status/audit, commandNOW);
 │                         known clusters (S3DF, ETH Euler)
@@ -154,6 +155,8 @@ Each tool has:
   - The `ukrphase` library turns UKRmol+ partial-wave dipoles into amplitudes, phases, localized-hole channels and
     orientation averages.
   - `validate_against_dipelm.py` rebuilds DIPELM's results independently.
+  - For ePolyScat users: `epolyscat/scripts/eps_inputs.py` writes one input per ionized orbital from an orbital file in a layout E3.2 reads;
+    `eps_parse.py` checks completion and rebuilds σ and β from the dumped matrix elements (gate B).
 - **Normal Auger spectra:** `auger/scripts/auger_mol.py` runs the chain, with `auger_assign.py`, `auger_spectrum.py`
   and `oca_table_check.py`.
   - In OpenMolcas: a localized relaxed core hole, the dication manifolds and (X)MS-RASPT2 energies.
@@ -182,6 +185,7 @@ The full list per skill, with usage, inputs, outputs and test status:
 - [openmolcas](skills/openmolcas/references/scripts_openmolcas.md)
 - [mctdh](skills/mctdh/references/scripts_mctdh.md)
 - [ukrmolplus](skills/ukrmolplus/references/scripts_ukrmolplus.md)
+- [epolyscat](skills/epolyscat/references/scripts_epolyscat.md)
 - [auger](skills/auger/references/scripts_auger.md)
 - [qc-workflow](skills/qc-workflow/references/scripts_qc-workflow.md)
 
@@ -256,6 +260,7 @@ skills and tools, and the privacy rules are in [CONTRIBUTING.md](CONTRIBUTING.md
 | mctdh | validated on two published cases with open codes: the N2O core-hole coherence (exact grid + Renormalizer) and, new in 1.5.0, the 4-mode pyrazine benchmark (exact, an MCTDH of our own, Renormalizer MPS and tree tensor networks), with 24-mode pyrazine runs against the published ML-MCTDH reference and their convergence status; Heidelberg package optional, not run |
 | ukrmolplus | validated on one system (Example E) + the Dyson/Coulomb-wave route (Example B) |
 | xchem | new in 1.7.0: XCHEM 2.0.0 + its OpenMolcas fork built on S3DF (ifort 19.1, MKL, HDF5 1.10) and gated on two of the three bundled H₂ tutorials. Fork standard tests 000/003 pass; `hydrogen_tiny` and `hydrogen_small` pass `xchem_gate.py` 4/4 against their shipped results. No project run, no molecular benchmark yet |
+| epolyscat | new (draft): optional, licensed code. E3.2 rebuilt on gcc 12.2 + OpenMPI 4.1.7 with two source fixes; the 32-test suite reproduces the references except test08's ill-defined mixed-form β and the resonance search; gate B on three tests (105 rows); Molden from free codes not yet read by E3.2; 3 self-tested tools |
 | pyscf | partly validated |
 | auger | new in 1.3.0: validated on one published case (N2 KLL vs Cryan 2012, Example D); 7 self-tested tools; K-shell only |
 | hostility-review | new in 1.2.0, adapted from the author's draft; validated on two reviews (the 1.2.0 release, CLEAN after three rounds; a project's handoff package, bounded stop with two P1 disclosure failures caught); ledger of 55 confirmed patterns (rows 42–46 added with the auger skill, 47–50 with the 1.4.0 public release, 51–55 with 1.6.0) ([docs/RELEASE_1.2.md](docs/RELEASE_1.2.md)) |

@@ -7,7 +7,7 @@ A curated list for planning, running and judging simulations of ultrafast experi
 - Books were checked against Crossref/OpenAlex and the publisher page; software against the developers' own citation page; the preprint against arXiv.
 - Long author lists are shortened to the first six authors, "et al." and the last author.
 - An entry was left out if it could not be verified (see the end of the file).
-- Later additions were checked the same way on the day they were added (I14–I21, the XCHEM papers: 20 Dec 2026).
+- Later additions were checked the same way on the day they were added (I14–I21, the XCHEM papers: 20 Dec 2026; I22–I23, the ePolyScat papers: 21 Dec 2026).
 
 **Codes:** S = start here, D = nonadiabatic dynamics, H = SHARC, E = electronic structure, X = core-excited states, P = X-ray/attosecond probes of dynamics, B = density and bonding analysis, I = photoionization and scattering, Y = PySCF, Q = quantum (wavepacket) dynamics, F = FAIR data and reproducibility.
 
@@ -242,6 +242,10 @@ More MCTDH/vibronic-model papers (core-hole lifetimes, RIXS, diabatization, conv
   *Why:* XCHEM on a polyatomic molecule: the size of system it handles, the settings and the comparison with measurement.
 - **[I21]** V. J. Borràs, J. González-Vázquez, L. Argenti, F. Martín, "Attosecond photoionization delays in the vicinity of molecular Feshbach resonances," *Sci. Adv.* **9**, eade3855 (2023). [doi:10.1126/sciadv.ade3855](https://doi.org/10.1126/sciadv.ade3855)
   *Why:* photoionization (RABBITT-type) delays near resonances from XCHEM: the attosecond observable it was built for.
+- **[I22]** F. A. Gianturco, R. R. Lucchese, N. Sanna, "Calculation of low-energy elastic cross sections for electron-CF4 scattering," *J. Chem. Phys.* **100**, 6464–6471 (1994). [doi:10.1063/1.467237](https://doi.org/10.1063/1.467237)
+  *Why:* one of the two papers ePolyScat asks users to cite: the single-centre expansion and the scattering method of the code (epolyscat skill).
+- **[I23]** A. P. P. Natalense, R. R. Lucchese, "Cross section and asymmetry parameter calculation for sulfur 1s photoionization of SF6," *J. Chem. Phys.* **111**, 5344–5348 (1999). [doi:10.1063/1.479794](https://doi.org/10.1063/1.479794); erratum *J. Chem. Phys.* **112**, 501 (2000), [doi:10.1063/1.480641](https://doi.org/10.1063/1.480641)
+  *Why:* the second paper ePolyScat asks users to cite: its photoionization formulation (σ and β); cite the erratum with it.
 
 ## 8. PySCF (Y)
 

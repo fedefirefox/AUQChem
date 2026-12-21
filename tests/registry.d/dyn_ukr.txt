@@ -32,3 +32,5 @@ mctdh_core_grid_quicktest|skills/mctdh/scripts|$PY core_coherence_grid.py test -
 mctdh_setup_env_syntax|skills/mctdh/scripts|bash -n setup_dynamics_env.sh|none
 mctdh_vc_wavepacket_selftest|skills/mctdh/scripts|$PY vc_wavepacket.py selftest|numpy,scipy
 mctdh_vc_renormalizer_selftest|skills/mctdh/scripts|$PY vc_renormalizer.py selftest|numpy,renormalizer
+mctdh_ml_mctdh_selftest|skills/mctdh/scripts|$PY ml_mctdh.py selftest|numpy,scipy
+mctdh_ml_autotree_selftest|skills/mctdh/scripts|$PY ml_autotree.py selftest|numpy,scipy

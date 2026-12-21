@@ -18,12 +18,14 @@
   codes), with the evidence AUQChem has for each, what to install and the chains with openmolcas, ukrmolplus, xchem
   and sharc; decay, spin–orbit coupling and temperature per engine. Linked from qc-workflow `method_selection.md` §3
   (which also gains XCHEM and ePolyScat in §4), the router, mctdh SKILL.md (procedure steps 1–2, references) and
-  `packages_and_setup.md`. `setup_dynamics_env.sh` now also runs the two ML-MCTDH self-tests.
+  `packages_and_setup.md`. `setup_dynamics_env.sh` now also runs the two ML-MCTDH self-tests. The guide and
+  `method_selection.md` §4 point to the new epolyscat skill for the dipole step and the photoelectron-probe chain
+  (licence holders; no reader from its dipoles into the probe tools yet).
 - **24-mode pyrazine, ML-3 … ML-8 with our ML-MCTDH** (`ml_mctdh.md` §4): ML-8 is 0.003 / 0.006 from the published
-  ML-8 over 20–70 / 70–150 fs, as close as two published ML-8 runs are to each other; our own ML-7 → ML-8 still
+  ML-8 over 20–70 / 70–150 fs, about as close as two published ML-8 runs are to each other; our own ML-7 → ML-8 still
   changes by 0.018 after 70 fs; costs 40 min – 2.4 h per rung on one core. The automatic route (tree from the
   Hamiltonian, probe, production from t = 0; 249 984 coefficients at the cap) matches the published ML-6 tree before
-  150 fs and falls behind it after (`ml_mctdh.md` §5).
+  150 fs against the published ML-8; after 150 fs the ranking depends on the reference curve (`ml_mctdh.md` §5).
 
 ## 1.7.0 (21 Dec 2026)
 A new code in the tree, XCHEM (the maintainer's requests of 20–21 Dec 2026). Record in

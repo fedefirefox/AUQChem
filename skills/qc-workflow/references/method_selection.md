@@ -59,8 +59,10 @@ Long times or large ensembles with an affordable model
 - **Small molecules with correlated parent-ion channels, autoionizing resonances, Fano profiles, delays near
   resonances** → **XCHEM** (Gaussian–B-spline close coupling; see xchem; installed and gated on H₂ tutorials, not yet
   benchmarked on a molecule here) [guidance]; cross-check with UKRmol+ on the same molecule.
-- **ePolyScat** (single-centre expansion; licence-restricted, distributed on request) → only if you have it; AUQChem
-  uses it as published reference data (examples/photoionization_dipoles_ukrmol) [guidance].
+- **Orbital-resolved single-channel σ, β and dipoles, a cross-check of UKRmol+** → **epolyscat** (ePolyScat: single-centre
+  expansion, static exchange/SECP; optional skill for licence holders, status draft; Molden files from PySCF or
+  OpenMolcas not yet read, epolyscat rule 4); without a licence, its published results serve as reference data
+  (examples/photoionization_dipoles_ukrmol) [guidance].
 
 ## 5. Environment: solution, embedding, anions
 ```

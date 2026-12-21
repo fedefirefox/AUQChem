@@ -7,7 +7,7 @@ A curated list for planning, running and judging simulations of ultrafast experi
 - Books were checked against Crossref/OpenAlex and the publisher page; software against the developers' own citation page; the preprint against arXiv.
 - Long author lists are shortened to the first six authors, "et al." and the last author.
 - An entry was left out if it could not be verified (see the end of the file).
-- Later additions were checked the same way on the day they were added (I14–I21, the XCHEM papers: 20 Dec 2026; I22–I23, the ePolyScat papers: 21 Dec 2026).
+- Later additions were checked the same way on the day they were added (I14–I21, the XCHEM papers: 20 Dec 2026; I22–I23, the ePolyScat papers, and Q21–Q22, the ML-MCTDH papers: 21 Dec 2026).
 
 **Codes:** S = start here, D = nonadiabatic dynamics, H = SHARC, E = electronic structure, X = core-excited states, P = X-ray/attosecond probes of dynamics, B = density and bonding analysis, I = photoionization and scattering, Y = PySCF, Q = quantum (wavepacket) dynamics, F = FAIR data and reproducibility.
 

@@ -4,7 +4,7 @@ description: Wavepacket quantum dynamics with MCTDH-type methods - open engines 
 ---
 # MCTDH and vibronic-coupling models: wavepacket dynamics for valence and core-excited states
 
-**Status:** validated on two published cases with free, open engines (below; for 24-mode pyrazine: results with their stated convergence, not a closed gate); the Heidelberg MCTDH package and Quantics (both distributed on request, not open source) are optional and not yet run here. An ML-MCTDH engine of our own (`scripts/ml_mctdh.py`, the Heidelberg scheme rebuilt from the literature) is validated on 4-mode pyrazine; on 24 modes its ML-8 matches the published ML-8 as closely as two published runs match each other: [references/ml_mctdh.md](references/ml_mctdh.md). Every statement is tagged:
+**Status:** validated on two published cases with free, open engines (below; for 24-mode pyrazine: results with their stated convergence, not a closed gate); the Heidelberg MCTDH package and Quantics (both distributed on request, not open source) are optional and not yet run here. An ML-MCTDH engine of our own (`scripts/ml_mctdh.py`, the Heidelberg scheme rebuilt from the literature) is validated on 4-mode pyrazine; on 24 modes its ML-8 matches the published ML-8 about as closely as two published runs match each other: [references/ml_mctdh.md](references/ml_mctdh.md). Every statement is tagged:
 - **[validated <date, case>]**: held in a real run;
 - **[literature]**: recommended or shown in published work (citations in `references/`);
 - **[general guidance]**: our judgement or the program documentation, still untested here. Promote a statement to [validated <date, case>] only after it holds in a real run (see the tree README).
@@ -79,7 +79,7 @@ worked example with prompts and checks: [examples/pyrazine_conical_intersection]
 1. **Decide** (with [qc-workflow](../qc-workflow/SKILL.md); the engine by system size: [choosing_an_engine.md](references/choosing_an_engine.md)): which observable needs wavepackets? Write the expected physics down (states, active modes, timescales, the lifetime-limited probe).
    - **Gate:** a stated reason SH is insufficient, or a stated SH-calibration goal.
 2. **Install and smoke-test the engine** → [packages_and_setup.md](references/packages_and_setup.md) (what to install per engine: [choosing_an_engine.md](references/choosing_an_engine.md) §4):
-   - default (free): `scripts/setup_dynamics_env.sh` (Renormalizer + exact grid; runs the 4-mode pyrazine test T4 and the analytic test T9);
+   - default (free): `scripts/setup_dynamics_env.sh` (Renormalizer + exact grid + our MCTDH and ML-MCTDH; runs every self-test, incl. the 4-mode pyrazine test T4, the analytic test T9 and the ML-MCTDH checks);
    - with the Heidelberg MCTDH package or Quantics: build on the target node type, run its automatic (Elk) tests and the shipped 4-mode pyrazine model, plus the analytic displaced-oscillator test.
    - **Gate:** published populations/spectrum reproduced; analytic Poisson progression and Lorentzian width reproduced.
    - For a new engine or operator builder: the pyrazine benchmark ([benchmark_pyrazine.md](references/benchmark_pyrazine.md)): the spectral-moment build gate, the full-SPF limit = exact, then 4-mode populations vs exact and the published curves (minutes on one core). [validated 14 Dec 2026]

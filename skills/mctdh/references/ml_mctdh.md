@@ -81,7 +81,7 @@ documentation, untested here). Page numbers "p." refer to the arXiv version of V
   unoccupied SPFs of combined modes and upper layers are built; the output interval; the spectrum damping, prefactor
   and shift; the HO-DVR parameters of the 24 modes; the initial state and operator file actually used.
 
-## 4. 24-mode pyrazine with the published trees [validated 21 Dec 2026, 24-mode pyrazine, this engine, one core]
+## 4. 24-mode pyrazine with the published trees [run 21 Dec 2026, 24-mode pyrazine, this engine, one core]
 - **ML-1** (22 444 coefficients): 10 181 right-hand sides for 150 fs, norm to 1.9 × 10⁻⁵, energy to 5 × 10⁻⁵ eV,
   self-consistency 0.053. Against the digitized published curves (Vendrell & Meyer Fig. 10b, 20–70 fs): 0.049 from
   their ML-1, 0.039 from their ML-8 (their ML-1 is 0.033 from ML-8). ML-1 is too crude a rung to test an
@@ -104,8 +104,8 @@ documentation, untested here). Page numbers "p." refer to the arXiv version of V
   | wall, one core | 40 min | 55 min | 52 min | 64 min | 1.8 h | 2.4 h | |
 
 - **ML-8 reproduces the published converged result:** 0.003 / 0.006 from Vendrell & Meyer's ML-8 and 0.004 / 0.008
-  from Larsson & Tannor's re-run (Fig. 4, to 160 fs) over 20–70 / 70–150 fs, the same as the two published ML-8 curves
-  differ from each other (0.003 / 0.007). This is the decisive comparison: details stop mattering when the result
+  from Larsson & Tannor's re-run (Fig. 4, to 160 fs) over 20–70 / 70–150 fs, about as far as the two published ML-8
+  curves are from each other (0.003 / 0.007). This is the decisive comparison: details stop mattering when the result
   converges.
 - **Our own ladder does not yet confirm it after 70 fs:** ML-7 → ML-8 changes \|a\| by 0.006 / 0.018 / 0.019 and P_S2
   by up to 0.020, while the published ML-7 is 0.004 / 0.008 from their ML-8. Before 70 fs our ladder converges like
@@ -138,12 +138,15 @@ What the scripts automate, and with which of our own choices:
 - **Still manual:** the primitive grids (`--nprim`), the threshold, the SPF cap and the coefficient cap; a convergence
   ladder over these is still needed.
 - **The automatic route on 24-mode pyrazine** (the `ml_autotree.py` tree, a 0–60 fs probe at threshold 10⁻⁵ with
-  `--nmax 32 --max-coef 250000`, then the grown tree from t = 0): growth stopped at the coefficient cap at 12.7 fs
-  (249 984 coefficients, 151 growth events, probe 1.6 h). The production run is 0.014 / 0.018 / 0.031 from the
-  published ML-8 over 20–70 / 70–150 / 150–300 fs. The published-tree rung of about its size, ML-3 (238 054), is
-  0.028 / 0.021 / 0.040, and ML-6 (337 408) is 0.013 / 0.017 / 0.020: before 150 fs the automatic tree matches a
-  published rung with 35 % more coefficients, after 150 fs it falls behind. One threshold and one cap, no ladder over
-  them; the cap, not the threshold, set the size. The starting tree came from an earlier `ml_autotree.py` that counted
+  `--nmax 32 --max-coef 250000`, then the grown tree from t = 0): 151 growth events, the last at 12.7 fs left the tree
+  16 coefficients below the cap (249 984; probe 1.6 h), and the production run's smallest natural populations at
+  150 fs (1.9 × 10⁻⁴ to 1.5 × 10⁻²) stay far above the threshold: the cap, not the threshold, set the size. Against
+  the published ML-8 the production run is 0.014 / 0.018 / 0.031 over 20–70 / 70–150 / 150–300 fs. The published-tree
+  rung of about its size, ML-3 (238 054), is 0.028 / 0.021 / 0.040, and ML-6 (337 408) is 0.013 / 0.017 / 0.020:
+  before 150 fs the automatic tree matches a published rung with 35 % more coefficients. After 150 fs the ranking
+  depends on the reference: against the published ML-7 it is 0.020 (ML-6 0.021), against MCTDH-3 0.021 (ML-6 0.026),
+  and the published ML-7 and ML-8 differ by 0.019 there. Its own a(t)-vs-a(2t) self-consistency (0.028) is larger
+  than every difference from ML-6. One threshold and one cap, no ladder over them. The starting tree came from an earlier `ml_autotree.py` that counted
   each Hermitian λ pair twice; the shipped version gives the same tree except that modes 5 and 6b trade places between
   two bath groups. Its wall time (3.4 h on a shared interactive node) is not comparable
   with the Slurm rungs. [run 21 Dec 2026, 24-mode pyrazine]
@@ -165,7 +168,7 @@ python ml_autotree.py pyrazine-vm2011 --rung 8 --out ML-8.json                  
 ```
 Cost on one core (24-mode pyrazine, 150 fs, dt 0.5 fs output, rtol 10⁻⁷): ML-1 34 min, ML-2 36 min (local); ML-3 …
 ML-8 40 min, 55 min, 52 min, 64 min, 1.8 h and 2.4 h (one Slurm core each, 28 000–33 000 right-hand sides)
-[validated 21 Dec 2026, 24-mode pyrazine]. Expect 2–4× longer on a busy shared node.
+[run 21 Dec 2026, 24-mode pyrazine]. Expect 2–4× longer on a busy shared node.
 
 ## 7. References
 - O. Vendrell, H.-D. Meyer, "Multilayer multiconfiguration time-dependent Hartree method: Implementation and

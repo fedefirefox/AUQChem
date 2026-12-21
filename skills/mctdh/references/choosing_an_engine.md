@@ -25,16 +25,17 @@ The vibronic-coupling engines share one model JSON: real coefficients, terms up 
 | ~7–15 modes | tree tensor network (`--tree binary` first) or our ML-MCTDH; our multi-set MCTDH is plain Python, run at 4 modes, and at 24 modes it did not approach convergence (benchmark_pyrazine.md §4); the Heidelberg MCTDH handles ~12 modes routinely ([packages_and_setup.md](packages_and_setup.md)) | not run at this size here [general guidance] | — |
 | tens of modes (LVC/QVC), production | Renormalizer tree tensor network (`vc_renormalizer.py run --engine ttns --tree elroot`) | 24-mode pyrazine M = 32: 0.004 / 0.009 from published ML-MCTDH over 20–70 / 70–150 fs, about MCTDH-3 quality, the M ladder not converged at M = 48 [run 15 Dec 2026, 24-mode pyrazine] | ~1 h (M = 32), ~4 h (M = 48) |
 | tens of modes, a chain-like model | Renormalizer MPS (`vc_renormalizer.py run --engine mps`) | 24-mode pyrazine: M = 40 as accurate as the tree at M = 32 over 20–70 fs, worse after 70 fs; at equal M = 20, 3.2× the cost of the tree [run 15 Dec 2026, 24-mode pyrazine] | ~4 h (M = 40) |
-| tens of modes, the Heidelberg scheme (published trees, natural-population convergence per node) | ML-MCTDH of our own (`ml_mctdh.py`, trees from `ml_autotree.py pyrazine-vm2011` or from the Hamiltonian) | full-SPF limit = exact [validated 21 Dec 2026, 4-mode pyrazine]; 24-mode pyrazine ML-8 0.003 / 0.006 from the published ML-8 over 20–70 / 70–150 fs, as close as two published ML-8 runs are to each other; our own ML-7 → ML-8 still changes by 0.018 after 70 fs (ml_mctdh.md §4) [validated 21 Dec 2026, 24-mode pyrazine] | 34 min (ML-1) to 1.8 h (ML-7), 2.4 h (ML-8) |
+| tens of modes, the Heidelberg scheme (published trees, natural-population convergence per node) | ML-MCTDH of our own (`ml_mctdh.py`, trees from `ml_autotree.py pyrazine-vm2011` or from the Hamiltonian) | full-SPF limit = exact [validated 21 Dec 2026, 4-mode pyrazine]; 24-mode pyrazine ML-8 0.003 / 0.006 from the published ML-8 over 20–70 / 70–150 fs, about as close as two published ML-8 runs are to each other; our own ML-7 → ML-8 still changes by 0.018 after 70 fs (ml_mctdh.md §4) [run 21 Dec 2026, 24-mode pyrazine] | 34 min (ML-1) to 1.8 h (ML-7), 2.4 h (ML-8) |
 | no global model possible, quantum nuclei needed | DD-vMCG (Quantics) | not run here [literature] | cluster |
 | reference implementation, CMF for multilayer trees, potential fitting (Potfit), eigenstates, complex operators | Heidelberg MCTDH package or Quantics | not run here; distributed on request (packages_and_setup.md) [general guidance] | cluster |
 
 - **Tree shape for few modes:** with `vc_renormalizer.py --engine ttns` use `--tree binary`, not the default `elroot`:
   4-mode pyrazine M = 20 is 3.2 × 10⁻⁴ (binary) vs 5.5 × 10⁻³ (elroot) from exact [validated 15 Dec 2026, 4-mode pyrazine].
 - **Automatic trees and SPF growth** (`ml_autotree.py`, `ml_mctdh.py auto`): a probe, then the grown tree from t = 0
-  (ml_mctdh.md §5). On 24-mode pyrazine this matched the published ML-6 tree before 150 fs with 26 % fewer coefficients and
-  fell behind it after 150 fs; one threshold and one cap [run 21 Dec 2026, 24-mode pyrazine]. Use it when no published
-  tree exists, and run a rung by hand next to it.
+  (ml_mctdh.md §5). On 24-mode pyrazine, against the published ML-8, this matched the published ML-6 tree before
+  150 fs with 26 % fewer coefficients; after 150 fs the ranking depends on the reference curve, and the run's own
+  self-consistency (0.028) is larger than its difference from ML-6; one threshold and one cap [run 21 Dec 2026,
+  24-mode pyrazine]. Use it when no published tree exists, and run a rung by hand next to it.
 - **Converge whatever you choose:** report run-to-run changes along the basis, the SPF or bond-dimension ladder and
   the time step, and the a(t)-vs-a(2t) self-consistency; one setting is not a converged answer (SKILL.md pitfalls).
   Agreement with a published curve is not convergence (ml_mctdh.md §4: ML-8 matches it, our ladder does not yet).
@@ -62,9 +63,12 @@ The vibronic-coupling engines share one model JSON: real coefficients, terms up 
     (examples/photoionization_dipoles_ukrmol);
   - Dyson orbitals + Coulomb waves (in ukrmolplus) for photoelectrons of hundreds of eV;
   - XCHEM ([xchem](../../xchem/SKILL.md)) for small molecules with correlated channels and resonances: installed and
-    gated on H₂ tutorials, not yet benchmarked on a molecule here; needs classic ifort.
-- **Licence-restricted, on request only:** the Heidelberg MCTDH package, Quantics, ePolyScat (used in AUQChem only as
-  published reference data, examples/photoionization_dipoles_ukrmol). Check the licence before planning on them.
+    gated on H₂ tutorials, not yet benchmarked on a molecule here; needs classic ifort;
+  - ePolyScat ([epolyscat](../../epolyscat/SKILL.md), licence holders only) for single-channel static-exchange σ, β and
+    complex dipoles per orbital: rebuilt and gated on its test suite (status draft); orbitals from PySCF or OpenMolcas
+    Molden files are not yet read (epolyscat rule 4). The free route for the same step is ukrmolplus.
+- **Licence-restricted, on request only:** the Heidelberg MCTDH package, Quantics and ePolyScat. Check the licence
+  before planning on them.
 
 ## 5. Chains (orchestration)
 1. **Published model, vibronic spectrum or populations:** `vc_wavepacket.py parse-op` → `moments` (build gate) →
@@ -81,8 +85,10 @@ The vibronic-coupling engines share one model JSON: real coefficients, terms up 
    `core_coherence_grid.py` (exact) → `fit_sop_model.py` → `renormalizer_coherence.py` (MPS cross-check) →
    `trxps_signal.py` with Dyson + Coulomb-wave dipoles ([ukrmolplus](../../ukrmolplus/SKILL.md)) (Example B).
 4. **Photoelectron or attosecond probe of a wavepacket:** engine → populations / coherences in the diabatic basis →
-   photoionization dipoles per state from ukrmolplus (molecules, broad energy range) or xchem (small molecules,
-   correlated channels, resonances) → probe signal. Not yet run end to end in AUQChem [general guidance].
+   photoionization dipoles per state from ukrmolplus (molecules, broad energy range), xchem (small molecules,
+   correlated channels, resonances) or, for licence holders, epolyscat (single channel, per orbital of one SCF
+   determinant, so each state must be close to one configuration; a cross-check of ukrmolplus) → probe signal. No reader yet takes these dipole files into the probe tools (`trxps_signal.py` reads
+   the Dyson + Coulomb-wave format); not yet run end to end in AUQChem [general guidance].
 5. **Cross-check with trajectories:** the same LVC model in [sharc](../../sharc/SKILL.md) (SHARC_LVC). This needs
    the model in SHARC's LVC format; no converter verified (vibronic_models_for_core_excitation.md §2).
 - **Compute:** small models run on one core interactively; ladders and 24-mode production go to Slurm through the

@@ -27,15 +27,15 @@ Integrator: variable mean field (VMF), DOP853 stepped directly with dense output
 Observables: diabatic populations, energy, a(t) = <Psi(0)|Psi(t)>, a(2t) = <Psi*(t)|Psi(t)>, natural populations per
   node, basis-edge populations per mode, the a(t)-vs-a(2t) self-consistency.
 
-    python ml_mctdh.py selftest                                                   (~11 s, numpy + scipy)
+    python ml_mctdh.py selftest                                                   (~30 s, numpy + scipy)
     python ml_mctdh.py model.json --nprim ... --tree tree.json --tf 150 --dt 0.5 --rtol 1e-7 --atol 1e-9 --out X [--resume]
     python ml_mctdh.py auto model.json --nprim ... --tree start.json --tf 60 --thr 1e-5 --nmax 32 --max-coef N --out P
 Tree JSON: a leaf is a coordinate name; a node is {"n": nspf, "children": [...]}; the root has n = 1
   (ml_autotree.py builds one from the Hamiltonian, or writes the published pyrazine trees).
 Tested 21 Dec 2026: selftest PASS (synthetic 2-mode model: full-SPF limit = exact for 2- and 3-layer trees; cached RHS
   = term-by-term RHS; Dirac-Frenkel residual of truncated trees orthogonal to the tangent space; SPF growth leaves the
-  state unchanged; the root's two node children grow; resume = uninterrupted, and refused for another dt; adaptive run
-  conserves norm and energy). On 4-mode pyrazine: full-SPF limit = exact to 4e-10; truncated trees converge monotonically;
+  state unchanged; the root's two node children grow; coefficient caps respected; resume = uninterrupted, and refused
+  for another dt; adaptive run conserves norm and energy). On 4-mode pyrazine: full-SPF limit = exact to 4e-10; truncated trees converge monotonically;
   24-mode pyrazine with the published ML-1 / ML-2 trees: references/ml_mctdh.md.
 Provenance: written for an open-code pyrazine ML-MCTDH reproduction (the published Heidelberg scheme, no Heidelberg code).
 """
@@ -505,9 +505,9 @@ class MLMCTDH:
 
     # --- propagation (VMF, all coefficients together)
     def run(self, tf, dt, rtol=1e-8, atol=1e-10, method="DOP853", checkpoint=None, checkpoint_fs=10.0, resume=False):
-        """VMF propagation. method: an explicit Runge-Kutta of solve_ivp (DOP853, RK45) or "adams" (LSODA's variable-
-        order Adams-Bashforth-Moulton predictor-corrector, the integrator family of the Heidelberg VMF default ABM;
-        complex coefficients split into real and imaginary parts).
+        """VMF propagation. method: an explicit Runge-Kutta (DOP853, RK45) or "adams" = LSODA (variable-order Adams
+        predictor-corrector, the family of the Heidelberg VMF default ABM, but switching to BDF with a dense Jacobian when
+        it detects stiffness: small trees only; complex coefficients split into real and imaginary parts).
         Memory: the integrator is stepped directly and the observables are evaluated at the output times from its dense
         output, so only the current state is held (ML-8: 8 MB per vector). With checkpoint=<path>, the outputs so far
         and the current state are written every checkpoint_fs, and resume=True continues from that file."""
@@ -527,7 +527,10 @@ class MLMCTDH:
             d = self.pack(self.deriv(self.unpack(to_y(x))))
             return d if cplx else np.concatenate([d.real, d.imag])
 
+        last = {}
+
         def record(y):
+            last["y"] = y
             A = self.unpack(y)
             npz = self.natpops(A)
             out["natmin"].append([npz[z][-1] / max(npz[z][0], 1e-300) for z in range(1, len(self.tree.nodes))])
@@ -559,7 +562,7 @@ class MLMCTDH:
         if k == len(t_eval):                                  # the checkpoint already covers the window
             out = {kk: np.array(v) for kk, v in out.items()}
             out["t"] = t_eval
-            self.final = self.unpack(ystart)
+            self.final = self.unpack(ck["y_last_out"] if "y_last_out" in ck.files else ystart)   # the state at tf
             return out, dict(ncoef=self.ncoef, nterms=self.nt, nfev=self.nfev, wall_s=time.time() - t0, eps=self.eps,
                              rtol=rtol, atol=atol, method=method, resumed_from_fs=tstart)
         solver = Solver(f, tstart, xs, t_eval[-1], rtol=rtol, atol=atol)
@@ -575,7 +578,8 @@ class MLMCTDH:
             if checkpoint and (solver.t - last_ck >= checkpoint_fs or k == len(t_eval)):
                 tmp = checkpoint + ".tmp.npz"
                 np.savez(tmp, t_state=solver.t, y_state=to_y(solver.y), nfev=self.nfev, t=t_eval[:k],
-                         identity=np.array(json.dumps(ident, sort_keys=True)), **{kk: np.array(out[kk]) for kk in keys})
+                         identity=np.array(json.dumps(ident, sort_keys=True)), y_last_out=last["y"],
+                         **{kk: np.array(out[kk]) for kk in keys})
                 os.replace(tmp, checkpoint)
                 last_ck = solver.t
         out = {kk: np.array(v) for kk, v in out.items()}
@@ -746,10 +750,11 @@ def run_adaptive(model, nprim, spec, tf, dt, thr=1e-5, nmax=64, rtol=1e-7, atol=
                         if not s_:
                             break
                         c = min(s_, key=lambda x: eng.tree.nodes[x]["n"])        # grow the smallest sibling first
-                        if max_coef and eng.ncoef + node_inc(eng, c) > max_coef:
-                            break
+                        if max_coef and eng.ncoef + node_inc(eng, c) + node_inc(eng, z) > max_coef:
+                            break                                # the cap must leave room for z as well
                         ns = eng.tree.nodes[c]["n"]
                         eng, A, A0 = _grow_both(eng, A, A0, c)
+                        grown = True                             # the engine changed: restart the integrator
                         events.append(dict(t_fs=float(t), node=int(c), n_from=ns, n_to=ns + 1, natpop=None,
                                            reason=f"bound of node {z}"))
                         log(f"t = {t:.2f} fs: node {c} {ns} -> {ns + 1} SPFs (so that node {z} can grow)")
@@ -758,6 +763,7 @@ def run_adaptive(model, nprim, spec, tf, dt, thr=1e-5, nmax=64, rtol=1e-7, atol=
                     if max_coef and eng.ncoef + node_inc(eng, z) > max_coef:
                         break
                     eng, A, A0 = _grow_both(eng, A, A0, z)
+                    grown = True
                     added += 1
                 if added:
                     events.append(dict(t_fs=float(t), node=int(z), n_from=n_old, n_to=n_old + added,
@@ -861,6 +867,18 @@ def selftest():
     grown = {ev["node"] for ev in meta["events"]}
     check(f"run_adaptive: the root's two node children both grow (nodes grown {sorted(grown)})",
           0.0 if {1, 3} <= grown else 1.0, 0.5)
+    two = {"n": 1, "children": [{"n": 2, "children": [{"n": 2, "children": ["t"]}, "el"]}, {"n": 2, "children": ["c"]}]}
+    bad, n_start = [], MLMCTDH(m, nprim, two).ncoef
+    for cap in range(n_start, n_start + 124, 4):      # caps that stop a node right after its sibling grew
+        try:
+            _, mt_, _ = run_adaptive(m, nprim, two, 1.0, 0.5, thr=1e-8, nmax=10, rtol=1e-8, atol=1e-10,
+                                     log=lambda s: None, max_coef=cap)
+            if mt_["ncoef_final"] > cap:
+                bad.append(cap)
+        except Exception:                             # noqa: BLE001 - any failure counts
+            bad.append(cap)
+    check(f"run_adaptive with max_coef {n_start}..{n_start + 120}: no failure, cap respected (failing caps {bad})",
+          float(len(bad)), 0.5)
     # resume refuses a checkpoint of another run (here: another time step)
     with tempfile.TemporaryDirectory() as td:
         ck = os.path.join(td, "ck.npz")

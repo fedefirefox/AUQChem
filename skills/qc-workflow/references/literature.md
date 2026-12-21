@@ -298,6 +298,10 @@ More MCTDH/vibronic-model papers (core-hole lifetimes, RIXS, diabatization, conv
   *Why:* an open (Apache-2.0) tree-tensor-network (ML-MCTDH-type) code with a 24-mode pyrazine example and a single-core cost table; its pyrazine Hamiltonian enters the interstate bilinears once, not twice as the Heidelberg operator does.
 - **[Q20]** J. Ren, W. Li, T. Jiang, Y. Wang, Z. Shuai, "Time-dependent density matrix renormalization group method for quantum dynamics in complex systems," *WIREs Comput. Mol. Sci.* **12**, e1614 (2022). [doi:10.1002/wcms.1614](https://doi.org/10.1002/wcms.1614)
   *Why:* the TD-DMRG / TDVP methods behind Renormalizer, the open MCTDH-type engine of the mctdh skill.
+- **[Q21]** U. Manthe, "A multilayer multiconfigurational time-dependent Hartree approach for quantum dynamics on general potential energy surfaces," *J. Chem. Phys.* **128**, 164116 (2008). [doi:10.1063/1.2902982](https://doi.org/10.1063/1.2902982)
+  *Why:* with Wang & Thoss 2003, the original multilayer MCTDH formulation behind `mctdh/scripts/ml_mctdh.py` (cited there, not consulted).
+- **[Q22]** D. Mendive-Tapia, H.-D. Meyer, "Regularizing the MCTDH equations of motion through an optimal choice on-the-fly (i.e., spawning) of unoccupied single-particle functions," *J. Chem. Phys.* **153**, 234114 (2020). [doi:10.1063/5.0035581](https://doi.org/10.1063/5.0035581)
+  *Why:* on-the-fly choice of unoccupied SPFs, the Heidelberg dynamicWF option; the automatic SPF growth of `ml_mctdh.py auto` is inspired by it (not the same rule).
 
 ## 10. FAIR data and reproducibility (F)
 

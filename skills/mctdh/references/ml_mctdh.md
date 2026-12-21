@@ -35,8 +35,8 @@ documentation, untested here). Page numbers "p." refer to the arXiv version of V
   VMF default is ABM order 6 [general guidance, documentation]. `--method adams` is LSODA (Adams, switching to BDF with a
   dense Jacobian when it detects stiffness: small trees only); on 24-mode ML-1 it needed 4134 right-hand sides over
   20 fs against 2885 for DOP853. [validated 21 Dec 2026, 24-mode pyrazine ML-1]
-- **Restart:** a checkpoint every 10 fs and `--resume`; the checkpoint records model, grid, tree, ε, dt and integrator,
-  and a resume of another run is refused. Resumed = uninterrupted to 10⁻⁹ (4-mode test). Use it on preemptable queues,
+- **Restart:** a checkpoint every 10 fs and `--resume`; the checkpoint records model (coefficients, frequencies, initial
+  state; not the mode names), grid, tree, ε, dt and integrator, and a resume of another run is refused. Resumed = uninterrupted to 10⁻⁹ (4-mode test). Use it on preemptable queues,
   where preemption cancels a job. [validated 21 Dec 2026, 4-mode pyrazine]
 - **Observables:** diabatic populations, energy, a(t) and a(2t) = ⟨Ψ*(t)|Ψ(t)⟩ (bilinear tree contraction without
   conjugation, for real initial states), natural populations of every node, basis-edge populations of every mode, and
@@ -88,7 +88,7 @@ documentation, untested here). Page numbers "p." refer to the arXiv version of V
   SPFs, ε, and the accuracy: they ran ML-1 at 10⁻⁵, we at 10⁻⁷). Which of them matters is not tested.
 - **ML-2** (206 660 coefficients): 33 818 right-hand sides, 36 min, norm to 3 × 10⁻⁷, energy to 6 × 10⁻⁶ eV,
   self-consistency 0.031 (at 60 fs, inside the window). Against their ML-2: 0.015 at most over 20–70 fs (peak |a|
-  0.078); within 0.0015 at 55 % of the times on a 5-fs grid (31 % of the 99 digitized points), e.g. 0.0318 vs 0.0316
+  0.079); within 0.0015 at 55 % of the times on a 5-fs grid (31 % of the 99 digitized points), e.g. 0.0318 vs 0.0316
   at 20 fs and 0.0155 vs 0.0145 at 50 fs; near 35 and 60 fs they differ by 0.006–0.010. Both ML-2 runs miss the same
   55-fs shoulder of ML-8; our ML-2 is 0.040 from ML-8, theirs 0.034. The same rung reproduces the same characteristic
   error, not the same numbers; the run's own self-consistency (0.031) is larger than the agreement.
@@ -137,9 +137,9 @@ python ml_mctdh.py auto model.json --nprim ... --tree auto.json --tf 60 --thr 1e
 python ml_mctdh.py model.json --nprim ... --tree probe_tree.json --tf 150 --dt 0.5 --rtol 1e-7 --atol 1e-9 --out run
 python ml_autotree.py pyrazine-vm2011 --rung 8 --out ML-8.json                    # the published tree
 ```
-Cost on one core (24-mode pyrazine): ML-2 ran 150 fs in 36 min (0.064 s per right-hand side, outputs included); one
-right-hand side of the ML-1 / ML-8 tree took 0.023 / 0.4 s on a lightly loaded core and 2–4× longer on a busy shared
-node. [validated 21 Dec 2026, 24-mode pyrazine]
+Cost on one core (24-mode pyrazine): ML-2 ran 150 fs in 36 min (0.064 s per right-hand side, outputs included)
+[validated 21 Dec 2026, 24-mode pyrazine]; in timing tests (not saved) one right-hand side of the ML-1 / ML-8 tree took
+about 0.02 / 0.4 s on a lightly loaded core and 2–4× longer on a busy shared node.
 
 ## 7. References
 - O. Vendrell, H.-D. Meyer, "Multilayer multiconfiguration time-dependent Hartree method: Implementation and

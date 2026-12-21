@@ -5,7 +5,7 @@ Ubuntu 22.04 Slurm cluster with a Spack stack: gcc 12.2, OpenMPI 4.1.7 (UCX), Op
 
 ## 1. Sources
 - ePolyScat is distributed by its authors under their own terms; obtain it from them and keep the archive and its
-  SHA256 in the build folder (`SOURCE_ZIP.sha256`). Never copy sources or binaries into AUQChem.
+  SHA256 in the build folder (`SOURCE.sha256`). Never copy sources or binaries into AUQChem.
 - Layout: `src/` (Fortran 90 + `.for` + `.m4`), `include/<MACH>.mk` (compiler settings), `include/<MACH>.mpiwrapper.gen`
   (writes the run wrapper `bin/ePolyScat`), `include/<MACH>.batch.com`, `tests/` (32 tests in E3.2: `.inp`, the SCF
   output they read, and the reference standard output `.ostnd`), `extras/compare.sh`, `manual/`.
@@ -49,7 +49,7 @@ The AUQChem wrapper, inside a Slurm allocation:
 ePolyScat input.inp > output.out 2>&1   # EPS_NP ranks, default $SLURM_NTASKS; 2>&1 keeps mpirun's abort text
 ```
 It sets `pe` to its own tree (a `pe` from your environment is ignored, so an old build never runs by accident), makes a
-fresh folder under `$TMPDIR`, writes `inp.dat` with only `$pe` expanded (`envsubst '$pe'`), runs
+fresh folder under `$TMPDIR`, writes `inp.dat` with only `$pe` expanded (as `envsubst '$pe'`, done with perl), runs
 `mpirun -np N $pe/bin/ePolyScat.exe` there and removes the folder. The program writes `.idy` and other named files into
 that folder: give `FileName` absolute paths, or copy what you need, if files beyond stdout must be kept. [general
 guidance] The shipped wrapper (and site wrappers derived from it) `eval`s the input through a shell here-document; do

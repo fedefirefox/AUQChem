@@ -9,7 +9,7 @@
 #   [BLAS_DIR=<dir with libopenblas.so>] [CPUFLAGS="-march=x86-64-v3 -mtune=znver3"] [EPS_TESTS=0] \
 #     bash build_epolyscat.sh build
 #   bash build_epolyscat.sh selftest        (no compiler, no ePolyScat: machine file + wrapper + patch logic, < 5 s)
-# Needs on PATH for "build": mpif90 (OpenMPI or MPICH wrapping gfortran >= 10), gfortran, make, m4, patch, envsubst,
+# Needs on PATH for "build": mpif90 (OpenMPI or MPICH wrapping gfortran >= 10), gfortran, make, m4, patch, perl,
 #   unzip or tar; libopenblas in BLAS_DIR or on LD_LIBRARY_PATH/LIBRARY_PATH (load your site's modules first).
 # Outputs in EPS_PREFIX: bin/ePolyScat.exe + tools, bin/ePolyScat (wrapper), PATCHES, SOURCE.sha256, build.log,
 #   testall.log, tests/testNN.out, gate_a.txt (per test: Finalize, wall time). The numeric comparison with the
@@ -65,7 +65,7 @@ export pe=$here                      # always this tree: never an old $pe from t
 inp=$(readlink -f "$1"); shift
 np=${EPS_NP:-${SLURM_NTASKS:-2}}
 w=$(mktemp -d "${TMPDIR:-/tmp}/eps.XXXXXX")
-envsubst '$pe' < "$inp" > "$w/inp.dat"
+perl -pe 's/\$(?:\{pe\}|pe(?![A-Za-z0-9_]))/$ENV{pe}/g' < "$inp" > "$w/inp.dat"   # = envsubst '$pe' (gettext is not on every node)
 [ -n "${EPS_DRYRUN:-}" ] && { cat "$w/inp.dat"; rm -rf "$w"; exit 0; }
 cd "$w"
 rc=0; ${EPS_MPIRUN:-mpirun} -np "$np" "$@" "$pe/bin/ePolyScat.exe" || rc=$?
@@ -168,7 +168,7 @@ selftest() {
 Convert '$pe/tests/a.g03' 'g03'
 # comment with $(touch PWNED) and `touch PWNED2` and $HOME
 EOF
-  local out; out=$(cd "$td" && pe=/X EPS_DRYRUN=1 TMPDIR="$td" bash "$td/tree/bin/ePolyScat" in.inp)
+  local out; out=$(cd "$td" && pe=/X EPS_DRYRUN=1 TMPDIR="$td" bash "$td/tree/bin/ePolyScat" in.inp 2>&1 || true)
   chk "wrapper expands \$pe to its own tree (ignores the caller's \$pe)" "grep -q \"Convert '$td/tree/tests/a.g03'\" <<< \"\$out\""
   chk "wrapper does not run \$(...) or backquotes, keeps \$HOME literal" "[[ ! -e '$td/PWNED' && ! -e '$td/PWNED2' ]] && grep -q 'and \\\$HOME' <<< \"\$out\""
   mkdir -p "$td/p" "$td/a/src" "$td/b/src"; cp "$td/tree/src/x.f90" "$td/a/src/"; sed 's/status/fixed/' "$td/tree/src/x.f90" > "$td/b/src/x.f90"

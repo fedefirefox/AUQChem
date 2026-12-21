@@ -377,7 +377,7 @@ def selftest():
         got = [float(w) for x in [tl[i0]] + cont for w in x.split("#")[0].split() if w != "ScatEng"]
         chk("60 ScatEng energies split over continuation lines, all kept, every line <= 256",
             got == long_eng and len(cont) >= 1 and max(map(len, tl)) <= INP_LINE_MAX)
-        deep = os.path.join(td, "x" * 70, "y" * 50)   # one-line GetCro of 3 files would be > 400 characters
+        deep = os.path.join(td, "x" * max(1, 140 - len(td)))   # run_dir ~141 chars whatever TMPDIR: one-line GetCro of 3 files would be > 400
         chk("3 long .idy paths: GetCro continued one file per line, every line <= 250",
             not refuses(dict(spec2, molden=m2), run_dir=deep))
         chk("refuses a single path longer than 250 characters", refuses(dict(spec2, molden=m2), run_dir=os.path.join(td, "z" * 240)))

@@ -30,6 +30,8 @@ Tags:
 ```
 Few strongly coupled modes (≲ 10–20), coherence or interference matters, core-hole lifetime or Auger loss, vibronic spectra
    → MCTDH / ML-MCTDH in a vibronic-coupling (LVC/QVC) model                  [literature; see mctdh]
+     which engine by size, what to install, how to chain it: mctdh/references/choosing_an_engine.md
+     (≤ 4 modes exact grid; 2 to ~6 our multi-set MCTDH; from ~7 to tens of modes a tree network or our ML-MCTDH)
 Full dimensionality, bond breaking, many states, ~100 fs – ps
    → trajectory surface hopping (SHARC), with ab initio electronic structure on the fly   [validated]
 Need nuclear quantum effects on the fly, moderate size
@@ -54,6 +56,11 @@ Long times or large ensembles with an affordable model
 - **Molecular photoionization dipoles over a range of energies, with correlated target states** → **UKRmol+ R-matrix** (see ukrmolplus).
 - **Time-dependent strong-field / attosecond dynamics with R-matrix** → RMT (R-matrix with time dependence) [literature].
 - **Quick estimates** → Dyson orbitals × Coulomb/plane waves [literature/guidance].
+- **Small molecules with correlated parent-ion channels, autoionizing resonances, Fano profiles, delays near
+  resonances** → **XCHEM** (Gaussian–B-spline close coupling; see xchem; installed and gated on H₂ tutorials, not yet
+  benchmarked on a molecule here) [guidance]; cross-check with UKRmol+ on the same molecule.
+- **ePolyScat** (single-centre expansion; licence-restricted, distributed on request) → only if you have it; AUQChem
+  uses it as published reference data (examples/photoionization_dipoles_ukrmol) [guidance].
 
 ## 5. Environment: solution, embedding, anions
 ```

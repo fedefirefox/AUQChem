@@ -13,6 +13,15 @@
   the validation, 24-mode ML-1/ML-2 against the published runs, and the lesson that automatic growth is a probe (grow,
   then propagate the grown tree from t = 0). SKILL.md: scripts item 8 (both scripts), the status line, the references
   entry; scripts_mctdh.md; two registry lines.
+- **Method guidance (the maintainer's request of 21 Dec 2026):** `mctdh/references/choosing_an_engine.md`, which engine
+  for which job (exact grid, our MCTDH and ML-MCTDH, Renormalizer MPS and tree networks, DD-vMCG and the Heidelberg
+  codes), with the evidence AUQChem has for each, what to install and the chains with openmolcas, ukrmolplus, xchem
+  and sharc; decay, spin–orbit coupling and temperature per engine. Linked from qc-workflow `method_selection.md` §3
+  (which also gains XCHEM and ePolyScat in §4), the router, mctdh SKILL.md (procedure steps 1–2, references) and
+  `packages_and_setup.md`. `setup_dynamics_env.sh` now also runs the two ML-MCTDH self-tests.
+- **24-mode pyrazine, ML-3 … ML-8 with our ML-MCTDH** (`ml_mctdh.md` §4): ML-8 is 0.003 / 0.006 from the published
+  ML-8 over 20–70 / 70–150 fs, as close as two published ML-8 runs are to each other; our own ML-7 → ML-8 still
+  changes by 0.018 after 70 fs; costs 40 min – 2.4 h per rung on one core.
 
 ## 1.7.0 (21 Dec 2026)
 A new code in the tree, XCHEM (the maintainer's requests of 20–21 Dec 2026). Record in

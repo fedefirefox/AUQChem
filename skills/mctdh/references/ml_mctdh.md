@@ -93,9 +93,24 @@ documentation, untested here). Page numbers "p." refer to the arXiv version of V
   at 20 fs and 0.0155 vs 0.0145 at 50 fs; near 35 and 60 fs they differ by 0.006–0.010. Both ML-2 runs miss the same
   55-fs shoulder of ML-8; our ML-2 is 0.040 from ML-8, theirs 0.034. The same rung reproduces the same characteristic
   error, not the same numbers; the run's own self-consistency (0.031) is larger than the agreement.
-- **The near-converged rungs ML-7 and ML-8** are the decisive comparison (details should stop mattering when the result
-  converges; Larsson & Tannor's re-run of ML-8 agrees with Vendrell & Meyer's to 0.003 / 0.007 over 20–70 / 70–150 fs).
-  They have not been run with this engine yet.
+- **ML-3 … ML-8** (238 054 … 512 560 coefficients; norm to 1 × 10⁻⁷, energy to 2 × 10⁻⁶ eV for ML-8): max
+  \| \|a\| − \|a_ref\| \| from the digitized published ML-8 (Fig. 10a), with |a| from the a(2t) trick:
+
+  | | ML-3 | ML-4 | ML-5 | ML-6 | ML-7 | ML-8 | published ML-7 |
+  |---|---|---|---|---|---|---|---|
+  | 20–70 fs | 0.028 | 0.020 | 0.019 | 0.013 | 0.007 | **0.003** | 0.004 |
+  | 70–150 fs | 0.021 | 0.019 | 0.017 | 0.017 | 0.018 | **0.006** | 0.008 |
+  | 150–300 fs | 0.040 | 0.034 | 0.021 | 0.020 | 0.019 | 0.017 | 0.019 |
+  | wall, one core | 40 min | 55 min | 52 min | 64 min | 1.8 h | 2.4 h | |
+
+- **ML-8 reproduces the published converged result:** 0.003 / 0.006 from Vendrell & Meyer's ML-8 and 0.004 / 0.008
+  from Larsson & Tannor's re-run (Fig. 4, to 160 fs) over 20–70 / 70–150 fs, the same as the two published ML-8 curves
+  differ from each other (0.003 / 0.007). This is the decisive comparison: details stop mattering when the result
+  converges.
+- **Our own ladder does not yet confirm it after 70 fs:** ML-7 → ML-8 changes \|a\| by 0.006 / 0.018 / 0.019 and P_S2
+  by up to 0.020, while the published ML-7 is 0.004 / 0.008 from their ML-8. Before 70 fs our ladder converges like
+  theirs; after 70 fs the same rung does not give the same error. The a(t)-vs-a(2t) self-consistency of ML-8 (0.023)
+  is larger than its distance from the published curves. Report ML-8 with these numbers, not as converged by itself.
 
 ## 5. Automatic choices: the published rules and what the scripts do with them
 Rules [literature, Vendrell & Meyer 2011 unless stated]:
@@ -138,9 +153,9 @@ python ml_mctdh.py auto model.json --nprim ... --tree auto.json --tf 60 --thr 1e
 python ml_mctdh.py model.json --nprim ... --tree probe_tree.json --tf 150 --dt 0.5 --rtol 1e-7 --atol 1e-9 --out run
 python ml_autotree.py pyrazine-vm2011 --rung 8 --out ML-8.json                    # the published tree
 ```
-Cost on one core (24-mode pyrazine): ML-2 ran 150 fs in 36 min (0.064 s per right-hand side, outputs included)
-[validated 21 Dec 2026, 24-mode pyrazine]; in timing tests (not saved) one right-hand side of the ML-1 / ML-8 tree took
-about 0.02 / 0.4 s on a lightly loaded core and 2–4× longer on a busy shared node.
+Cost on one core (24-mode pyrazine, 150 fs, dt 0.5 fs output, rtol 10⁻⁷): ML-1 34 min, ML-2 36 min (local); ML-3 …
+ML-8 40 min, 55 min, 52 min, 64 min, 1.8 h and 2.4 h (one Slurm core each, 28 000–33 000 right-hand sides)
+[validated 21 Dec 2026, 24-mode pyrazine]. Expect 2–4× longer on a busy shared node.
 
 ## 7. References
 - O. Vendrell, H.-D. Meyer, "Multilayer multiconfiguration time-dependent Hartree method: Implementation and

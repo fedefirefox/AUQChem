@@ -68,7 +68,7 @@ This skill only routes. The knowledge lives in the skills it points to. Load the
 - **Static core–valence spectrum or dipole matrix at fixed geometry:**
   `openmolcas` → `xray-spectroscopy` (+ `pyscf` CVS-TDA benchmark). Template: `case-studies` Example A.
 - **Surface hopping vs wavepackets?** `qc-workflow` (method decision tree) → `mctdh` and/or `sharc`.
-- **Vibronic model + wavepacket dynamics:** `openmolcas` (energies, gradients, couplings, SOC) → `mctdh` → `sharc` on the same LVC model as a cross-check.
+- **Vibronic model + wavepacket dynamics:** `openmolcas` (energies, gradients, couplings, SOC) → `mctdh` (the engine by system size, what to install and the chains: `mctdh/references/choosing_an_engine.md`) → `sharc` on the same LVC model as a cross-check.
 - **Photoionization dipoles for a time-dependent model:** `pyscf` (orbitals, Molden) → `ukrmolplus` → `hpc-s3df`.
 - **Correlated photoionization of a small molecule near resonances** (cross sections, β, MFPADs, widths, delays):
   `qc-workflow` (observable spec) → `openmolcas` (SA-CASSCF parent-ion orbitals, IPs) → `xchem` (smoke run, convergence, production in an auqjob stage) → `ukrmolplus` (cross-check on the same system) → `qc-workflow` (comparison with measurement).

@@ -4,12 +4,10 @@ description: Wavepacket quantum dynamics with MCTDH-type methods - open engines 
 ---
 # MCTDH and vibronic-coupling models: wavepacket dynamics for valence and core-excited states
 
-**Status:** validated on two published cases with free, open engines (below; for 24-mode pyrazine: results with their stated convergence, not a closed gate); the Heidelberg MCTDH package and Quantics (both distributed on request, not open source) are optional and not yet run here. An ML-MCTDH engine of our own (`scripts/ml_mctdh.py`, the Heidelberg scheme rebuilt from the literature) is validated on 4-mode pyrazine; 24-mode runs with the published trees: [references/ml_mctdh.md](references/ml_mctdh.md). Every statement is tagged:
+**Status:** validated on two published cases with free, open engines (below; for 24-mode pyrazine: results with their stated convergence, not a closed gate); the Heidelberg MCTDH package and Quantics (both distributed on request, not open source) are optional and not yet run here. An ML-MCTDH engine of our own (`scripts/ml_mctdh.py`, the Heidelberg scheme rebuilt from the literature) is validated on 4-mode pyrazine; on 24 modes its ML-8 matches the published ML-8 as closely as two published runs match each other: [references/ml_mctdh.md](references/ml_mctdh.md). Every statement is tagged:
 - **[validated <date, case>]**: held in a real run;
 - **[literature]**: recommended or shown in published work (citations in `references/`);
-- **[general guidance]**: our judgement or the program documentation, still untested here.
-
-Promote a statement to [validated <date, case>] only after it holds in a real run (see the tree README).
+- **[general guidance]**: our judgement or the program documentation, still untested here. Promote a statement to [validated <date, case>] only after it holds in a real run (see the tree README).
 
 **First validation case (done, 18 Nov 2026):** the published N₂O core-hole coherence with nuclear motion (Rodríguez-Cuenca 2024), using open codes only (OpenMolcas + an exact grid + Renormalizer as the MCTDH-type engine). An explicit 300-as pump and the TR-XPS probe were added afterwards, with Dyson orbitals + partial Coulomb waves for the photoelectrons.
 - **Results:**
@@ -78,9 +76,9 @@ worked example with prompts and checks: [examples/pyrazine_conical_intersection]
 9. **Keep the electronic structure consistent.** Take the frequencies/modes, κ, λ, SOC and dipoles from one method, or document every mix. The electronic structure usually controls the answer more than the dynamics algorithm does. [literature: Janoš & Slavíček 2023]
 
 ## Standard procedure (gates in **bold**)
-1. **Decide** (with [qc-workflow](../qc-workflow/SKILL.md)): which observable needs wavepackets? Write the expected physics down (states, active modes, timescales, the lifetime-limited probe).
+1. **Decide** (with [qc-workflow](../qc-workflow/SKILL.md); the engine by system size: [choosing_an_engine.md](references/choosing_an_engine.md)): which observable needs wavepackets? Write the expected physics down (states, active modes, timescales, the lifetime-limited probe).
    - **Gate:** a stated reason SH is insufficient, or a stated SH-calibration goal.
-2. **Install and smoke-test the engine** → [packages_and_setup.md](references/packages_and_setup.md):
+2. **Install and smoke-test the engine** → [packages_and_setup.md](references/packages_and_setup.md) (what to install per engine: [choosing_an_engine.md](references/choosing_an_engine.md) §4):
    - default (free): `scripts/setup_dynamics_env.sh` (Renormalizer + exact grid; runs the 4-mode pyrazine test T4 and the analytic test T9);
    - with the Heidelberg MCTDH package or Quantics: build on the target node type, run its automatic (Elk) tests and the shipped 4-mode pyrazine model, plus the analytic displaced-oscillator test.
    - **Gate:** published populations/spectrum reproduced; analytic Poisson progression and Lorentzian width reproduced.
@@ -158,6 +156,7 @@ Order of use, usage, self-tests and regressions: [references/scripts_mctdh.md](r
 - [packages_and_setup.md](references/packages_and_setup.md): Heidelberg MCTDH and Quantics (features, how to obtain, citations), open-source alternatives with checked licences (Renormalizer, PyTDSCF, PyVCHAM, QDng, …), the operator/input structure from the shipped examples, analysis tools, S3DF notes.
 - [validation_and_staged_plan.md](references/validation_and_staged_plan.md): smoke tests with expected results, convergence protocol, SH-vs-MCTDH comparison, staged plan with gates.
 - [scripts_mctdh.md](references/scripts_mctdh.md): the bundled scripts (order of use, usage, self-tests, regressions, the detection layer in one paragraph).
+- [choosing_an_engine.md](references/choosing_an_engine.md): which engine for which job (with the evidence AUQChem has for each), decay, SOC and temperature, what to install, and the chains with openmolcas, ukrmolplus, xchem and sharc.
 - [benchmark_pyrazine.md](references/benchmark_pyrazine.md): the classic pyrazine S2/S1 benchmark (4 and 24 modes): where the operator comes from and the conventions that decide the answer, published and measured reference data, results and costs with open engines (exact, own MCTDH, MPS, tree TN), lessons; ML-MCTDH with open code (the Heidelberg scheme from the literature, the published trees, validation, the probe-then-fix lesson): [ml_mctdh.md](references/ml_mctdh.md).
 - Verified reading list: [qc-workflow literature.md](../qc-workflow/references/literature.md), section Q.
 

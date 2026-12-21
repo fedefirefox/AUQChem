@@ -32,7 +32,9 @@ The vibronic-coupling engines share one model JSON: real coefficients, terms up 
 - **Tree shape for few modes:** with `vc_renormalizer.py --engine ttns` use `--tree binary`, not the default `elroot`:
   4-mode pyrazine M = 20 is 3.2 × 10⁻⁴ (binary) vs 5.5 × 10⁻³ (elroot) from exact [validated 15 Dec 2026, 4-mode pyrazine].
 - **Automatic trees and SPF growth** (`ml_autotree.py`, `ml_mctdh.py auto`): a probe, then the grown tree from t = 0
-  (ml_mctdh.md §5); on 24-mode pyrazine the automatic tree puts two published system modes into the bath.
+  (ml_mctdh.md §5). On 24-mode pyrazine this matched the published ML-6 tree before 150 fs with 26 % fewer coefficients and
+  fell behind it after 150 fs; one threshold and one cap [run 21 Dec 2026, 24-mode pyrazine]. Use it when no published
+  tree exists, and run a rung by hand next to it.
 - **Converge whatever you choose:** report run-to-run changes along the basis, the SPF or bond-dimension ladder and
   the time step, and the a(t)-vs-a(2t) self-consistency; one setting is not a converged answer (SKILL.md pitfalls).
   Agreement with a published curve is not convergence (ml_mctdh.md §4: ML-8 matches it, our ladder does not yet).

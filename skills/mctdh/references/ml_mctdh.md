@@ -136,7 +136,17 @@ What the scripts automate, and with which of our own choices:
   root's two children) and by a total-coefficient cap. Growth is exact: norm, energy and populations unchanged to
   10⁻¹⁶. [validated 21 Dec 2026, synthetic model]
 - **Still manual:** the primitive grids (`--nprim`), the threshold, the SPF cap and the coefficient cap; a convergence
-  ladder over these is still needed. An automatic 24-mode result (probe + production) does not exist yet.
+  ladder over these is still needed.
+- **The automatic route on 24-mode pyrazine** (the `ml_autotree.py` tree, a 0–60 fs probe at threshold 10⁻⁵ with
+  `--nmax 32 --max-coef 250000`, then the grown tree from t = 0): growth stopped at the coefficient cap at 12.7 fs
+  (249 984 coefficients, 151 growth events, probe 1.6 h). The production run is 0.014 / 0.018 / 0.031 from the
+  published ML-8 over 20–70 / 70–150 / 150–300 fs. The published-tree rung of about its size, ML-3 (238 054), is
+  0.028 / 0.021 / 0.040, and ML-6 (337 408) is 0.013 / 0.017 / 0.020: before 150 fs the automatic tree matches a
+  published rung with 35 % more coefficients, after 150 fs it falls behind. One threshold and one cap, no ladder over
+  them; the cap, not the threshold, set the size. The starting tree came from an earlier `ml_autotree.py` that counted
+  each Hermitian λ pair twice; the shipped version gives the same tree except that modes 5 and 6b trade places between
+  two bath groups. Its wall time (3.4 h on a shared interactive node) is not comparable
+  with the Slurm rungs. [run 21 Dec 2026, 24-mode pyrazine]
 - **Lesson: grow as a probe, then propagate the grown tree from t = 0.** 4-mode pyrazine, basis 12 × 12 × 8 × 8,
   0–30 fs, start (4,3) SPFs (4.9 × 10⁻² fixed): adaptive growth reached 3.6 × 10⁻⁴ (threshold 10⁻⁶, final (34,23)) and
   3.0 × 10⁻² (10⁻⁴, final (19,11)), while the same final trees from t = 0 gave 1.9 × 10⁻⁵ and 7.7 × 10⁻⁴. Correlation

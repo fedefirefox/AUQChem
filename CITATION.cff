@@ -4,10 +4,10 @@ title: "AUQChem: Agentic Ultrafast Quantum Chemistry"
 abstract: >-
   Skills, tested tools and a Slurm job layer with which an AI coding assistant plans, runs, checks and reports
   simulations of ultrafast UV/X-ray experiments: workflow and gates, OpenMolcas, SHARC, MCTDH-type dynamics, X-ray
-  spectroscopy, normal Auger spectra, UKRmol+, PySCF, cluster practice, worked case studies and an adversarial review.
+  spectroscopy, normal Auger spectra, UKRmol+, XCHEM, PySCF, cluster practice, worked case studies and an adversarial review.
 type: software
-version: 1.6.4
-date-released: 2026-12-20
+version: 1.7.0
+date-released: 2026-12-21
 license: Apache-2.0
 repository-code: "https://github.com/fedefirefox/AUQChem"
 authors:

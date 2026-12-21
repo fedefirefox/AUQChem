@@ -1,7 +1,7 @@
 {
   "name": "auqchem",
-  "version": "1.6.4",
-  "description": "AUQChem - Agentic Ultrafast Quantum Chemistry: skills, tested tools and a Slurm job layer for simulating ultrafast UV/X-ray experiments: workflow and gates, OpenMolcas, SHARC, MCTDH-type dynamics, X-ray spectroscopy (K/L-edge, RIXS), normal Auger spectra, UKRmol+, PySCF, cluster practice (auqjob), case studies, and the hostility-review critical check.",
+  "version": "1.7.0",
+  "description": "AUQChem - Agentic Ultrafast Quantum Chemistry: skills, tested tools and a Slurm job layer for simulating ultrafast UV/X-ray experiments: workflow and gates, OpenMolcas, SHARC, MCTDH-type dynamics, X-ray spectroscopy (K/L-edge, RIXS), normal Auger spectra, UKRmol+, XCHEM, PySCF, cluster practice (auqjob), case studies, and the hostility-review critical check.",
   "author": {
     "name": "Federico Vismarra (SLAC National Accelerator Laboratory)"
   },
@@ -13,6 +13,7 @@
     "sharc",
     "mctdh",
     "ukrmolplus",
+    "xchem",
     "pyscf",
     "s3df"
   ],

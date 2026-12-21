@@ -1,0 +1,2 @@
+# xchem skill tools: name|workdir|command|needs
+xchem_gate_selftest|skills/xchem/scripts|$PY xchem_gate.py selftest|none

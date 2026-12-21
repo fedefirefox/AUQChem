@@ -1,5 +1,29 @@
 # Changelog
 
+## 1.7.0 (21 Dec 2026)
+A new code in the tree, XCHEM (the maintainer's requests of 20–21 Dec 2026). Record in
+[docs/RELEASE_1.7.md](docs/RELEASE_1.7.md).
+- **New skill `xchem`:** XCHEM 2.0.0 (LGPL-2.1), correlated close-coupling photoionization of small molecules in a
+  Gaussian–B-spline basis, with its OpenMolcas fork (branch `xchemqc`). It covers:
+  - when to use it instead of UKRmol+;
+  - the ifort + MKL + HDF5 build of both and the failures met (icc for the fork, pyparsing 2.4.7, never the fork's
+    `install_pymolcas.sh`);
+  - the pyxchem module chain with its inputs, outputs and conventions;
+  - running it inside an auqjob stage, never pyxchem's raw `sbatch` submission;
+  - the convergence checks.
+- **New tool `xchem_gate.py`** (self-tested): the install and regression gate against a reference run. It compares box
+  eigenvalues, eigenphases modulo π, thresholds, and dipole amplitudes up to a global sign, and maps the 2.0.0 file
+  names onto the 2020 tutorial results. Two of the three bundled H₂ tutorials were run (`hydrogen_tiny`,
+  `hydrogen_small`); both pass 4/4.
+- **Router:** a task row, a chain (correlated photoionization near resonances), XCHEM next to the continuum–continuum
+  dipoles row, and the skill in the description.
+- **Also:**
+  - `extensions.md` (the continuum row);
+  - `benchmarking_and_smoke_tests.md` §A (the XCHEM build check);
+  - the maintainer guide (tool index, §6);
+  - the README (codes, requirements, tree, status);
+  - literature I14–I21 (the XCHEM papers, checked against Crossref).
+
 ## 1.6.4 (20 Dec 2026)
 The paper is on arXiv; the highlights show the paper's results (the maintainer's requests of 20 Dec 2026). Record in
 [docs/RELEASE_1.6.md](docs/RELEASE_1.6.md) (1.6.4).

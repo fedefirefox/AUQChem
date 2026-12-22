@@ -57,6 +57,13 @@
   - **`check_patch.sh`:** a patch whose file the tree lacks now skips instead of failing. That covers the CRPR patch on
     the fork, the EXPCSF patch on v26.06, or a file moved upstream. A tree that no patch matches still fails.
 
+- **`tests/run_all.sh` inside an auqjob job** (H-010 of the 1.7.0 review): each test now runs without the outer job's
+  `AUQ_*` stage variables. These are `AUQ_JOB_SH`, `AUQ_ENV_FILE` and the names in that file; `AUQ_HOME` and `AUQ_PY`
+  stay.
+  - Before, three tests failed there (`sharc_runner_mock`, `integration_run_molcas_under_auqjob`,
+    `molcas_xray_run_molcas`) and wrote run records into the outer job's project.
+  - Now they pass, and that project stays untouched.
+
 ## 1.7.0 (21 Dec 2026)
 A new code in the tree, XCHEM (the maintainer's requests of 20–21 Dec 2026). Record in
 [docs/RELEASE_1.7.md](docs/RELEASE_1.7.md).

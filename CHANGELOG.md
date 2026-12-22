@@ -1,6 +1,20 @@
 # Changelog
 
-## Unreleased
+## 1.8.0 (21 Dec 2026)
+An ML-MCTDH engine of our own with an engine-choice guide, and the lessons of XCHEM's first molecular runs (the
+maintainer's requests of 21 Dec 2026); the first contributed skill, `epolyscat`; `tests/run_all.sh` isolated from an
+outer auqjob job. Record in [docs/RELEASE_1.8.md](docs/RELEASE_1.8.md).
+- **New optional skill `epolyscat`** (contributed by a group site, ETH Euler; PR #8): ePolyScat E3.x, a licensed code
+  (from its authors, never in the tree; the free route stays `ukrmolplus`) for single-channel photoionization and
+  electron scattering. It covers:
+  - rebuilding E3.2 on gfortran 12 + OpenMPI 4 + OpenBLAS (two source bugs described, patches not shipped: licence);
+  - gate A (the 32-test suite against the reference outputs) and gate B (σ and β rebuilt from the DumpIdy matrix
+    elements, 105/105 rows on three tests, run at the contributing site);
+  - one input per ionized orbital and every symmetry pair, the Molden layouts E3.2 reads, the 256-character line cut.
+  - Three self-tested tools: `eps_parse.py`, `eps_inputs.py`, `build_epolyscat.sh`. Status "new (draft)".
+  - Wiring: router row and chain, README, `extensions.md`, the ukrmolplus link, literature I22–I23.
+  - The maintainer's review fixes: the self-tests pass on S3DF (the run wrapper substitutes `$pe` with perl, not
+    gettext's envsubst) and whatever the length of TMPDIR.
 - **mctdh: an ML-MCTDH engine of our own** (`scripts/ml_mctdh.py`), the Heidelberg scheme rebuilt from the
   literature and the public Quantics documentation (no Heidelberg code): single-set multilayer MCTDH with the electronic
   states as a coordinate, VMF, regularized densities; operator-signature caching, streaming outputs, checkpoint/resume,
@@ -56,7 +70,8 @@
       benchmark).
   - **`check_patch.sh`:** a patch whose file the tree lacks now skips instead of failing. That covers the CRPR patch on
     the fork, the EXPCSF patch on v26.06, or a file moved upstream. A tree that no patch matches still fails.
-
+  - **Literature I24–I25:** the measured water cross sections the runs are compared with (Truesdale 1982 and the
+    report behind it), cited in `workflow_and_inputs.md` instead of inline references.
 - **`tests/run_all.sh` inside an auqjob job** (H-010 of the 1.7.0 review): each test now runs without the outer job's
   `AUQ_*` stage variables. These are `AUQ_JOB_SH`, `AUQ_ENV_FILE` and the names in that file; `AUQ_HOME` and `AUQ_PY`
   stay.

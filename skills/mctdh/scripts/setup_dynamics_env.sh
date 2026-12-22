@@ -12,7 +12,7 @@
 # Self-tests run at the end (~8 min on one core): core_coherence_grid.py test, renormalizer_coherence.py test (T9),
 # trxps_signal.py selftest (incl. the detection layer), fit_sop_model.py test, lvc_stencil.py selftest,
 # vc_wavepacket.py selftest and vc_renormalizer.py selftest (vibronic-coupling models, ~15 s), ml_mctdh.py selftest
-# and ml_autotree.py selftest (ML-MCTDH, ~40 s). Each prints
+# and ml_autotree.py selftest (ML-MCTDH, ~1-2.5 min on a shared node). Each prints
 # PASS/FAIL; the script exits non-zero on any FAIL.
 set -euo pipefail
 VENV=${1:?usage: setup_dynamics_env.sh <venv_dir> [base_python] [--with-pyscf]}

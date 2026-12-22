@@ -2,7 +2,8 @@
 # SPDX-License-Identifier: Apache-2.0
 # auqjob CLI entry point. Run it with the standalone Python of site.conf (PY=...):  $PY bin/auqjob <command> ...
 # Usage: auqjob <command> -h; outputs: see skills/hpc-s3df/references/auqjob.md. Self-test: auqjob selftest.
-# Tested 2026-11-23: 85 offline regression tests against mock_slurm (Python 3.11, 3.12; 3.8 syntax-checked).
+# Tested 2026-11-23: 85 offline regression tests against mock_slurm (Python 3.11, 3.12; 3.8 syntax-checked);
+#   2026-12-21: 118 tests (auqjob selftest).
 # Provenance: generalized from the per-project launchers, core guard, status and commandNOW tools of several
 # production campaigns (job-layer audit, Nov 2026).
 # This file only checks the interpreter (syntax valid back to Python 2.7/3.6, so an old system Python gets a clear

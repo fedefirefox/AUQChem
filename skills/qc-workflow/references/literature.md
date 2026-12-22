@@ -7,7 +7,7 @@ A curated list for planning, running and judging simulations of ultrafast experi
 - Books were checked against Crossref/OpenAlex and the publisher page; software against the developers' own citation page; the preprint against arXiv.
 - Long author lists are shortened to the first six authors, "et al." and the last author.
 - An entry was left out if it could not be verified (see the end of the file).
-- Later additions were checked the same way on the day they were added (I14–I21, the XCHEM papers: 20 Dec 2026; I22–I23, the ePolyScat papers, and Q21–Q22, the ML-MCTDH papers: 21 Dec 2026).
+- Later additions were checked the same way on the day they were added (I14–I21, the XCHEM papers: 20 Dec 2026; I22–I23, the ePolyScat papers, Q21–Q22, the ML-MCTDH papers, and I24–I25, the measured water cross sections: 21 Dec 2026).
 
 **Codes:** S = start here, D = nonadiabatic dynamics, H = SHARC, E = electronic structure, X = core-excited states, P = X-ray/attosecond probes of dynamics, B = density and bonding analysis, I = photoionization and scattering, Y = PySCF, Q = quantum (wavepacket) dynamics, F = FAIR data and reproducibility.
 
@@ -246,6 +246,10 @@ More MCTDH/vibronic-model papers (core-hole lifetimes, RIXS, diabatization, conv
   *Why:* one of the two papers ePolyScat asks users to cite: the single-centre expansion and the scattering method of the code (epolyscat skill).
 - **[I23]** A. P. P. Natalense, R. R. Lucchese, "Cross section and asymmetry parameter calculation for sulfur 1s photoionization of SF6," *J. Chem. Phys.* **111**, 5344–5348 (1999). [doi:10.1063/1.479794](https://doi.org/10.1063/1.479794); erratum *J. Chem. Phys.* **112**, 501 (2000), [doi:10.1063/1.480641](https://doi.org/10.1063/1.480641)
   *Why:* the second paper ePolyScat asks users to cite: its photoionization formulation (σ and β); cite the erratum with it.
+- **[I24]** C. M. Truesdale, S. Southworth, P. H. Kobrin, D. W. Lindle, G. Thornton, D. A. Shirley, "Photoelectron angular distributions of H2O," *J. Chem. Phys.* **76**, 860–865 (1982). [doi:10.1063/1.443058](https://doi.org/10.1063/1.443058)
+  *Why:* measured partial cross sections and β of water's outer-valence ionization; the published part of the reference data of the xchem water runs (`xchem/references/workflow_and_inputs.md` §5).
+- **[I25]** C. M. Truesdale, "Molecular photoemission studies using synchrotron radiation," report LBL-15902, Lawrence Berkeley Laboratory (1983; Ph.D. thesis, University of California, Berkeley). [OSTI 6293060](https://www.osti.gov/biblio/6293060)
+  *Why:* its Table I holds the measured water partial cross sections the xchem water runs are compared with.
 
 ## 8. PySCF (Y)
 

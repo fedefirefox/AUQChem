@@ -4,8 +4,8 @@ Sources: the XCHEM manual (`manual/` in the repository, [manual]); `pyxchem.py -
 modules that the manual does not cover (`&mfpad`, `&beta`); the sources [code fact]; the H₂ tutorial runs and the water
 runs of Dec 2026 [validated]. Published reference values in §5, cited, not shipped as data:
 - the water IPs of Potts and Price, as tabulated in literature I20, Table I;
-- the measured partial cross sections of C. M. Truesdale, Ph.D. thesis LBL-15902 (1983), Table I, published in part
-  as Truesdale et al., J. Chem. Phys. 76, 860 (1982), doi:10.1063/1.443058.
+- the measured partial cross sections of Truesdale's thesis (literature I25, Table I), published in part as
+  literature I24.
 
 Energies are in hartree throughout (absolute energies, not kinetic energies).
 
@@ -151,9 +151,8 @@ straddles a threshold). The CAS(8,8) inputs keep 0.46–0.57 mEh from their CI t
   0.16 eV. So it depends on the orbitals and basis, not only on the continuum (SKILL.md pitfalls).
 - **What the CAS(8,6)/cc-pVDZ, `l ≤ 2` level showed:**
   - the length and velocity cross sections differ by a factor of about 1.7, so the level is not converged;
-  - **Comparison with measurement:** the reference is the measured partial cross sections of C. M. Truesdale's
-    thesis (LBL-15902, 1983, Table I), published in part as Truesdale et al., J. Chem. Phys. 76, 860 (1982),
-    doi:10.1063/1.443058. A comparison fixed in advance (mean ratio over 21.2–27 eV within 0.7–1.3 per channel) is
+  - **Comparison with measurement:** the reference is the measured partial cross sections of Truesdale's thesis
+    (literature I25, Table I), published in part as literature I24. A comparison fixed in advance (mean ratio over 21.2–27 eV within 0.7–1.3 per channel) is
     not met in either gauge.
   - **Leading suspect:** the A and B photon-energy thresholds, 1.17 and 0.88 eV too high, of which 0.63 eV is the
     box lowering.

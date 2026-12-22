@@ -46,9 +46,16 @@ chains:
   `qc-workflow/scripts/digitize_curve.py`.
 - **Photoionization dipoles:** `ukrmolplus/scripts/run_core_se.py` → `lindep_check.py` → `validate_against_dipelm.py`
   → `postprocess.py` / `ukrphase`.
-- **Correlated photoionization of a small molecule (XCHEM):** OpenMolcas parent-ion orbitals → pyxchem (upstream) in
-  one `auqjob` stage → `xchem/scripts/xchem_gate.py summary` per run; `xchem_gate.py compare` against the bundled
-  tutorials after any install or rebuild.
+- **Correlated photoionization of a small molecule (XCHEM):** OpenMolcas orbitals for the ions and the source state
+  → pyxchem (upstream) in one `auqjob` stage → `xchem/scripts/xchem_gate.py summary` per run → `xchem_xs.py`
+  (cross sections per ion, `boxcheck`); `xchem_gate.py compare` against the bundled tutorials after any install or
+  rebuild.
+- **Orbital-resolved photoionization with ePolyScat (licence holders):** `epolyscat/scripts/build_epolyscat.sh build`
+  (gate A: the test suite) → orbital file in a layout E3.2 reads → `eps_inputs.py make` → runs in `auqjob` stages →
+  `eps_parse.py status` → `parse` → `check` (gate B).
+- **Many-mode wavepacket dynamics (ML-MCTDH):** `mctdh/references/choosing_an_engine.md` (which engine) →
+  `mctdh/scripts/ml_autotree.py` (tree from the Hamiltonian, or the published pyrazine trees) → `ml_mctdh.py auto`
+  (probe) → `ml_mctdh.py` production of the fixed tree from t = 0, in `auqjob` stages.
 - **Normal Auger spectra:** `auger/scripts/auger_mol.py orbitals` → `openmolcas/scripts/run_molcas.sh` → `auger_mol.py
   prepare` → `run_molcas.sh` (calls `augeroca_step.sh`) → `oca_table_check.py` / `augeroca_rerun.sh --table` →
   `auger_mol.py collect` → `auger_gates.py` + `openmolcas/scripts/core_hole_gate.py` → `auger_assign.py` →
@@ -246,6 +253,9 @@ requests.
   (`gh pr checkout <n>`) and runs `AUQ_PRIVATE_PATTERNS=<private file> bash tests/integration/privacy_grep.sh` on
   it. They also run `--history` on a fresh `--no-local --single-branch` clone of the PR branch, which holds main's
   history plus the PR's commits. A hit blocks the merge.
+- **The GitHub runner is not S3DF.** Run `tests/run_all.sh` on the PR on an S3DF node too: PR #8's self-tests passed
+  on GitHub and at the contributing site but failed here (gettext's `envsubst` is not installed on every S3DF node;
+  a test sensitive to the length of TMPDIR). [validated 21 Dec 2026, PR #8]
 - **Branch protection on `main`**, set once the repository is public (free plans protect public repositories only):
   - require a pull request with 1 approving review and review from Code Owners (the maintainer, `CODEOWNERS`); stale
     approvals are dismissed after new commits;
@@ -278,7 +288,7 @@ The protocol is in `docs/AGENT_BOARD.md`. The maintainer's part:
 - **Adopt site facts** into `skills/hpc-s3df/references/known_clusters.md` only after an independent verification
   (a mock test, or a canary with the site's consent). Tag them with their evidence.
 
-## 6. Status and open items (1.7.0, Dec 2026)
+## 6. Status and open items (1.8.0, Dec 2026)
 **Production-validated:** qc-workflow, openmolcas, sharc, xray-spectroscopy, case-studies; ukrmolplus on one system plus
 the Dyson + Coulomb-wave route; mctdh on two published cases with open engines (N2O core-hole coherence; 4-mode
 pyrazine, with 24-mode pyrazine runs reported with their convergence status).
@@ -312,12 +322,22 @@ PRs into MAIN; site-only settings stay in the fork (`docs/AGENT_BOARD.md`, AGENT
 the highlight figures (Auger, pyrazine) in the README and `examples/README.md`.
 **New in 1.7.0 (Dec 2026):** the `xchem` skill: XCHEM 2.0.0 (Gaussian–B-spline close-coupling photoionization) and
 its OpenMolcas fork, the S3DF build recipe and the install gate `xchem_gate.py`. It passed on two of the three bundled H₂
-tutorials (`hydrogen_large` not run); there is no molecular benchmark or project run yet. Open: an XCHEM physics benchmark against published
+tutorials (`hydrogen_large` not run); no molecular benchmark yet (the first project run, water, is new in 1.8.0). Open: an XCHEM physics benchmark against published
 cross sections (extensions.md step 3, one small molecule), the deferred `--only_inputs` route through auqjob, and the
 core-hole parent ions (`coreHoleParentIon`). Also open from the 1.7.0 checks: `tests/run_all.sh` run inside an auqjob
 job passes its `AUQ_*` variables on to the tests, and three self-tests then fail (docs/RELEASE_1.7.md); clear them per
-test.
-**Built and mock-tested, not yet live-validated on S3DF:** the auqjob job layer (115 regression tests; the S3DF
+test (fixed in 1.8.0).
+**New in 1.8.0 (Dec 2026):** an ML-MCTDH engine of our own (`mctdh/scripts/ml_mctdh.py`, `ml_autotree.py`; the
+Heidelberg scheme from the literature) validated on 4-mode pyrazine and run with the published 24-mode trees, and the
+engine-choice guide `mctdh/references/choosing_an_engine.md`. The first contributed skill, `epolyscat` (a group site,
+ETH Euler; PR #8), for the licensed ePolyScat code, status "new (draft)". Open from its review (docs/RELEASE_1.8.md):
+the line guard of `eps_inputs.py` measures `$pe` paths before expansion; gate B's multi-l case is checked only on
+the contributor's licensed outputs; a converter from PySCF/OpenMolcas Molden to a layout E3.2 reads; the source
+patches stay out of the tree (licence). The xchem lessons of the first molecular runs (water): the OpenMolcas-fork
+patch OM-005, XCHEM bugs XC-001/XC-002 in `reported-bugs/xchem/`, `xchem_xs.py`; the water runs are not yet a
+benchmark (neither orbital level meets the comparison fixed in advance), so the XCHEM physics benchmark stays open.
+`tests/run_all.sh` now runs each test without an outer auqjob job's `AUQ_*` stage variables (1.7.0 H-010).
+**Built and mock-tested, not yet live-validated on S3DF:** the auqjob job layer (118 regression tests; the S3DF
 canaries and the guard cut-over in `hpc-s3df/references/auqjob.md`; a live canary through the core guard passed on
 ETH Euler, reported by the group that runs it, Dec 2026); the SHARC runner template and remedy wrapper (first real use: a
 smoke trajectory); the patch series build (dry-run only here); OpenMolcas run wrapper under the real job wrapper

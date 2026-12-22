@@ -128,7 +128,8 @@ Details, usage and pitfalls: [references/scripts_openmolcas.md](references/scrip
 - [scripts/core_xps_inputs.py](scripts/core_xps_inputs.py): TR-XPS inputs in one partition, plus the ground-state XPS background (gs1/ip1/gsdys).
 - [scripts/inporb.py](scripts/inporb.py), [scripts/rasorb_index.py](scripts/rasorb_index.py), [scripts/alter_min.py](scripts/alter_min.py): partitions by reordered orbital files, #INDEX relabelling, ALTEr lists (max 16 pairs).
 - `lib/auqlib/molcas_h5.py`: the one h5 reader (quirks detected: SOS_EDIPMOM zeros, SOS_COEFFICIENTS = U^H, HSO diagonal, SFS orientation/signs, TRD i <= j); `lib/auqlib/molcas_orb.py`: INPORB with symmetry.
-- `patches/openmolcas/crpr_mkproj_nish.patch`: the CRPR fix (golden rule 6), LGPL-2.1, with `check_patch.sh`.
+- `patches/openmolcas/crpr_mkproj_nish.patch`: the CRPR fix (golden rule 6), LGPL-2.1, with `check_patch.sh`. The same
+  directory holds the EXPCSF fix for the XCHEM fork (xchem skill, OM-005).
 
 ## References in this skill
 - [references/build_and_run.md](references/build_and_run.md): the build, the CRPR overlay pattern, `run_molcas.sh` (timeouts by stage class, progress-based stall under the job wrapper, restart class, phase budgets, no reuse of broken landings), threads, memory, disk, numerical frequencies, COPY/caspt2.h5/MaxAlter traps.

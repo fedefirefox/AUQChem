@@ -38,7 +38,7 @@ Example A: [case-studies](../../case-studies/SKILL.md).
   - a pipeline's stage 00 should do the build plus this check, and print `VERIFY PASS` only from `verify_check.py`.
 
 ## Patched executables without touching the shared build: an overlay [validated 15 Nov 2026]
-- **Pattern:** an overlay next to the shared build (`<software-root>/openmolcas/v26.06-mkl-omp-crpr`, registered; never inside a project) holds symlinks to every file of the shared build, plus one relinked `rasscf.exe` with the CRPR fix (`mkproj.F90`). The fix ships as [patches/openmolcas/crpr_mkproj_nish.patch](../../../patches/openmolcas/crpr_mkproj_nish.patch) (LGPL-2.1) with `check_patch.sh` (applies / already applied / conflicts) and the overlay or rebuild recipe in [patches/openmolcas/README.md](../../../patches/openmolcas/README.md). See core_hole_states.md.
+- **Pattern:** an overlay next to the shared build (`<software-root>/openmolcas/v26.06-mkl-omp-crpr`, registered; never inside a project) holds symlinks to every file of the shared build, plus one relinked `rasscf.exe` with the CRPR fix (`mkproj.F90`). The fix ships as [patches/openmolcas/crpr_mkproj_nish.patch](../../../patches/openmolcas/crpr_mkproj_nish.patch) (LGPL-2.1) with `check_patch.sh` (applies / already applied / conflicts / skipped when the tree lacks the file) and the overlay or rebuild recipe in [patches/openmolcas/README.md](../../../patches/openmolcas/README.md). See core_hole_states.md.
 - **`pymolcas` must be a copy, not a symlink.** It resolves its own real path and would otherwise run the shared build's executables.
 - **Scope:** point `MOLCAS` at the overlay only in the project that needs it. Everything else keeps the shared build unchanged.
 

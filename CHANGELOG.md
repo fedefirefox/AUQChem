@@ -26,6 +26,36 @@
   changes by 0.018 after 70 fs; costs 40 min – 2.4 h per rung on one core. The automatic route (tree from the
   Hamiltonian, probe, production from t = 0; 249 984 coefficients at the cap) matches the published ML-6 tree before
   150 fs against the published ML-8; after 150 fs the ranking depends on the reference curve (`ml_mctdh.md` §5).
+- **xchem: the lessons of the first molecular runs** (water, three windows, both gauges; the maintainer's requests of
+  21 Dec 2026):
+  - **OM-005**, a bug in the XCHEM fork of OpenMolcas: `EXPCSF` reads `LEX` entries that `INIT_LEX` never sets and drops
+    determinants from printed CSF expansions, so `&rdm` stops ("CSF … is not unitary"). The fix is
+    `patches/openmolcas/xchemqc_expcsf_lex_init.patch`, applied as an overlay. The H₂ install gates passed without it,
+    and `hydrogen_tiny` also passes with it.
+  - **Two XCHEM bugs** in a new `reported-bugs/xchem/`:
+    - XC-001: `&dta` with `cm = spec` projects window 1 only, whatever its `scatLabel`; workaround: a direct
+      `ComputeProjections -scatlabellist` call;
+    - XC-002: `cm = hsle` stops in `&dta`, because a formatted spectrum file is read as unformatted; workaround:
+      `cm = spec`.
+  - **New tool `xchem_xs.py`** (self-tested, 14 checks):
+    - partial cross sections per ion in Mb from the amplitudes, both gauges, orientation-averaged, with all windows
+      read from one merged file;
+    - `boxcheck`, the normalization check against the box states. On a fine energy grid water gives
+      0.94–1.01 summed over axes; `hydrogen_small` (20 energies) gives 1.049.
+  - **Skill:**
+    - golden rules 1 and 5 extended, and a new rule 8 (`cm = spec` only);
+    - procedure steps 2–3: pre-screen orbitals by CI minus CASSCF; the IP gate that counts is threshold minus the
+      lowest box state;
+    - three pitfalls:
+      - the box ground state lies below the source state (water: 0.16–0.63 eV below the neutral CASSCF), so every
+        photon-energy threshold moves up;
+      - a too-small channel set can zero a polarization;
+      - for water, state-averaged cation orbitals were worse than neutral ones at the orbital step;
+    - `workflow_and_inputs.md`: several windows (§2), cross sections and their normalization check (§4), and a new
+      §5 on the water runs at two orbital levels (set-up, costs, thresholds, outcome against measurement; not a
+      benchmark).
+  - **`check_patch.sh`:** a patch whose file the tree lacks now skips instead of failing. That covers the CRPR patch on
+    the fork, the EXPCSF patch on v26.06, or a file moved upstream. A tree that no patch matches still fails.
 
 ## 1.7.0 (21 Dec 2026)
 A new code in the tree, XCHEM (the maintainer's requests of 20–21 Dec 2026). Record in

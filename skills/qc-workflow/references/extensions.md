@@ -25,7 +25,7 @@ Status tags:
 | Code | Use | Status |
 |---|---|---|
 | UKRmol+ | R-matrix photoionization/scattering, dipoles for TDSE | [validated] → [ukrmolplus](../../ukrmolplus/SKILL.md) |
-| XCHEM (+ its OpenMolcas fork) | correlated close-coupling photoionization of small molecules in a Gaussian–B-spline box: resonances, ion-resolved cross sections, β, MFPADs, continuum–continuum dipoles, TDSE matrices | [installed, tutorial gates passed 20–21 Dec 2026; no project run yet] → [xchem](../../xchem/SKILL.md) |
+| XCHEM (+ its OpenMolcas fork) | correlated close-coupling photoionization of small molecules in a Gaussian–B-spline box: resonances, ion-resolved cross sections, β, MFPADs, continuum–continuum dipoles, TDSE matrices | [installed, tutorial gates passed 20–21 Dec 2026; first molecular runs (water) 21 Dec 2026, not yet a benchmark] → [xchem](../../xchem/SKILL.md) |
 | RMT | time-dependent R-matrix, attosecond/strong-field | [option] |
 | ePolyScat | single-channel σ, β and dipoles per orbital; cross-check of UKRmol+ (licensed code, optional) | [validated 21 Dec 2026, E3.2 rebuild: test suite + gate B on tests 12, 15, 31] → [epolyscat](../../epolyscat/SKILL.md) |
 | Dyson orbitals + Coulomb waves | fast photoelectrons, (TR-)XPS dipoles | [validated] → [ukrmolplus](../../ukrmolplus/SKILL.md) |

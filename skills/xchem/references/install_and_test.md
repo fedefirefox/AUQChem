@@ -8,7 +8,7 @@ that install.
 | Item | Origin | Version used | Licence |
 |---|---|---|---|
 | XCHEM (XCHEM-QC `srcQC/`, XCHEM-SCAT `srcScat/`, `pyxchem/`, tutorials, manual) | `gitlab.com/xchem/xchem_public` | tag 2.0.0 = commit bb0846c1 (Nov 2023; MFPADs and β new in 2.0) | LGPL-2.1 |
-| OpenMolcas fork | `gitlab.com/xchem/OpenMolcas`, branch `xchemqc` | commit faf92af3 (5 Aug 2020), on OpenMolcas 680340d (authored 6 Jul 2018, committed 9 Sep 2018) | LGPL-2.1 |
+| OpenMolcas fork | `gitlab.com/xchem/OpenMolcas`, branch `xchemqc` | commit faf92af3 (5 Aug 2020), on OpenMolcas 680340d (authored 6 Jul 2018, committed 9 Sep 2018), run with the EXPCSF patch (step 5) | LGPL-2.1 |
 | HDF5 | support.hdfgroup.org (ftp releases tree) | 1.10.11, SHA256 recorded next to the tarball | BSD-style |
 | Python env | uv venv on the root's standalone CPython 3.12 | numpy 2.5, h5py 3.16, pyparsing **2.4.7**, six, future, matplotlib (lock file) | BSD/MIT |
 
@@ -36,6 +36,17 @@ integrals. That is why a stock OpenMolcas cannot replace it.
    `cd ../src/Tools/pymolcas && <env>/bin/python export.py <build>/pymolcas`.
 4. **XCHEM** (~7 min, serial): `make all FC=ifort` in `srcQC/`, then `make all HDF5_PATH=<hdf5>` in `srcScat/`. This
    gives 59 executables in `bin/`.
+5. **EXPCSF overlay of the fork** (minutes; [OM-005](../../../reported-bugs/openmolcas/OM-005-expcsf-unset-lex.md)):
+   `bash <plugin>/patches/openmolcas/check_patch.sh <fork source root>` must say the EXPCSF patch applies cleanly.
+   Then build the overlay as a separate software-root variant (`<fork>-expcsf`) by the recipe in
+   [patches/openmolcas/README.md](../../../patches/openmolcas/README.md) (Option B, fork notes):
+   - patch a copy of `expcsf.f` and compile it with the build's flags;
+   - replace the object in a copy of `libmolcas.a`;
+   - relink the 7 executables that contain `EXPCSF` and symlink the rest;
+   - copy `pymolcas`.
+
+   Check with the fork's standard tests 000 and 003 and the `hydrogen_tiny` gate, then register the overlay and point
+   `MOLCAS` at it (§4). [validated 21 Dec 2026]
 
 Failures met on the way, with their fixes (each in the build script as a comment):
 | Symptom | Cause | Fix |
@@ -45,10 +56,11 @@ Failures met on the way, with their fixes (each in the build script as a comment
 | (avoided) the CMake `pymolcas` target's post-build `install_pymolcas.sh` | it copies the 2018 driver into `~/bin` or the first writable `PATH` directory, where it shadows the production OpenMolcas driver for every project | never build that target; the driver lives in the fork's build directory, first on `PATH` only inside the XCHEM environment |
 | `TypeError: pyparsing_unicode() takes no arguments` from pymolcas | pyparsing 3 turned `pp.unicode` (a py2 alias of `str`) into a namespace class | pin pyparsing 2.4.7; pyxchem 2.0.0 runs with it |
 | `ifort: error #10052: could not checkout FLEXlm license` | licence variable unset | export `INTEL_LICENSE_FILE` |
+| `&rdm` (first molecular run): CSF2Det "Transformation from CSF 29 is not unitary 0.667" | the fork's `EXPCSF` drops a determinant from the printed CSF expansion that XCHEM reads (OM-005) | the EXPCSF overlay (step 5) |
 
 ## 4. Runtime environment (`env.sh` next to the build)
 `INTEL_LICENSE_FILE`; `compilervars.sh intel64` (Intel and MKL runtime libraries); `XCHEM=<xchem>/src`;
-`MOLCAS=<fork>/build`; `HDF5_ROOT`, `HDF5_USE_FILE_LOCKING=FALSE`, `LD_LIBRARY_PATH += <hdf5>/lib`;
+`MOLCAS=<fork>-expcsf` (the overlay of step 5; `<fork>/build` without it); `HDF5_ROOT`, `HDF5_USE_FILE_LOCKING=FALSE`, `LD_LIBRARY_PATH += <hdf5>/lib`;
 `PATH = <env>/bin:$MOLCAS:$MOLCAS/sbin:<hdf5>/bin:$PATH`; unset `PYTHONPATH PYTHONHOME VIRTUAL_ENV CONDA_PREFIX`.
 Run: `python3 -W ignore::SyntaxWarning $XCHEM/pyxchem/pyxchem.py <input>`. Python 3.12 warns about invalid `\.`
 escapes in pyxchem's regex strings; harmless, but a future Python may make them errors.
@@ -70,6 +82,7 @@ escapes in pyxchem's regex strings; harmless, but a future Python may make them 
 | fork `test/standard/000` (H₂ SCF/RASSCF/CASPT2) with `MOLCAS_TEST=CHECK` | all checks pass: energies to ≤ 1e-12 (tolerance 1e-8), quadrupoles 6.6e-8 (1e-5); 8 s |
 | fork `test/standard/003` (Seward, SCF, SA-RASSCF, MS-CASPT2, RASSI) | all checks pass: energies ≤ 2.3e-11 (tolerance 1e-8), Seward integrals 2.9e-11 (1e-5); one check block runs with its tolerance raised 10× by the test itself; 19 s |
 | `hydrogen_tiny` (1 core, `molcas_mem=400` from the input): all 14 modules incl. `&mfpad`, `&beta`, `&plot` | 84 s; **gate PASS 4/4** vs the shipped Results: 29 box eigenvalues to 1.1e-12 Eh, 20 eigenphases to 1.0e-12 rad, threshold −0.5671136420 Eh identical, z dipoles 2e-15 (zero by symmetry) |
+| EXPCSF overlay (7 relinked executables) | `nm` finds `expcsf_` in all 7 relinked executables (none left unrelinked); fork `test/standard/000` and `003` pass with `MOLCAS_TEST=CHECK`; `hydrogen_tiny` gate PASS 4/4; the water CAS(8,6) `&rdm` that stopped before now passes, CSF 29 printing all 6 determinants |
 | `hydrogen_small` (one auqjob stage, 8 cores, 16 GB; input as shipped, so `MOLCAS_MEM=400` from its `&env molcas_mem`, which overrides the job's own export) | 20 min wall, of which `&integrals` took 14 min (serial over the 22 × 22 monocentric exponent pairs) and `&ccm` 1.5 min, about 2.7 core-h; **gate PASS 4/4** (§6) |
 
 ## 6. The tutorial gate

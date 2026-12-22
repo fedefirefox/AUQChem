@@ -9,9 +9,10 @@
 # What it installs (tested 18 Nov 2026 on S3DF, Python 3.11):
 #   numpy<2.3 scipy<1.16 h5py matplotlib pillow + Renormalizer from GitHub (PyPI only had 0.0.11), pinned to the tested
 #   commit, with its dependencies (sympy opt_einsum pyyaml qutip print-tree2 pytest).
-# Self-tests run at the end (~6 min on one core): core_coherence_grid.py test, renormalizer_coherence.py test (T9),
+# Self-tests run at the end (~8 min on one core): core_coherence_grid.py test, renormalizer_coherence.py test (T9),
 # trxps_signal.py selftest (incl. the detection layer), fit_sop_model.py test, lvc_stencil.py selftest,
-# vc_wavepacket.py selftest and vc_renormalizer.py selftest (vibronic-coupling models, ~15 s). Each prints
+# vc_wavepacket.py selftest and vc_renormalizer.py selftest (vibronic-coupling models, ~15 s), ml_mctdh.py selftest
+# and ml_autotree.py selftest (ML-MCTDH, ~1-2.5 min on a shared node). Each prints
 # PASS/FAIL; the script exits non-zero on any FAIL.
 set -euo pipefail
 VENV=${1:?usage: setup_dynamics_env.sh <venv_dir> [base_python] [--with-pyscf]}
@@ -51,4 +52,6 @@ cd "$(mktemp -d)"
 "$P" "$HERE/lvc_stencil.py" selftest || fail=1
 "$P" "$HERE/vc_wavepacket.py" selftest || fail=1
 "$P" "$HERE/vc_renormalizer.py" selftest 2>/dev/null || fail=1
+"$P" "$HERE/ml_mctdh.py" selftest || fail=1
+"$P" "$HERE/ml_autotree.py" selftest || fail=1
 [[ $fail == 0 ]] && echo "ALL SELF-TESTS PASS: use $P" || { echo "SELF-TEST FAILURE"; exit 1; }

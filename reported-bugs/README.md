@@ -5,8 +5,9 @@ to report them upstream and track them until a release fixes them. Added at the 
 
 | Program | Index | Bugs |
 |---|---|---|
-| OpenMolcas (incl. Tools/AugerOca, RHODYN) | [openmolcas/README.md](openmolcas/README.md) | 4 (2 confirmed, 2 suspected) |
+| OpenMolcas (incl. Tools/AugerOca, RHODYN, the XCHEM fork) | [openmolcas/README.md](openmolcas/README.md) | 5 (3 confirmed, 2 suspected) |
 | SHARC 4.1 | [sharc/README.md](sharc/README.md) | 12 |
+| XCHEM 2.0.0 (pyxchem, srcScat) | [xchem/README.md](xchem/README.md) | 2 (confirmed) |
 
 ## Rules
 - **Evidence first:** version or commit, the input or test that shows it, the observed vs expected numbers. A

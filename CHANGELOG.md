@@ -1,5 +1,84 @@
 # Changelog
 
+## 1.8.0 (21 Dec 2026)
+An ML-MCTDH engine of our own with an engine-choice guide, and the lessons of XCHEM's first molecular runs (the
+maintainer's requests of 21 Dec 2026); the first contributed skill, `epolyscat`; `tests/run_all.sh` isolated from an
+outer auqjob job. Record in [docs/RELEASE_1.8.md](docs/RELEASE_1.8.md).
+- **New optional skill `epolyscat`** (contributed by a group site, ETH Euler; PR #8): ePolyScat E3.x, a licensed code
+  (from its authors, never in the tree; the free route stays `ukrmolplus`) for single-channel photoionization and
+  electron scattering. It covers:
+  - rebuilding E3.2 on gfortran 12 + OpenMPI 4 + OpenBLAS (two source bugs described, patches not shipped: licence);
+  - gate A (the 32-test suite against the reference outputs) and gate B (σ and β rebuilt from the DumpIdy matrix
+    elements, 105/105 rows on three tests, run at the contributing site);
+  - one input per ionized orbital and every symmetry pair, the Molden layouts E3.2 reads, the 256-character line cut.
+  - Three self-tested tools: `eps_parse.py`, `eps_inputs.py`, `build_epolyscat.sh`. Status "new (draft)".
+  - Wiring: router row and chain, README, `extensions.md`, the ukrmolplus link, literature I22–I23.
+  - The maintainer's review fixes: the self-tests pass on S3DF (the run wrapper substitutes `$pe` with perl, not
+    gettext's envsubst) and whatever the length of TMPDIR.
+- **mctdh: an ML-MCTDH engine of our own** (`scripts/ml_mctdh.py`), the Heidelberg scheme rebuilt from the
+  literature and the public Quantics documentation (no Heidelberg code): single-set multilayer MCTDH with the electronic
+  states as a coordinate, VMF, regularized densities; operator-signature caching, streaming outputs, checkpoint/resume,
+  natural populations per node, automatic SPF growth inspired by the Heidelberg dynamicWF option. Validated on 4-mode
+  pyrazine (full-SPF limit = exact to 4e-10; truncated trees converge monotonically) and by a Dirac-Frenkel check on
+  truncated trees (selftest).
+- **mctdh: `scripts/ml_autotree.py`**: trees from the Hamiltonian by the published rules, and the published pyrazine
+  trees ML-1 … ML-8 of Vendrell & Meyer 2011 (coefficient counts = their Table I).
+- **mctdh: `references/ml_mctdh.md`**: the scheme with its sources and unstated details, the published trees and costs,
+  the validation, 24-mode ML-1/ML-2 against the published runs, and the lesson that automatic growth is a probe (grow,
+  then propagate the grown tree from t = 0). SKILL.md: scripts item 8 (both scripts), the status line, the references
+  entry; scripts_mctdh.md; two registry lines.
+- **Method guidance (the maintainer's request of 21 Dec 2026):** `mctdh/references/choosing_an_engine.md`, which engine
+  for which job (exact grid, our MCTDH and ML-MCTDH, Renormalizer MPS and tree networks, DD-vMCG and the Heidelberg
+  codes), with the evidence AUQChem has for each, what to install and the chains with openmolcas, ukrmolplus, xchem
+  and sharc; decay, spin–orbit coupling and temperature per engine. Linked from qc-workflow `method_selection.md` §3
+  (which also gains XCHEM and ePolyScat in §4), the router, mctdh SKILL.md (procedure steps 1–2, references) and
+  `packages_and_setup.md`. `setup_dynamics_env.sh` now also runs the two ML-MCTDH self-tests. The guide and
+  `method_selection.md` §4 point to the new epolyscat skill for the dipole step and the photoelectron-probe chain
+  (licence holders; no reader from its dipoles into the probe tools yet).
+- **24-mode pyrazine, ML-3 … ML-8 with our ML-MCTDH** (`ml_mctdh.md` §4): ML-8 is 0.003 / 0.006 from the published
+  ML-8 over 20–70 / 70–150 fs, about as close as two published ML-8 runs are to each other; our own ML-7 → ML-8 still
+  changes by 0.018 after 70 fs; costs 40 min – 2.4 h per rung on one core. The automatic route (tree from the
+  Hamiltonian, probe, production from t = 0; 249 984 coefficients at the cap) matches the published ML-6 tree before
+  150 fs against the published ML-8; after 150 fs the ranking depends on the reference curve (`ml_mctdh.md` §5).
+- **xchem: the lessons of the first molecular runs** (water, three windows, both gauges; the maintainer's requests of
+  21 Dec 2026):
+  - **OM-005**, a bug in the XCHEM fork of OpenMolcas: `EXPCSF` reads `LEX` entries that `INIT_LEX` never sets and drops
+    determinants from printed CSF expansions, so `&rdm` stops ("CSF … is not unitary"). The fix is
+    `patches/openmolcas/xchemqc_expcsf_lex_init.patch`, applied as an overlay. The H₂ install gates passed without it,
+    and `hydrogen_tiny` also passes with it.
+  - **Two XCHEM bugs** in a new `reported-bugs/xchem/`:
+    - XC-001: `&dta` with `cm = spec` projects window 1 only, whatever its `scatLabel`; workaround: a direct
+      `ComputeProjections -scatlabellist` call;
+    - XC-002: `cm = hsle` stops in `&dta`, because a formatted spectrum file is read as unformatted; workaround:
+      `cm = spec`.
+  - **New tool `xchem_xs.py`** (self-tested, 14 checks):
+    - partial cross sections per ion in Mb from the amplitudes, both gauges, orientation-averaged, with all windows
+      read from one merged file;
+    - `boxcheck`, the normalization check against the box states. On a fine energy grid water gives
+      0.94–1.01 summed over axes; `hydrogen_small` (20 energies) gives 1.049.
+  - **Skill:**
+    - golden rules 1 and 5 extended, and a new rule 8 (`cm = spec` only);
+    - procedure steps 2–3: pre-screen orbitals by CI minus CASSCF; the IP gate that counts is threshold minus the
+      lowest box state;
+    - three pitfalls:
+      - the box ground state lies below the source state (water: 0.16–0.63 eV below the neutral CASSCF), so every
+        photon-energy threshold moves up;
+      - a too-small channel set can zero a polarization;
+      - for water, state-averaged cation orbitals were worse than neutral ones at the orbital step;
+    - `workflow_and_inputs.md`: several windows (§2), cross sections and their normalization check (§4), and a new
+      §5 on the water runs at two orbital levels (set-up, costs, thresholds, outcome against measurement; not a
+      benchmark).
+  - **`check_patch.sh`:** a patch whose file the tree lacks now skips instead of failing. That covers the CRPR patch on
+    the fork, the EXPCSF patch on v26.06, or a file moved upstream. A tree that no patch matches still fails.
+  - **Literature I24–I25:** the measured water cross sections the runs are compared with (Truesdale 1982 and the
+    report behind it), cited in `workflow_and_inputs.md` instead of inline references.
+- **`tests/run_all.sh` inside an auqjob job** (H-010 of the 1.7.0 review): each test now runs without the outer job's
+  `AUQ_*` stage variables. These are `AUQ_JOB_SH`, `AUQ_ENV_FILE` and the names in that file; `AUQ_HOME` and `AUQ_PY`
+  stay.
+  - Before, three tests failed there (`sharc_runner_mock`, `integration_run_molcas_under_auqjob`,
+    `molcas_xray_run_molcas`) and wrote run records into the outer job's project.
+  - Now they pass, and that project stays untouched.
+
 ## 1.7.0 (21 Dec 2026)
 A new code in the tree, XCHEM (the maintainer's requests of 20–21 Dec 2026). Record in
 [docs/RELEASE_1.7.md](docs/RELEASE_1.7.md).

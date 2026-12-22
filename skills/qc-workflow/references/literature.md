@@ -7,7 +7,7 @@ A curated list for planning, running and judging simulations of ultrafast experi
 - Books were checked against Crossref/OpenAlex and the publisher page; software against the developers' own citation page; the preprint against arXiv.
 - Long author lists are shortened to the first six authors, "et al." and the last author.
 - An entry was left out if it could not be verified (see the end of the file).
-- Later additions were checked the same way on the day they were added (I14–I21, the XCHEM papers: 20 Dec 2026; I22–I23, the ePolyScat papers: 21 Dec 2026).
+- Later additions were checked the same way on the day they were added (I14–I21, the XCHEM papers: 20 Dec 2026; I22–I23, the ePolyScat papers, Q21–Q22, the ML-MCTDH papers, and I24–I25, the measured water cross sections: 21 Dec 2026).
 
 **Codes:** S = start here, D = nonadiabatic dynamics, H = SHARC, E = electronic structure, X = core-excited states, P = X-ray/attosecond probes of dynamics, B = density and bonding analysis, I = photoionization and scattering, Y = PySCF, Q = quantum (wavepacket) dynamics, F = FAIR data and reproducibility.
 
@@ -246,6 +246,10 @@ More MCTDH/vibronic-model papers (core-hole lifetimes, RIXS, diabatization, conv
   *Why:* one of the two papers ePolyScat asks users to cite: the single-centre expansion and the scattering method of the code (epolyscat skill).
 - **[I23]** A. P. P. Natalense, R. R. Lucchese, "Cross section and asymmetry parameter calculation for sulfur 1s photoionization of SF6," *J. Chem. Phys.* **111**, 5344–5348 (1999). [doi:10.1063/1.479794](https://doi.org/10.1063/1.479794); erratum *J. Chem. Phys.* **112**, 501 (2000), [doi:10.1063/1.480641](https://doi.org/10.1063/1.480641)
   *Why:* the second paper ePolyScat asks users to cite: its photoionization formulation (σ and β); cite the erratum with it.
+- **[I24]** C. M. Truesdale, S. Southworth, P. H. Kobrin, D. W. Lindle, G. Thornton, D. A. Shirley, "Photoelectron angular distributions of H2O," *J. Chem. Phys.* **76**, 860–865 (1982). [doi:10.1063/1.443058](https://doi.org/10.1063/1.443058)
+  *Why:* measured partial cross sections and β of water's outer-valence ionization; the published part of the reference data of the xchem water runs (`xchem/references/workflow_and_inputs.md` §5).
+- **[I25]** C. M. Truesdale, "Molecular photoemission studies using synchrotron radiation," report LBL-15902, Lawrence Berkeley Laboratory (1983; Ph.D. thesis, University of California, Berkeley). [OSTI 6293060](https://www.osti.gov/biblio/6293060)
+  *Why:* its Table I holds the measured water partial cross sections the xchem water runs are compared with.
 
 ## 8. PySCF (Y)
 
@@ -298,6 +302,10 @@ More MCTDH/vibronic-model papers (core-hole lifetimes, RIXS, diabatization, conv
   *Why:* an open (Apache-2.0) tree-tensor-network (ML-MCTDH-type) code with a 24-mode pyrazine example and a single-core cost table; its pyrazine Hamiltonian enters the interstate bilinears once, not twice as the Heidelberg operator does.
 - **[Q20]** J. Ren, W. Li, T. Jiang, Y. Wang, Z. Shuai, "Time-dependent density matrix renormalization group method for quantum dynamics in complex systems," *WIREs Comput. Mol. Sci.* **12**, e1614 (2022). [doi:10.1002/wcms.1614](https://doi.org/10.1002/wcms.1614)
   *Why:* the TD-DMRG / TDVP methods behind Renormalizer, the open MCTDH-type engine of the mctdh skill.
+- **[Q21]** U. Manthe, "A multilayer multiconfigurational time-dependent Hartree approach for quantum dynamics on general potential energy surfaces," *J. Chem. Phys.* **128**, 164116 (2008). [doi:10.1063/1.2902982](https://doi.org/10.1063/1.2902982)
+  *Why:* with Wang & Thoss 2003, the original multilayer MCTDH formulation behind `mctdh/scripts/ml_mctdh.py` (cited there, not consulted).
+- **[Q22]** D. Mendive-Tapia, H.-D. Meyer, "Regularizing the MCTDH equations of motion through an optimal choice on-the-fly (i.e., spawning) of unoccupied single-particle functions," *J. Chem. Phys.* **153**, 234114 (2020). [doi:10.1063/5.0035581](https://doi.org/10.1063/5.0035581)
+  *Why:* on-the-fly choice of unoccupied SPFs, the Heidelberg dynamicWF option; the automatic SPF growth of `ml_mctdh.py auto` is inspired by it (not the same rule).
 
 ## 10. FAIR data and reproducibility (F)
 

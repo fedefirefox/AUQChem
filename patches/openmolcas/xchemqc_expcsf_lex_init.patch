@@ -1,0 +1,34 @@
+SPDX-License-Identifier: LGPL-2.1-only
+EXPCSF fix for the XCHEM fork of OpenMolcas (src/molcas_ci_util/expcsf.f)
+
+Problem: EXPCSF expands a CSF into determinants and decides alpha/beta for each singly occupied orbital by comparing
+its SOMO index with LEX(ILEX). INIT_LEX sets only LEX(1:NALPHA), but after the last alpha has been placed ILEX =
+NALPHA+1 and the comparison still runs, against an entry nobody set. An undefined value equal to a later SOMO index
+turns a beta into an alpha, and the determinant is lost from the printed expansion (PRSD). XCHEM builds its GUGA
+tables from that printout: for water CAS(8,6) the uudd singlet CSF 2uu2dd printed 5 of its 6 determinants
+(|2aa2bb| missing) and XCHEM's CSF2Det stopped with "Transformation from CSF 29 is not unitary 0.667".
+Fix: set LEX(NALPHA+1:NLEV) = 0 after INIT_LEX (no SOMO index is 0).
+Written against: gitlab.com/xchem/OpenMolcas branch xchemqc, commit faf92af3 (Aug 2020). OpenMolcas v26.06 has the
+same code (expcsf.F90 + init_lex.F90), not reproduced there and not patched here. Apply: see README.md.
+Validated 21 Dec 2026: CSF 29 prints 6 determinants (norm 1); fork test/standard 000 and 003 pass; the hydrogen_tiny
+gate of the xchem skill passes 4/4; water CAS(8,6) inputs run from &rdm through &dta and &plot.
+
+License: this patch modifies OpenMolcas, which is distributed under the GNU Lesser General Public License v2.1;
+the patch is a derivative work of that file and is provided under the same license (LGPL-2.1-only). It carries
+no warranty. OpenMolcas copyright notices in the patched file are unchanged.
+
+--- a/src/molcas_ci_util/expcsf.f
++++ b/src/molcas_ci_util/expcsf.f
+@@ -25,6 +25,12 @@
+       ENDDO
+       NALPHA=(NSOMO+IMS)/2
+       CALL INIT_LEX (NSOMO, NALPHA, LEX)
++C     LEX(ILEX) is also compared for ILEX > NALPHA (after the last alpha), where INIT_LEX and
++C     LEX_ITER never write: undefined values could match ISOMO and drop a determinant (e.g. the
++C     |aabb| of a uudd singlet CSF). No SOMO index is 0, so set the unused entries to 0.
++      DO I=NALPHA+1,NLEV
++        LEX(I)=0
++      ENDDO
+ C     Loop over possible determinants
+       LAST = .FALSE.
+       DO WHILE (.NOT.LAST)

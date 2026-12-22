@@ -102,6 +102,9 @@
 - **Cross-check an open tensor-network code against an exact grid** on a ≤ 4-mode reduction before production (the analogue of `propagation exact`). Test compiled Python packages on the target node type first (see [pyscf](../../pyscf/SKILL.md)). [general guidance]
 
 ### Which engine for which job [general guidance, built on the literature]
+The Heidelberg-package view. For the open engines AUQChem ships, with the evidence for each, what to install
+and the chains with the other skills, see [choosing_an_engine.md](choosing_an_engine.md).
+
 | Job | Engine | Why |
 |---|---|---|
 | ≤ ~12 active modes, a few states, LVC/QVC | MCTDH (multi-set) | Converges to the exact result; spectra from autocorrelations |

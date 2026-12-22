@@ -26,7 +26,7 @@ Status tags:
 | `core_xps_inputs.py` | inputs for TR-XPS of core-excited states and the GS-XPS background | — | [validated 23 Nov 2026] |
 | `lib/auqlib/molcas_h5.py` | the one RASSI/RASSCF h5 reader (quirk detection, validation, NTO, TRD) | h5py | [validated 23 Nov 2026] |
 | `lib/auqlib/molcas_orb.py` | INPORB read/write with symmetry, TypeIndex | numpy | [validated 23 Nov 2026] |
-| `patches/openmolcas/` | CRPR projector fix (LGPL-2.1 patch) + `check_patch.sh` | patch | [validated 15 Nov 2026] |
+| `patches/openmolcas/` | CRPR projector fix for v26.06 and the EXPCSF fix for the XCHEM fork (LGPL-2.1 patches) + `check_patch.sh` | patch | [validated 15 Nov 2026 (CRPR), 21 Dec 2026 (EXPCSF)] |
 
 ## run_molcas.sh
 **Usage:** `source run_molcas.sh; rc=0; run_molcas name.input || rc=$?`. From a shell: `bash run_molcas.sh name.input`.
@@ -263,7 +263,9 @@ Coherent sums with complex amplitudes need U^H.
 ## patches/openmolcas: CRPR fix
 - **Bug:** in v26.06, `MKPROJ` takes the first NASH MO columns, which are the inactive ones. With NFRO+NISH > 0, CRPR silently does nothing.
 - **Patch:** `crpr_mkproj_nish.patch`, LGPL-2.1, header with notice. The code is identical to the production overlay.
-- **Before applying:** `bash check_patch.sh <OpenMolcas src>` says whether it applies, is already applied, or conflicts.
+- **Before applying:** `bash check_patch.sh <OpenMolcas src>` says whether it applies, is already applied, or conflicts;
+  a patch whose file the tree lacks is skipped (written for another tree, such as the XCHEM fork's EXPCSF patch, or
+  moved upstream).
 - **Build:** a full rebuild, or a rasscf-only overlay next to an untouched shared build. See `patches/openmolcas/README.md`.
 - No sources or binaries are shipped.
 

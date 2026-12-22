@@ -19,6 +19,19 @@ while [[ $# -gt 0 ]]; do
 done
 PY=${AUQ_PY:-python3}
 export PYTHONDONTWRITEBYTECODE=1
+# Run inside an auqjob job, the suite inherits the outer stage's settings (AUQ_JOB_SH, AUQ_ENV_FILE and the names that
+# file exports: AUQ_MARKER, AUQ_PROGRESS, AUQ_PROJECT_DIR, ...); tests that drive auqjob or a stage script then act on
+# the outer job (3 failures in the 1.7.0 release check). Each test runs without them. AUQ_HOME and AUQ_PY are user
+# settings and stay; AUQ_ROOT and PY are set for each test below.
+JOBVARS="AUQ_JOB_SH AUQ_ENV_FILE AUQ_SCRUB AUQ_SCRUBBED AUQ_KEY AUQ_RUN_DIR AUQ_UNIT AUQ_UNIT_VALUE AUQ_INDEX_MAP
+  AUQ_PROJECT_DIR AUQ_PROJECT AUQ_STAGE AUQ_VERSION AUQ_RESTART AUQ_STALL_MIN AUQ_GRACE_MIN AUQ_RETRIES AUQ_MARKER
+  AUQ_PROGRESS AUQ_CHECK AUQ_OFFSET AUQ_EST_H AUQ_TIME_LIMIT"
+if [[ -n ${AUQ_ENV_FILE:-} && -r ${AUQ_ENV_FILE} ]]; then   # names a newer auqjob adds to the env file
+  JOBVARS+=" $(sed -n 's/^export \(AUQ_[A-Za-z0-9_]*\)=.*/\1/p' "$AUQ_ENV_FILE" | grep -v -x -e AUQ_HOME -e AUQ_PY | tr '\n' ' ')"
+fi
+cleared=""
+for v in $JOBVARS; do [[ -n ${!v+x} && " $cleared " != *" $v "* ]] && cleared+=" $v"; done
+[[ -n $cleared ]] && echo "note: auqjob job variables found (an outer job?); each test runs without:$cleared"
 LOGDIR=${TMPDIR:-/tmp}/auq_tests_$$
 mkdir -p "$LOGDIR"
 declare -A HAVE=()
@@ -46,7 +59,7 @@ for reg in "$ROOT"/tests/registry.d/*.txt; do
     if [[ -n $why ]]; then echo "SKIP  $name ($why)"; skip=$((skip+1)); continue; fi
     log="$LOGDIR/${name//[^A-Za-z0-9_]/_}.log"
     t0=$SECONDS
-    (cd "$ROOT/$wd" && AUQ_ROOT=$ROOT PY=$PY bash -c "$cmd") >"$log" 2>&1
+    (for v in $cleared; do unset "$v"; done; cd "$ROOT/$wd" && AUQ_ROOT=$ROOT PY=$PY bash -c "$cmd") >"$log" 2>&1
     rc=$?
     if (( rc == 0 )); then
       echo "PASS  $name ($((SECONDS-t0)) s)"; pass=$((pass+1))

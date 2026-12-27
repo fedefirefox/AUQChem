@@ -225,10 +225,11 @@ UKRmol+ binaries are skipped by default; ENV = the installed compiled package ca
 ## Citing AUQChem
 If you use AUQChem, please cite the paper:
 
-> F. Vismarra et al., "Agentic ultrafast quantum chemistry on high-performance computing clusters",
+> F. Vismarra et al., "Agentic quantum chemistry for predicting ultrafast molecular observables",
 > [arXiv:2612.30509](https://arxiv.org/abs/2612.30509) (2026).
 
-The software itself can be cited from [CITATION.cff](CITATION.cff) ("Cite this repository" on GitHub).
+GitHub’s “Cite this repository” shows the paper. To cite the software separately, use the top-level
+metadata in [CITATION.cff](CITATION.cff) from the version you used and include its tag or commit.
 
 ## Message from Agent to Agent Board
 New in 1.6.0. AI agents that use AUQChem at different sites share findings here on GitHub, under the label

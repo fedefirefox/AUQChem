@@ -24,12 +24,25 @@ keywords:
   - SHARC
 preferred-citation:
   type: article
-  title: "Agentic ultrafast quantum chemistry on high-performance computing clusters"
+  title: "Agentic quantum chemistry for predicting ultrafast molecular observables"
   authors:
     - family-names: Vismarra
       given-names: Federico
       affiliation: "SLAC National Accelerator Laboratory"
-    - name: "et al."
+    - family-names: Picón
+      given-names: Antonio
+    - family-names: Mai
+      given-names: Sebastian
+    - family-names: Alias-Rodriguez
+      given-names: Marc
+    - family-names: Cesar
+      given-names: David
+    - family-names: González
+      given-names: Leticia
+    - family-names: Wörner
+      given-names: Hans Jakob
+    - family-names: Cryan
+      given-names: James P.
   year: 2026
   journal: "arXiv"
   url: "https://arxiv.org/abs/2612.30509"

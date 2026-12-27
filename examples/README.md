@@ -1,7 +1,7 @@
 # AUQChem paper examples
 
-The four challenges of the AUQChem paper ("Agentic ultrafast quantum chemistry on high-performance computing
-clusters"), in five cases (the third challenge has two systems), packaged as worked examples of the assistant at
+The four challenges of the AUQChem paper ("Agentic quantum chemistry for predicting ultrafast molecular
+observables"), in five cases (the third challenge has two systems), packaged as worked examples of the assistant at
 work. Install AUQChem, open an empty project folder and ask, for example:
 
 - "Replicate the N2O core-hole coherence example."
@@ -61,7 +61,7 @@ thousands of core-hours on a cluster. To measure what your own run cost, ask: "w
 (`qc-workflow/scripts/ai_session_cost.py`, and core-hours from the job layer). The paper's resource tables were
 measured that way.
 
-**Cite the paper** when you use these examples: F. Vismarra et al., "Agentic ultrafast quantum chemistry on
-high-performance computing clusters", [arXiv:2612.30509](https://arxiv.org/abs/2612.30509) (2026).
+**Cite the paper** when you use these examples: F. Vismarra et al., "Agentic quantum chemistry for predicting
+ultrafast molecular observables", [arXiv:2612.30509](https://arxiv.org/abs/2612.30509) (2026).
 
 How the folders are built: [TEMPLATE.md](TEMPLATE.md).

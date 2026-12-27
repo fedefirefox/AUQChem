@@ -106,7 +106,7 @@ A new code in the tree, XCHEM (the maintainer's requests of 20–21 Dec 2026). R
 ## 1.6.4 (20 Dec 2026)
 The paper is on arXiv; the highlights show the paper's results (the maintainer's requests of 20 Dec 2026). Record in
 [docs/RELEASE_1.6.md](docs/RELEASE_1.6.md) (1.6.4).
-- **Citing:** F. Vismarra et al., "Agentic ultrafast quantum chemistry on high-performance computing clusters",
+- **Citing:** F. Vismarra et al., "Agentic quantum chemistry for predicting ultrafast molecular observables",
   [arXiv:2612.30509](https://arxiv.org/abs/2612.30509) (2026). This replaces the placeholder in CITATION.cff
   (`preferred-citation`, with the arXiv DOI 10.48550/arXiv.2612.30509), the README, examples/README.md and the
   maintainer guide.

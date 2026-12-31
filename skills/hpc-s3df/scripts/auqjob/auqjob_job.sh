@@ -19,8 +19,8 @@
 # auq_run: cmd runs in its own session (setsid). Stall = none of the declared progress files (and run/<key>.progress)
 # changed for stall_min -> TERM to the process GROUP, AUQ_KILL_GRACE_S (60) later KILL; retried `retries` times.
 # Finish-hang: marker present while cmd is still alive after grace_min -> TERM/KILL the group, treated as done.
-# Deadline: run/<key>.deadline (epoch seconds, re-read every poll) -> stop, exit 75. Slurm --signal=B:USR1@600 ->
-# run/<key>.timelimit, stop the group (AUQ_USR1_ACTION=term|forward|wait), exit 75; restart=none logs TIMELIMIT-LOST.
+# Deadline: run/<key>.deadline (epoch seconds, re-read every poll) -> stop, exit 75. Slurm --signal=B:USR1@<s> (submit:
+# 600 s, rerun 300 s, at most a quarter of the time limit, at least 60 s) -> run/<key>.timelimit, stop the group (AUQ_USR1_ACTION=term|forward|wait), exit 75; restart=none logs TIMELIMIT-LOST.
 # NEVER SIGSTOP: a stopped process holds its cores and ignores TERM (audit F5). No external watcher signals the job.
 # Exit codes: 0 done | 3 missing input | 4 deterministic failure (failed again after the retries) | 75 retryable.
 # Tested 2026-11-23: auqjob/tests/test_jobwrapper.py (fake programs: hang after the marker, stall, crash, USR1).

@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+- **auqjob: short jobs are no longer stopped at start by their own time-limit warning.**
+  - Before, every job got a fixed `--signal=B:USR1@600` (`@300` for `restart = rerun`). When the time limit was at or
+    below that offset, Slurm sent USR1 at job start, and the wrapper then stopped the job (exit 75; `restart = none`
+    lost the work). This happened for `est_h` 0.05 × 1.5 = 270 s (the documented `canary_none` of `auqjob.md` §8),
+    and for any explicit `--time` under 10 min (5 min for rerun). It was found on a contributor's site canary.
+  - Now the offset is at most a quarter of the limit and at least 60 s; an `est_h`-based limit is at least 5 min
+    (with a note); a limit under 4 min gets a warning; an explicit `--sbatch=--signal=...` replaces auqjob's.
+  - `auqjob selftest`: 121 tests, 3 new. The new ones fail on 1.8.0 and pass with the fix.
+
 ## 1.8.0 (21 Dec 2026)
 An ML-MCTDH engine of our own with an engine-choice guide, and the lessons of XCHEM's first molecular runs (the
 maintainer's requests of 21 Dec 2026); the first contributed skill, `epolyscat`; `tests/run_all.sh` isolated from an

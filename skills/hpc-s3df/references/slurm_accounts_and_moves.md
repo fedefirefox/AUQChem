@@ -51,8 +51,10 @@ repo; `<partition-a>`, `<partition-b>`; `<login-node>`. Site facts (limits, tags
   - `auqjob resume` resubmits PREEMPTED units (status flags `PREEMPTED-NOT-RESUBMITTED`); the dependants of a
     preempted job are rewired (DEP-DEAD);
   - read the sacct State before explaining a loss: PREEMPTED is not a time limit.
-- `restart = resume` jobs are submitted `--requeue --open-mode=append --signal=B:USR1@600`; `restart = none` jobs
-  `--no-requeue`.
+- `restart = resume` jobs are submitted `--requeue --open-mode=append`; `restart = none` jobs `--no-requeue`. Every
+  job gets `--signal=B:USR1@<s>`: 600 s (300 s for `restart = rerun`), but at most a quarter of the time limit and at
+  least 60 s, and an `est_h`-based limit is at least 5 min. A fixed offset at or above the limit fires at job start
+  and the wrapper stops the job. An explicit `--sbatch=--signal=...` replaces it.
 
 ## The node-tag trap when moving jobs between partitions [validated 16 Nov 2026]
 - **sbatch stamps each job with its partition's node tag:** on milano `Features=(OS_VER:9.6)&MEM_SZE:480GB`, while

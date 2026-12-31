@@ -337,7 +337,7 @@ patches stay out of the tree (licence). The xchem lessons of the first molecular
 patch OM-005, XCHEM bugs XC-001/XC-002 in `reported-bugs/xchem/`, `xchem_xs.py`; the water runs are not yet a
 benchmark (neither orbital level meets the comparison fixed in advance), so the XCHEM physics benchmark stays open.
 `tests/run_all.sh` now runs each test without an outer auqjob job's `AUQ_*` stage variables (1.7.0 H-010).
-**Built and mock-tested, not yet live-validated on S3DF:** the auqjob job layer (118 regression tests; the S3DF
+**Built and mock-tested, not yet live-validated on S3DF:** the auqjob job layer (121 regression tests; the S3DF
 canaries and the guard cut-over in `hpc-s3df/references/auqjob.md`; a live canary through the core guard passed on
 ETH Euler, reported by the group that runs it, Dec 2026); the SHARC runner template and remedy wrapper (first real use: a
 smoke trajectory); the patch series build (dry-run only here); OpenMolcas run wrapper under the real job wrapper

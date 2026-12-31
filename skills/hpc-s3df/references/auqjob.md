@@ -157,7 +157,7 @@ wrapper: openmolcas [molcas_array.slurm](../../openmolcas/scripts/molcas_array.s
 | F3 | long run preempted, never back | status `PREEMPTED-NOT-RESUBMITTED`; `site.conf PREEMPT_MODE_*` | resume | test_status `F3`, test_core mock |
 | F4 | non-restartable job requeued/preempted | ledger `restart`; `guard.log ACT act=requeue`, `OVERCAP-PROTECTED` | submit tag + guard routing | test_guard `F4` x2, test_submit `F4` |
 | F5 | finished but still RUNNING | `run/<key>.*`; status `HUNG-AFTER-DONE` | `auq_run` finish-hang | test_jobwrapper `F5` x3, test_status `F5` |
-| F6 | time limit hit | manifest est_h/phases; status `WILL-TIMEOUT`, `UNBUDGETED`; `run/<key>.timelimit` | submit budget, USR1 trap | test_submit `F6`, test_jobwrapper `F6`, test_status `F6` |
+| F6 | time limit hit | manifest est_h/phases; status `WILL-TIMEOUT`, `UNBUDGETED`; `run/<key>.timelimit` | submit budget (an est_h-based limit is at least 5 min), USR1 trap (the offset is at most a quarter of the limit, at least 60 s, so a short job is not stopped at start) | test_submit `F6`, test_jobwrapper `F6`, test_status `F6` |
 | F7 | chain blocked | audit `DEP-DEAD`, ledger `deps` | submit deps, resume rewire | test_submit `F7`, test_status `F7` |
 | F8 | array rejected | submit stderr; `MAX_ARRAY_INDEX` | submit chunking | test_submit `F8`, test_core mock |
 | F9 | move silently not applied | `guard.log WARN MOVE-NOT-APPLIED` | `shim.move` | test_guard `F9`, test_core mock |
@@ -180,7 +180,10 @@ Offline the mock cannot settle: the real preempt mode of each QoS (F3), whether 
 three fields and what `%a` shows (F9), the real MaxArraySize (F8), that Slurm delivers `--signal=B:USR1@<s>` to the
 batch shell (F6), ssh reachability from the agent node, and the agent-side safety check (F12). Canary project: a copy
 of [stages.ini.example](../scripts/auqjob/templates/stages.ini.example) with one-unit stages `canary_none`
-(restart=none, est_h 0.05) and `canary_resume` (restart=resume), script = a `sleep 120` job on the wrapper.
+(restart=none, est_h 0.05: its limit is raised to the 5 min minimum, USR1 at 75 s before the end) and
+`canary_resume` (restart=resume), script = a `sleep 120` job on the wrapper. Before this rule (1.8.0 and older)
+`canary_none` got 270 s with USR1@600, so the signal fired at start and the wrapper stopped it (found on a
+contributor's site canary).
 ```
 auqjob cmdnow new "auqjob live canaries: 1-core jobs < 5 min each, then cancelled"
 auqjob cmdnow add -- auqjob doctor

@@ -91,6 +91,39 @@ class TestSubmit(Base):
         rec = submit.submit(self.proj, "big", o=opts(), site=self.site, shim=self.shim())[0]
         self.assertEqual((rec["budget"], rec["time"]), ("UNBUDGETED", "4-00:00:00"))  # 200 h > the limit: clamped
 
+    def test_F6_usr1_offset_fits_short_limits(self):
+        # a fixed USR1@600 on a 270 s limit (est_h 0.05 x 1.5) fired at job start, and the wrapper stopped the job
+        write(os.path.join(self.proj, "config", "stages.ini"), open(os.path.join(self.proj, "config", "stages.ini")).read()
+              + "\n[tiny]\nscript = slurm/job.slurm\ncpus = 1\nest_h = 0.05\nrestart = none\nunits = main\n")
+        rec = submit.submit(self.proj, "tiny", o=opts(), site=self.site, shim=self.shim())[0]
+        self.assertEqual(rec["time"], "00:05:00")                             # 270 s raised to the 300 s minimum
+        self.assertEqual([a for a in rec["argv"] if a.startswith("--signal")], ["--signal=B:USR1@75"])
+        rec = submit.submit(self.proj, "orb", o=opts(), site=self.site, shim=self.shim())[0]
+        self.assertIn("--signal=B:USR1@300", rec["argv"])                     # 45 min, rerun: the nominal 300 s
+        self.orb_done()
+        rec = submit.submit(self.proj, "val", o=opts(), site=self.site, shim=self.shim())[0]
+        self.assertIn("--signal=B:USR1@600", rec["argv"])                     # 13.5 h, none: the nominal 600 s
+
+    def test_F6_usr1_explicit_time_and_signal(self):
+        rec = submit.submit(self.proj, "orb", o=opts(time="0:03:00"), site=self.site, shim=self.shim())[0]
+        self.assertEqual(rec["time"], "00:03:00")                             # an explicit --time is kept
+        self.assertIn("--signal=B:USR1@60", rec["argv"])                      # the 60 s floor
+        rec = submit.submit(self.proj, "orb", o=opts(force_dup=True, sbatch=["--signal=B:USR1@30"]), site=self.site,
+                            shim=self.shim())[0]
+        self.assertEqual([a for a in rec["argv"] if a.startswith("--signal")], ["--signal=B:USR1@30"])  # it wins
+
+    def test_usr1_signal_offsets(self):
+        f = submit.usr1_signal
+        self.assertEqual(f("none", "00:04:30"), ("--signal=B:USR1@67", None))
+        self.assertEqual(f("none", "13:30:00"), ("--signal=B:USR1@600", None))
+        self.assertEqual(f("resume", "1-00:00:00"), ("--signal=B:USR1@600", None))
+        self.assertEqual(f("rerun", "00:45:00"), ("--signal=B:USR1@300", None))
+        self.assertEqual(f("rerun", "00:10:00"), ("--signal=B:USR1@150", None))
+        sig, warn = f("resume", "00:02:00")
+        self.assertEqual(sig, "--signal=B:USR1@60")
+        self.assertIn("< 4 min", warn)
+        self.assertEqual(f("none", "UNLIMITED"), ("--signal=B:USR1@600", None))
+
     def test_F4_restart_none_avoids_preempting_assoc(self):
         self.orb_done()
         rec = submit.submit(self.proj, "val", o=opts(assoc="acctP@partA"), site=self.site, shim=self.shim())[0]

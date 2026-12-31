@@ -197,7 +197,7 @@ node, or in relay mode (blocked actions are written into a `commandNOW.sh` for t
 (always held, duplicate- and array-limit-safe, wall-time budgeted), the core-sharing `guard` service
 (restartability-aware), a job wrapper (heartbeat, progress-based stall handling, never SIGSTOP), `status`/`audit`
 ("done" only with a gate PASS), and a versioned, run-once `commandNOW` generator. `references/auqjob.md` has the
-fix-it map (symptom → log → component). Run `auqjob selftest` (mock Slurm, 118 regression tests).
+fix-it map (symptom → log → component). Run `auqjob selftest` (mock Slurm, 121 regression tests).
 
 ## Install
 **From a shared path** (no copy; everyone sees updates after `plugin update`):
@@ -256,7 +256,7 @@ skills and tools, and the privacy rules are in [CONTRIBUTING.md](CONTRIBUTING.md
 | Part | Status |
 |---|---|
 | router, qc-workflow, openmolcas, sharc, xray-spectroscopy, case-studies | production-validated |
-| hpc-s3df / auqjob | design from production failures; 118 mock-Slurm regression tests; site options for schedulers that pick the partition themselves (new in 1.6.0, from ETH Euler, with a move read-back and the QoS pool-identity fix); a known-clusters reference (S3DF, ETH Euler); a live canary through the core guard passed on ETH Euler (reported by the group, Dec 2026); the S3DF guard cut-over is pending (references/auqjob.md) |
+| hpc-s3df / auqjob | design from production failures; 121 mock-Slurm regression tests; site options for schedulers that pick the partition themselves (new in 1.6.0, from ETH Euler, with a move read-back and the QoS pool-identity fix); a known-clusters reference (S3DF, ETH Euler); a live canary through the core guard passed on ETH Euler (reported by the group, Dec 2026); the S3DF guard cut-over is pending (references/auqjob.md) |
 | mctdh | validated on two published cases with open codes: the N2O core-hole coherence (exact grid + Renormalizer) and, new in 1.5.0, the 4-mode pyrazine benchmark (exact, an MCTDH of our own, Renormalizer MPS and tree tensor networks), with 24-mode pyrazine runs against the published ML-MCTDH reference and their convergence status; new in 1.8.0, an ML-MCTDH engine of our own (the Heidelberg scheme rebuilt from the literature) with automatic trees, validated on 4-mode pyrazine (full-SPF limit = exact) and run with the published 24-mode trees ML-1 … ML-8 (our ML-8 autocorrelation 0.003 / 0.006 from the published ML-8 over 20–70 / 70–150 fs; references/ml_mctdh.md), and an engine-choice guide (references/choosing_an_engine.md); Heidelberg package optional, not run |
 | ukrmolplus | validated on one system (Example E) + the Dyson/Coulomb-wave route (Example B) |
 | xchem | new in 1.7.0: XCHEM 2.0.0 + its OpenMolcas fork built on S3DF (ifort 19.1, MKL, HDF5 1.10) and gated on two of the three bundled H₂ tutorials. Fork standard tests 000/003 pass; `hydrogen_tiny` and `hydrogen_small` pass `xchem_gate.py` 4/4 against their shipped results. New in 1.8.0: the first molecular runs (water, X/A/B ion states, three windows, both gauges, two orbital levels; not yet a benchmark: neither level meets the comparison with the measured cross sections fixed in advance), the OpenMolcas-fork patch OM-005, two reported XCHEM bugs and the cross-section tool `xchem_xs.py` |

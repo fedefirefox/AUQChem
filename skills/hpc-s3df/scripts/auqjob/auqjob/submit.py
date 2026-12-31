@@ -18,6 +18,8 @@ from . import siteconf, util
 from .slurm import Shim, SchedUnknown, make_tag
 
 DEAD = ("FAILED", "CANCELLED", "TIMEOUT", "PREEMPTED", "OUT_OF_MEMORY", "NODE_FAIL", "BOOT_FAIL", "DEADLINE")
+USR1_S = {"resume": 600, "rerun": 300, "none": 600}   # nominal --signal=B:USR1@<s> offset per restart mode
+MIN_BUDGET_S = 300                                    # an est_h-based time limit is never shorter (usr1_signal)
 
 
 class Options(object):
@@ -123,6 +125,10 @@ def budget(st, site, partition, o):
                     "coupling) in config/stages.ini" % (st.name, util.fmt_slurm_time(t)))
         return util.fmt_slurm_time(t), "UNBUDGETED", msgs
     want = st.est_h * factor * 3600
+    if want < MIN_BUDGET_S:
+        msgs.append("note: est_h %g h x %.2f = %d s raised to the %d s minimum (room for the USR1 time-limit "
+                    "warning)" % (st.est_h, factor, want, MIN_BUDGET_S))
+        want = MIN_BUDGET_S
     tag = "ok"
     if mx and st.est_h * 3600 > mx:
         tag = "UNBUDGETED"
@@ -136,6 +142,22 @@ def budget(st, site, partition, o):
             st.est_h, factor, want / 3600, partition, util.fmt_slurm_time(mx), factor))
         want = mx
     return util.fmt_slurm_time(want), tag, msgs
+
+
+def usr1_signal(restart, tstr):
+    """(--signal=B:USR1@<s>, warning or None). The offset is the restart mode's nominal one (600 s; 300 s for rerun),
+    but at most a quarter of the time limit and at least 60 s (Slurm may deliver the signal up to 60 s early). A
+    fixed offset at or above the limit fires at job start, and the wrapper then stops the job (exit 75; restart=none
+    loses the work): est_h 0.05 x 1.5 = 270 s with USR1@600 did that (a contributor's site canary, Dec 2026)."""
+    t = util.slurm_seconds(tstr)
+    if t is None:
+        return "--signal=B:USR1@%d" % USR1_S[restart], None
+    off = min(USR1_S[restart], max(60, int(t) // 4))
+    warn = None
+    if t < 4 * 60:
+        warn = ("WARNING time limit %s < 4 min: the USR1 time-limit warning (%d s before the end) may arrive at job "
+                "start, and the wrapper then stops the job" % (tstr, off))
+    return "--signal=B:USR1@%d" % off, warn
 
 
 def pick_assoc(st, site, o, overrides):
@@ -304,9 +326,11 @@ def _submit(project_dir, man, st, units, o, site, shim, log):
         chunks = [todo[i:i + n] for i in range(0, len(todo), n)]
         if len(chunks) > 1:
             print("note: %d units > MAX_ARRAY_INDEX+1 = %d: %d array chunks" % (len(todo), n, len(chunks)))
-    restart_flags = {"resume": ["--requeue", "--open-mode=append", "--signal=B:USR1@600"],
-                     "rerun": ["--requeue", "--open-mode=append", "--signal=B:USR1@300"],
-                     "none": ["--no-requeue", "--signal=B:USR1@600"]}[st.restart]
+    restart_flags = {"resume": ["--requeue", "--open-mode=append"], "rerun": ["--requeue", "--open-mode=append"],
+                     "none": ["--no-requeue"]}[st.restart]
+    usr1, usr1_warn = usr1_signal(st.restart, tstr)
+    if usr1_warn:
+        print(usr1_warn)
     scrub = site.scrub()
     stamp = util.stamp()
     recs = []
@@ -344,6 +368,8 @@ def _submit(project_dir, man, st, units, o, site, shim, log):
         args += ["-t", tstr, "--comment=%s" % tag, "--kill-on-invalid-dep=yes", "--chdir=%s" % project_dir]
         args += restart_flags
         extra = (st.sbatch.split() if st.sbatch else []) + list(o.sbatch)
+        if not any(x == "--signal" or x.startswith("--signal=") for x in extra):   # an explicit --signal wins
+            args.append(usr1)
         if not any(x in ("-o", "--output") or x.startswith("--output=") for x in extra):
             args.append("--output=logs/slurm/%%x-%s.out" % ("%A_%a" if st.is_array() else "%j"))
         if st.is_array():
